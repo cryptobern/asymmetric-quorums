@@ -6,33 +6,25 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
 )
 
-type TestProcess struct {
-	id uint
-}
-
-func (p *TestProcess) Id() uint {
-	return p.id
-}
-
 func TestNewExplicit(t *testing.T) {
-	proc1 := TestProcess{1}
-	proc2 := TestProcess{42}
+	proc1 := quorum.TestProcess{Id_: 1}
+	proc2 := quorum.TestProcess{Id_: 42}
 
 	quo := NewExplicit([]quorum.Process{&proc1, &proc2})
 
-	p, ok := quo.processes[proc1.id].(*TestProcess)
+	p, ok := quo.processes[proc1.Id_].(*quorum.TestProcess)
 	if !ok || *p != proc1 {
-		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc1.id, proc1, p)
+		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc1.Id_, proc1, p)
 	}
 
-	p, ok = quo.processes[proc2.id].(*TestProcess)
+	p, ok = quo.processes[proc2.Id_].(*quorum.TestProcess)
 	if !ok || *p != proc2 {
-		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc2.id, proc2, p)
+		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc2.Id_, proc2, p)
 	}
 }
 
 func TestIsFulfilled(t *testing.T) {
-	proc1, proc2, proc3, proc4 := TestProcess{1}, TestProcess{2}, TestProcess{3}, TestProcess{4}
+	proc1, proc2, proc3, proc4 := quorum.TestProcess{Id_: 1}, quorum.TestProcess{Id_: 2}, quorum.TestProcess{Id_: 3}, quorum.TestProcess{Id_: 4}
 	quo := NewExplicit([]quorum.Process{&proc1, &proc2, &proc3})
 
 	// Subset of quorum
@@ -57,7 +49,7 @@ func TestIsFulfilled(t *testing.T) {
 }
 
 func TestContains(t *testing.T) {
-	proc1, proc2, proc3, proc4 := TestProcess{1}, TestProcess{2}, TestProcess{3}, TestProcess{4}
+	proc1, proc2, proc3, proc4 := quorum.TestProcess{Id_: 1}, quorum.TestProcess{Id_: 2}, quorum.TestProcess{Id_: 3}, quorum.TestProcess{Id_: 4}
 	quo := NewExplicit([]quorum.Process{&proc1, &proc2, &proc3})
 
 	for _, proc := range []quorum.Process{&proc1, &proc2, &proc3} {
@@ -72,7 +64,7 @@ func TestContains(t *testing.T) {
 }
 
 func TestContainsAny(t *testing.T) {
-	proc1, proc2, proc3, proc4 := TestProcess{1}, TestProcess{2}, TestProcess{3}, TestProcess{4}
+	proc1, proc2, proc3, proc4 := quorum.TestProcess{Id_: 1}, quorum.TestProcess{Id_: 2}, quorum.TestProcess{Id_: 3}, quorum.TestProcess{Id_: 4}
 	quo := NewExplicit([]quorum.Process{&proc1, &proc2})
 
 	if quo.ContainsAny([]quorum.Process{&proc3, &proc4}) {

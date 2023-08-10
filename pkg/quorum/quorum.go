@@ -6,6 +6,16 @@ type Process interface {
 	Id() uint
 }
 
+// testProcess is a minimal implementation of the Process interface. It's used
+// within this project for unit tests.
+type TestProcess struct {
+	Id_ uint
+}
+
+func (p *TestProcess) Id() uint {
+	return p.Id_
+}
+
 // Quorum defines the interface implemented by any type of quorum object.
 type Quorum interface {
 	// IsFulfilled checks whether the given list of processes fulfills the
