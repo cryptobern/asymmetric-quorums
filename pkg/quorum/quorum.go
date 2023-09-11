@@ -1,3 +1,4 @@
+// Package quorum handles quorum abstractions.
 package quorum
 
 import "gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"

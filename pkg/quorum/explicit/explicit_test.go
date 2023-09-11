@@ -7,24 +7,24 @@ import (
 )
 
 func TestNew(t *testing.T) {
-	proc1 := process.TestProcess{Id_: 1}
-	proc2 := process.TestProcess{Id_: 42}
+	proc1 := process.TestProcess{ManualID: 1}
+	proc2 := process.TestProcess{ManualID: 42}
 
 	quo := New([]process.Process{&proc1, &proc2})
 
-	p, ok := quo.processes[proc1.Id_].(*process.TestProcess)
+	p, ok := quo.processes[proc1.ManualID].(*process.TestProcess)
 	if !ok || *p != proc1 {
-		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc1.Id_, proc1, p)
+		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc1.ManualID, proc1, p)
 	}
 
-	p, ok = quo.processes[proc2.Id_].(*process.TestProcess)
+	p, ok = quo.processes[proc2.ManualID].(*process.TestProcess)
 	if !ok || *p != proc2 {
-		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc2.Id_, proc2, p)
+		t.Errorf("Expected process at index %d to be %+v of type TestProcess, was %+v", proc2.ManualID, proc2, p)
 	}
 }
 
 func TestIsFulfilled(t *testing.T) {
-	proc1, proc2, proc3, proc4 := process.TestProcess{Id_: 1}, process.TestProcess{Id_: 2}, process.TestProcess{Id_: 3}, process.TestProcess{Id_: 4}
+	proc1, proc2, proc3, proc4 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}, process.TestProcess{ManualID: 4}
 	quo := New([]process.Process{&proc1, &proc2, &proc3})
 
 	// Subset of quorum
@@ -49,7 +49,7 @@ func TestIsFulfilled(t *testing.T) {
 }
 
 func TestContains(t *testing.T) {
-	proc1, proc2, proc3, proc4 := process.TestProcess{Id_: 1}, process.TestProcess{Id_: 2}, process.TestProcess{Id_: 3}, process.TestProcess{Id_: 4}
+	proc1, proc2, proc3, proc4 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}, process.TestProcess{ManualID: 4}
 	quo := New([]process.Process{&proc1, &proc2, &proc3})
 
 	for _, proc := range []process.Process{&proc1, &proc2, &proc3} {
@@ -64,7 +64,7 @@ func TestContains(t *testing.T) {
 }
 
 func TestContainsAny(t *testing.T) {
-	proc1, proc2, proc3, proc4 := process.TestProcess{Id_: 1}, process.TestProcess{Id_: 2}, process.TestProcess{Id_: 3}, process.TestProcess{Id_: 4}
+	proc1, proc2, proc3, proc4 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}, process.TestProcess{ManualID: 4}
 	quo := New([]process.Process{&proc1, &proc2})
 
 	if quo.ContainsAny([]process.Process{&proc3, &proc4}) {

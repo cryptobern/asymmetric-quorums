@@ -59,10 +59,10 @@ func TestIsKernel(t *testing.T) {
 	}
 }
 
-func data() (QuorumSystem, []Quorum, []process.Process) {
+func data() (System, []Quorum, []process.Process) {
 	processes := make([]process.Process, 0)
-	for i := uint(0); i < 10; i += 1 {
-		processes = append(processes, &process.TestProcess{Id_: i})
+	for i := uint(0); i < 10; i++ {
+		processes = append(processes, &process.TestProcess{ManualID: i})
 	}
 
 	q1 := explicit.New(processes[0:3])
@@ -70,7 +70,7 @@ func data() (QuorumSystem, []Quorum, []process.Process) {
 	q3 := explicit.New(processes[6:])
 	quorums := []Quorum{&q1, &q2, &q3}
 
-	system := QuorumSystem{Quorums: quorums}
+	system := System{Quorums: quorums}
 
 	return system, quorums, processes
 }
