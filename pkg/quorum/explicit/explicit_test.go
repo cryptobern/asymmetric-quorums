@@ -6,11 +6,11 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-func TestNewExplicit(t *testing.T) {
+func TestNew(t *testing.T) {
 	proc1 := process.TestProcess{Id_: 1}
 	proc2 := process.TestProcess{Id_: 42}
 
-	quo := NewExplicit([]process.Process{&proc1, &proc2})
+	quo := New([]process.Process{&proc1, &proc2})
 
 	p, ok := quo.processes[proc1.Id_].(*process.TestProcess)
 	if !ok || *p != proc1 {
@@ -25,7 +25,7 @@ func TestNewExplicit(t *testing.T) {
 
 func TestIsFulfilled(t *testing.T) {
 	proc1, proc2, proc3, proc4 := process.TestProcess{Id_: 1}, process.TestProcess{Id_: 2}, process.TestProcess{Id_: 3}, process.TestProcess{Id_: 4}
-	quo := NewExplicit([]process.Process{&proc1, &proc2, &proc3})
+	quo := New([]process.Process{&proc1, &proc2, &proc3})
 
 	// Subset of quorum
 	if quo.IsFulfilled([]process.Process{&proc1, &proc2}) {
@@ -50,7 +50,7 @@ func TestIsFulfilled(t *testing.T) {
 
 func TestContains(t *testing.T) {
 	proc1, proc2, proc3, proc4 := process.TestProcess{Id_: 1}, process.TestProcess{Id_: 2}, process.TestProcess{Id_: 3}, process.TestProcess{Id_: 4}
-	quo := NewExplicit([]process.Process{&proc1, &proc2, &proc3})
+	quo := New([]process.Process{&proc1, &proc2, &proc3})
 
 	for _, proc := range []process.Process{&proc1, &proc2, &proc3} {
 		if !quo.Contains(proc) {
@@ -65,7 +65,7 @@ func TestContains(t *testing.T) {
 
 func TestContainsAny(t *testing.T) {
 	proc1, proc2, proc3, proc4 := process.TestProcess{Id_: 1}, process.TestProcess{Id_: 2}, process.TestProcess{Id_: 3}, process.TestProcess{Id_: 4}
-	quo := NewExplicit([]process.Process{&proc1, &proc2})
+	quo := New([]process.Process{&proc1, &proc2})
 
 	if quo.ContainsAny([]process.Process{&proc3, &proc4}) {
 		t.Errorf("Expected quorum not to contain any of these processes, but did")

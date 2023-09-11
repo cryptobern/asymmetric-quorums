@@ -65,9 +65,9 @@ func data() (QuorumSystem, []Quorum, []process.Process) {
 		processes = append(processes, &process.TestProcess{Id_: i})
 	}
 
-	q1 := explicit.NewExplicit(processes[0:3])
-	q2 := explicit.NewExplicit(processes[3:6])
-	q3 := explicit.NewExplicit(processes[6:])
+	q1 := explicit.New(processes[0:3])
+	q2 := explicit.New(processes[3:6])
+	q3 := explicit.New(processes[6:])
 	quorums := []Quorum{&q1, &q2, &q3}
 
 	system := QuorumSystem{Quorums: quorums}

@@ -7,7 +7,7 @@ type Explicit struct {
 	processes map[uint]process.Process
 }
 
-func NewExplicit(processes []process.Process) Explicit {
+func New(processes []process.Process) Explicit {
 	lookup := make(map[uint]process.Process)
 	for _, proc := range processes {
 		lookup[proc.Id()] = proc
