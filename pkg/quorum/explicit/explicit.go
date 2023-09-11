@@ -20,10 +20,12 @@ func New(processes []process.Process) Explicit {
 	return Explicit{lookup}
 }
 
-// IsFulfilled checks whether an quorum is fulfilled by a set of processes.
+// IsFulfilled checks whether a quorum is fulfilled by a set of processes.
 //
 // A set of processes fulfills an explicit quorum if it is a superset of the explicit quorum.
 func (quorum *Explicit) IsFulfilled(processes []process.Process) bool {
+	// TODO add test that duplicate processes are ignored
+	// Alternatively: Assuming processes argument has no duplicates we can get away by simply counting.
 	found := make(map[uint]bool)
 	for id := range quorum.processes {
 		found[id] = false
