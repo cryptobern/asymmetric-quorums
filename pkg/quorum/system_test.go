@@ -3,6 +3,7 @@ package quorum
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum/explicit"
 )
@@ -12,29 +13,20 @@ func TestIsQuorum(t *testing.T) {
 
 	// q0, q1, q3, q4 do not form a quorum
 	candidate := []process.Process{processes[0], processes[1], processes[3], processes[4]}
-	if _, ok := system.IsQuorum(candidate); ok {
-		t.Error("Expected processes not to be quorum of the system, but they were")
-	}
+	_, ok := system.IsQuorum(candidate)
+	assert.False(t, ok)
 
 	// q3, q4, q5 do form a quorum
 	candidate = []process.Process{processes[3], processes[4], processes[5]}
-	if quorum, ok := system.IsQuorum(candidate); !ok {
-		t.Error("Expected processes to be a quorum of the system, but they were not")
-
-		if *quorum != quorums[1] {
-			t.Error("Got wrong quorum")
-		}
-	}
+	quorum, ok := system.IsQuorum(candidate)
+	assert.True(t, ok)
+	assert.Equal(t, quorums[1], *quorum)
 
 	// q0, q1, q2, q3, q4 do a quorum
 	candidate = []process.Process{processes[0], processes[1], processes[2], processes[3], processes[4]}
-	if quorum, ok := system.IsQuorum(candidate); !ok {
-		t.Error("Expected processes to be a quorum of the system, but they were not")
-
-		if *quorum != quorums[0] {
-			t.Error("Got wrong quorum")
-		}
-	}
+	quorum, ok = system.IsQuorum(candidate)
+	assert.True(t, ok)
+	assert.Equal(t, quorums[0], *quorum)
 }
 
 func TestIsKernel(t *testing.T) {
@@ -42,21 +34,15 @@ func TestIsKernel(t *testing.T) {
 
 	// q0, q3, q6 do form a kernel
 	candidate := []process.Process{processes[0], processes[3], processes[6]}
-	if !system.IsKernel(candidate) {
-		t.Error("Expected processes to constitue a kernel of the system, but they did not")
-	}
+	assert.True(t, system.IsKernel(candidate))
 
 	// q0, q1, q2, q3, q6 do form a kernel
 	candidate = []process.Process{processes[0], processes[1], processes[2], processes[3], processes[6]}
-	if !system.IsKernel(candidate) {
-		t.Error("Expected processes to constitue a kernel of the system, but they did not")
-	}
+	assert.True(t, system.IsKernel(candidate))
 
 	// q0, q1, q2, q3 do not form a kernel
 	candidate = []process.Process{processes[0], processes[1], processes[2], processes[3]}
-	if system.IsKernel(candidate) {
-		t.Error("Expected processes to not constitue a kernel of the system, but they did")
-	}
+	assert.False(t, system.IsKernel(candidate))
 }
 
 func data() (System, []Quorum, []process.Process) {
