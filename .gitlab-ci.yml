@@ -1,0 +1,22 @@
+image: golang:latest
+
+stages:
+  - test
+
+lint:
+  stage: test
+  before_script:
+    - go install github.com/mgechev/revive@latest
+  script:
+    - go fmt $(go list ./... | grep -v /vendor/)
+    - go vet $(go list ./... | grep -v /vendor/)
+    - revive $(go list ./... | grep -v /vendor/)
+
+test:
+    stage: test
+    script:
+    - go test -race -coverprofile=coverage.profile $(go list ./... | grep -v /vendor/)
+    - go tool cover -html coverage.profile -o coverage.html
+    artifacts:
+      paths:
+        - coverage.html
