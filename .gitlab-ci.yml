@@ -20,3 +20,6 @@ test:
     artifacts:
       paths:
         - coverage.html
+        - coverage.profile
+
+# Foo
