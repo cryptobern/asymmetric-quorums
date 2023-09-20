@@ -112,3 +112,97 @@ func TestIsEmpty(t *testing.T) {
 	set.Remove(1)
 	assert.True(t, set.IsEmpty(), "Set should be empty")
 }
+
+func TestPowerset(t *testing.T) {
+	set := New[int](1, 2, 3, 4)
+
+	expected := []*Set[int]{
+		New[int](),
+
+		New[int](1),
+		New[int](2),
+		New[int](3),
+		New[int](4),
+
+		New[int](1, 2),
+		New[int](1, 3),
+		New[int](1, 4),
+
+		New[int](2, 3),
+		New[int](2, 4),
+
+		New[int](3, 4),
+
+		New[int](1, 2, 3),
+		New[int](1, 2, 4),
+		New[int](1, 3, 4),
+		New[int](2, 3, 4),
+
+		New[int](1, 2, 3, 4),
+	}
+
+	assert.ElementsMatch(t, expected, set.Powerset())
+}
+
+func TestPowersetIterator(t *testing.T) {
+	set := New[int](1, 2, 3, 4)
+
+	expected := []*Set[int]{
+		New[int](),
+
+		New[int](1),
+		New[int](2),
+		New[int](3),
+		New[int](4),
+
+		New[int](1, 2),
+		New[int](1, 3),
+		New[int](1, 4),
+
+		New[int](2, 3),
+		New[int](2, 4),
+
+		New[int](3, 4),
+
+		New[int](1, 2, 3),
+		New[int](1, 2, 4),
+		New[int](1, 3, 4),
+		New[int](2, 3, 4),
+
+		New[int](1, 2, 3, 4),
+	}
+
+	out := make([]*Set[int], 0)
+	// We simply collect all returned values. Mind that a closure captures its variables.
+	collector := func(subset *Set[int]) bool {
+		out = append(out, subset)
+		return true
+	}
+	set.PowersetIterator(collector)
+
+	assert.ElementsMatch(t, expected, out)
+}
+
+func TestIsIthBitSet(t *testing.T) {
+	assert.True(t, isIthBitSet(1, 0))
+	assert.False(t, isIthBitSet(1, 2))
+
+	assert.True(t, isIthBitSet(2, 1))
+	assert.False(t, isIthBitSet(2, 7))
+
+	assert.True(t, isIthBitSet(128, 7))
+	assert.False(t, isIthBitSet(128, 5))
+
+	assert.False(t, isIthBitSet(42, 0))
+	assert.True(t, isIthBitSet(42, 1))
+	assert.False(t, isIthBitSet(42, 2))
+	assert.True(t, isIthBitSet(42, 3))
+	assert.False(t, isIthBitSet(42, 4))
+	assert.True(t, isIthBitSet(42, 5))
+	assert.False(t, isIthBitSet(42, 6))
+	assert.False(t, isIthBitSet(42, 7))
+
+	assert.True(t, isIthBitSet(255, 0))
+	assert.True(t, isIthBitSet(255, 1))
+	assert.True(t, isIthBitSet(255, 7))
+}

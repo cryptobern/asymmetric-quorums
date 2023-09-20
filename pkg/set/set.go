@@ -1,6 +1,10 @@
 // Package set provides an implementation of mathematical sets.
 package set
 
+import (
+	"math"
+)
+
 // Singleton instance of an empty struct.
 var exists = struct{}{}
 
@@ -93,3 +97,61 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 func (set *Set[T]) IsEmpty() bool {
 	return len(set.items) == 0
 }
+
+// Powerset generates the powerset of `set`.
+//
+// The powerset of a set `A` is the set of all subsets of `A`.
+func (set *Set[T]) Powerset() []*Set[T] {
+	powersetLength := int(math.Pow(2, float64(len(set.items))))
+	out := make([]*Set[T], 0, powersetLength)
+
+	// We simply collect all elements. Mind that a closure captures its variables from scope.
+	collector := func(subset *Set[T]) bool {
+		out = append(out, subset)
+		return true
+	}
+	set.PowersetIterator(collector)
+
+	return out
+}
+
+// PowersetIterator generates the powerset of `set`.
+//
+// Rather than returning the powerset as a slice, each element is passed to `process`.
+// Generation of the powerset happens lazily, one element at a time. Generation continues
+// as long as `process` returns true, and aborts the first time it returns false.
+//
+// See [Powerset] for more details.
+func (set *Set[T]) PowersetIterator(process func(subset *Set[T]) bool) {
+	powersetLength := int(math.Pow(2, float64(len(set.items))))
+
+	keys := make([]T, 0, len(set.items))
+	for key := range set.items {
+		keys = append(keys, key)
+	}
+
+	for subsetIdx := 0; subsetIdx < powersetLength; subsetIdx++ {
+		subset := New[T]()
+
+		for keyIdx, key := range keys {
+			if isIthBitSet(subsetIdx, keyIdx) {
+				subset.Add(key)
+			}
+		}
+
+		cont := process(subset)
+		if !cont {
+			return
+		}
+	}
+}
+
+// isIthBitSet returns true if the `i`-th bit of `x` is set.
+//
+// Counting starts at 0, and on the side of the least-significant bit.
+func isIthBitSet(x int, i int) bool {
+	mask := (1 << i)
+	return (x & mask) != 0
+}
+
+// Contains[item T] bool
