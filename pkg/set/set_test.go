@@ -6,6 +6,17 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestNew(t *testing.T) {
+	set := New[int](1, 2, 3)
+
+	expected := map[int]struct{}{
+		1: {},
+		2: {},
+		3: {},
+	}
+	assert.Equal(t, expected, set.items)
+}
+
 func TestAdd(t *testing.T) {
 	set := New[int]()
 	set.Add(1)
@@ -22,9 +33,7 @@ func TestAdd(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
-	set := New[int]()
-	set.Add(1)
-	set.Add(2)
+	set := New[int](1, 2)
 	set.Remove(1)
 
 	expected := map[int]struct{}{
@@ -40,9 +49,7 @@ func TestDelete(t *testing.T) {
 }
 
 func TestContains(t *testing.T) {
-	set := New[int]()
-	set.Add(1)
-	set.Add(2)
+	set := New[int](1, 2)
 
 	assert.True(t, set.Contains(1), "Set should contain item 1")
 	assert.True(t, set.Contains(2), "Set should contain item 2")
@@ -50,15 +57,8 @@ func TestContains(t *testing.T) {
 }
 
 func TestUnion(t *testing.T) {
-	a := New[int]()
-	a.Add(1)
-	a.Add(2)
-	a.Add(3)
-
-	b := New[int]()
-	b.Add(2)
-	b.Add(3)
-	b.Add(4)
+	a := New[int](1, 2, 3)
+	b := New[int](2, 3, 4)
 
 	expected := map[int]struct{}{
 		1: {},
@@ -72,15 +72,8 @@ func TestUnion(t *testing.T) {
 }
 
 func TestIntersection(t *testing.T) {
-	a := New[int]()
-	a.Add(1)
-	a.Add(2)
-	a.Add(3)
-
-	b := New[int]()
-	b.Add(2)
-	b.Add(3)
-	b.Add(4)
+	a := New[int](1, 2, 3)
+	b := New[int](2, 3, 4)
 
 	expected := map[int]struct{}{
 		2: {},
@@ -92,15 +85,8 @@ func TestIntersection(t *testing.T) {
 }
 
 func TestDifference(t *testing.T) {
-	a := New[int]()
-	a.Add(1)
-	a.Add(2)
-	a.Add(3)
-
-	b := New[int]()
-	b.Add(2)
-	b.Add(3)
-	b.Add(4)
+	a := New[int](1, 2, 3)
+	b := New[int](2, 3, 4)
 
 	expected := map[int]struct{}{
 		1: {},
@@ -114,4 +100,15 @@ func TestDifference(t *testing.T) {
 
 	expected = map[int]struct{}{}
 	assert.Equal(t, expected, a.Difference(a).items)
+}
+
+func TestIsEmpty(t *testing.T) {
+	set := New[int]()
+	assert.True(t, set.IsEmpty(), "Set should be empty")
+
+	set.Add(1)
+	assert.False(t, set.IsEmpty(), "Set should not be empty")
+
+	set.Remove(1)
+	assert.True(t, set.IsEmpty(), "Set should be empty")
 }

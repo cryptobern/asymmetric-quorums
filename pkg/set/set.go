@@ -12,9 +12,15 @@ type Set[T comparable] struct {
 }
 
 // New initializes a new set.
-func New[T comparable]() *Set[T] {
+//
+// If any items are passed as arguments, they are added to the constructed set.
+func New[T comparable](items ...T) *Set[T] {
 	set := Set[T]{
 		items: make(map[T]struct{}),
+	}
+
+	for _, item := range items {
+		set.Add(item)
 	}
 
 	return &set
@@ -81,4 +87,9 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 	}
 
 	return out
+}
+
+// IsEmpty returns true if the set is empty.
+func (set *Set[T]) IsEmpty() bool {
+	return len(set.items) == 0
 }
