@@ -19,12 +19,15 @@ func TestNew(t *testing.T) {
 
 func TestAdd(t *testing.T) {
 	set := New[int]()
-	set.Add(1)
-	set.Add(2)
-	set.Add(1)
-	set.Add(3)
 
+	set.Add(1)
 	expected := map[int]struct{}{
+		1: {},
+	}
+	assert.Equal(t, expected, set.items)
+
+	set.Add(2, 3)
+	expected = map[int]struct{}{
 		1: {},
 		2: {},
 		3: {},
@@ -33,18 +36,24 @@ func TestAdd(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
-	set := New[int](1, 2)
-	set.Remove(1)
+	set := New[int](1, 2, 3, 4)
 
+	set.Remove(1)
 	expected := map[int]struct{}{
 		2: {},
+		3: {},
+		4: {},
+	}
+	assert.Equal(t, expected, set.items)
+
+	set.Remove(2, 3)
+	expected = map[int]struct{}{
+		4: {},
 	}
 	assert.Equal(t, expected, set.items)
 
 	// Removing non-existant item should be fine.
-	set.Remove(3)
-
-	set.Remove(2)
+	set.Remove(4, 5, 6)
 	assert.Equal(t, map[int]struct{}{}, set.items)
 }
 
@@ -53,7 +62,10 @@ func TestContains(t *testing.T) {
 
 	assert.True(t, set.Contains(1), "Set should contain item 1")
 	assert.True(t, set.Contains(2), "Set should contain item 2")
+	assert.True(t, set.Contains(1, 2), "Set should contain all of items 1 and 2")
+
 	assert.False(t, set.Contains(3), "Set should not contain item 3")
+	assert.False(t, set.Contains(1, 2, 3), "Set should not contain all of items 1, 2 and 3")
 }
 
 func TestUnion(t *testing.T) {

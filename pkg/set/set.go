@@ -23,27 +23,35 @@ func New[T comparable](items ...T) *Set[T] {
 		items: make(map[T]struct{}),
 	}
 
-	for _, item := range items {
-		set.Add(item)
-	}
+	set.Add(items...)
 
 	return &set
 }
 
-// Add adds an element to the set.
-func (set *Set[T]) Add(item T) {
-	set.items[item] = exists
+// Add adds elements to the set.
+func (set *Set[T]) Add(items ...T) {
+	for _, item := range items {
+		set.items[item] = exists
+	}
 }
 
-// Remove removes an element from the set.
-func (set *Set[T]) Remove(item T) {
-	delete(set.items, item)
+// Remove removes elements from the set.
+func (set *Set[T]) Remove(items ...T) {
+	for _, item := range items {
+		delete(set.items, item)
+	}
 }
 
-// Contains checks whether an element is present in the set.
-func (set *Set[T]) Contains(item T) bool {
-	_, ok := set.items[item]
-	return ok
+// Contains checks whether all elements are present in the set.
+func (set *Set[T]) Contains(items ...T) bool {
+	for _, item := range items {
+		_, ok := set.items[item]
+
+		if !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // Union returns a new set which is the union of `set` and `other`.
