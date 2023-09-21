@@ -39,6 +39,11 @@ func (set *Set[T]) Items() []T {
 	return items
 }
 
+// Size returns the number of items contained in the set.
+func (set *Set[T]) Size() int {
+	return len(set.items)
+}
+
 // Add adds elements to the set.
 func (set *Set[T]) Add(items ...T) {
 	for _, item := range items {
