@@ -117,12 +117,12 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 	return out
 }
 
-// IsSubset returns whether `other` is a subset of `set`.
+// IsSubsetOf returns whether `set` is a subset of `other`.
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
-func (set *Set[T]) IsSubset(other *Set[T]) bool {
-	for item := range other.items {
-		if !set.Contains(item) {
+func (set *Set[T]) IsSubsetOf(other *Set[T]) bool {
+	for item := range set.items {
+		if !other.Contains(item) {
 			return false
 		}
 	}

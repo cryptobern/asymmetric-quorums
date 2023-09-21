@@ -135,18 +135,19 @@ func TestIsSubset(t *testing.T) {
 
 	// Proper subset
 	b := New[int](2, 5, 6)
-	assert.True(t, a.IsSubset(b), "B should be subset of A")
+	assert.True(t, b.IsSubsetOf(a), "B should be subset of A")
 
-	// Equalit
-	assert.True(t, a.IsSubset(a), "A should be subset of itself")
+	// Equality
+	assert.True(t, a.IsSubsetOf(a), "A should be subset of itself")
+	assert.True(t, b.IsSubsetOf(b), "A should be subset of itself")
 
 	// Contains surplus elements
 	c := New[int](2, 5, 6, 7)
-	assert.False(t, a.IsSubset(c), "C should not be subset of A")
+	assert.False(t, c.IsSubsetOf(a), "C should not be subset of A")
 
 	// No intersection at all
 	d := New[int](0, 7, 8)
-	assert.False(t, a.IsSubset(d), "D should not be subset of A")
+	assert.False(t, d.IsSubsetOf(a), "D should not be subset of A")
 }
 
 func TestIsEmpty(t *testing.T) {
