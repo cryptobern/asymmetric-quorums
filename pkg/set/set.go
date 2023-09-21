@@ -101,6 +101,37 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 	return out
 }
 
+// IsSubset returns whether `other` is a subset of `set`.
+//
+// Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
+func (set *Set[T]) IsSubset(other *Set[T]) bool {
+	for item := range other.items {
+		if !set.Contains(item) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// IsEqual returns whether `set` is equal to `other`.
+//
+// Set `A` is equal to set `B` if all items of `A` are contained in `B`, and all items of `B` are contained in `A`.
+func (set *Set[T]) IsEqual(other *Set[T]) bool {
+	if len(set.items) != len(other.items) {
+		return false
+	}
+
+	// At this point lengths are equal, so we can just compare one's items with the other's.
+	for item := range set.items {
+		if !other.Contains(item) {
+			return false
+		}
+	}
+
+	return true
+}
+
 // IsEmpty returns true if the set is empty.
 func (set *Set[T]) IsEmpty() bool {
 	return len(set.items) == 0
@@ -161,5 +192,3 @@ func isIthBitSet(x int, i int) bool {
 	mask := (1 << i)
 	return (x & mask) != 0
 }
-
-// Contains[item T] bool

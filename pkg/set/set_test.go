@@ -114,6 +114,25 @@ func TestDifference(t *testing.T) {
 	assert.Equal(t, expected, a.Difference(a).items)
 }
 
+func TestIsSubset(t *testing.T) {
+	a := New[int](1, 2, 3, 4, 5, 6)
+
+	// Proper subset
+	b := New[int](2, 5, 6)
+	assert.True(t, a.IsSubset(b), "B should be subset of A")
+
+	// Equalit
+	assert.True(t, a.IsSubset(a), "A should be subset of itself")
+
+	// Contains surplus elements
+	c := New[int](2, 5, 6, 7)
+	assert.False(t, a.IsSubset(c), "C should not be subset of A")
+
+	// No intersection at all
+	d := New[int](0, 7, 8)
+	assert.False(t, a.IsSubset(d), "D should not be subset of A")
+}
+
 func TestIsEmpty(t *testing.T) {
 	set := New[int]()
 	assert.True(t, set.IsEmpty(), "Set should be empty")
@@ -235,4 +254,21 @@ func TestIsIthBitSet(t *testing.T) {
 	assert.True(t, isIthBitSet(255, 0))
 	assert.True(t, isIthBitSet(255, 1))
 	assert.True(t, isIthBitSet(255, 7))
+}
+
+func TestIsEqual(t *testing.T) {
+	a := New[int](1, 2, 3, 4, 5, 6, 7)
+	b := New[int](1, 2, 3, 4, 5, 6, 7)
+	assert.True(t, a.IsEqual(b), "A should be equal to B")
+	assert.True(t, b.IsEqual(a), "B should be equal to A")
+
+	// B \subset A
+	b.Remove(5)
+	assert.False(t, a.IsEqual(b), "A should not be equal to B")
+	assert.False(t, b.IsEqual(a), "B should not be equal to A")
+
+	// A \subset B
+	a.Remove(1, 2, 5)
+	assert.False(t, a.IsEqual(b), "A should not be equal to B")
+	assert.False(t, b.IsEqual(a), "B should not be equal to A")
 }
