@@ -5,22 +5,28 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+func TestImplementsQuorumInterface(t *testing.T) {
+	assert.Implements(t, (*quorum.Quorum)(nil), new(Threshold))
+}
 
 func TestIsFulfilled(t *testing.T) {
 	processes := getProcesses(5)
 	quorum := New(processes, 3)
 
 	// Less than 3
-	subset := []process.Process{processes[0], processes[3]}
+	subset := set.New(processes[0], processes[3])
 	assert.False(t, quorum.IsFulfilled(subset))
 
 	// Exactly 3
-	subset = []process.Process{processes[0], processes[2], processes[3]}
+	subset = set.New(processes[0], processes[2], processes[3])
 	assert.True(t, quorum.IsFulfilled(subset))
 
 	// More than 3
-	subset = processes
+	subset = set.New(processes...)
 	assert.True(t, quorum.IsFulfilled(subset))
 }
 
@@ -39,9 +45,9 @@ func TestContainsAny(t *testing.T) {
 	processes := getProcesses(5)
 	quorum := New(processes, 3)
 
-	assert.True(t, quorum.ContainsAny([]process.Process{processes[2], &process.TestProcess{ManualID: 42}}))
+	assert.True(t, quorum.ContainsAny(processes[2], &process.TestProcess{ManualID: 42}))
 
-	assert.False(t, quorum.ContainsAny([]process.Process{&process.TestProcess{ManualID: 15}, &process.TestProcess{ManualID: 42}}))
+	assert.False(t, quorum.ContainsAny(&process.TestProcess{ManualID: 15}, &process.TestProcess{ManualID: 42}))
 }
 
 func getProcesses(n int) []process.Process {

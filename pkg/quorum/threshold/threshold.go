@@ -5,48 +5,41 @@ package threshold
 
 import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum/explicit"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // Threshold defines a k-out-of quorum, which is fulfilled by any k out of the
 // given set of processes.
 type Threshold struct {
-	quorum explicit.Explicit
-	anyOf  uint
+	processes *set.Set[process.Process]
+	anyOf     uint
 }
 
 // New creates a new threshold quorum.
 func New(processes []process.Process, anyOf uint) Threshold {
-	quorum := explicit.New(processes)
-
-	return Threshold{quorum, anyOf}
+	return Threshold{set.New(processes...), anyOf}
 }
 
 // IsFulfilled checks whether an quorum is fulfilled by a set of processes.
 //
 // A set of processes fulfills a threshold quorum if at least `anyOf` of those processes are contained in the quorum's set of processes.
-func (quorum *Threshold) IsFulfilled(processes []process.Process) bool {
-	count := uint(0)
-	// Deduplication of entries in `processes`
-	hasBeenCounted := make(map[uint]bool)
-
-	for _, proc := range processes {
-		if _, ok := hasBeenCounted[proc.ID()]; !ok {
-			if quorum.Contains(proc) {
-				count++
-			}
-		}
-	}
-
-	return count >= quorum.anyOf
+func (quorum *Threshold) IsFulfilled(processes *set.Set[process.Process]) bool {
+	intersection := quorum.processes.Intersection(processes)
+	return intersection.Size() >= int(quorum.anyOf)
 }
 
 // Contains checks whether a specific process is contained in the quorum.
 func (quorum *Threshold) Contains(process process.Process) bool {
-	return quorum.quorum.Contains(process)
+	return quorum.processes.Contains(process)
 }
 
-// ContainsAny checks whether any of the listed processes is contained in the quorum.
-func (quorum *Threshold) ContainsAny(processes []process.Process) bool {
-	return quorum.quorum.ContainsAny(processes)
+// ContainsAny checks whether any of the given processes is contained in the quorum.
+func (quorum *Threshold) ContainsAny(processes ...process.Process) bool {
+	for _, process := range processes {
+		if quorum.processes.Contains(process) {
+			return true
+		}
+	}
+
+	return false
 }
