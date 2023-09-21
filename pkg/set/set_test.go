@@ -17,6 +17,11 @@ func TestNew(t *testing.T) {
 	assert.Equal(t, expected, set.items)
 }
 
+func TestItems(t *testing.T) {
+	set := New[int](1, 2, 3, 4, 5, 6)
+	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.Items())
+}
+
 func TestAdd(t *testing.T) {
 	set := New[int]()
 

@@ -28,6 +28,17 @@ func New[T comparable](items ...T) *Set[T] {
 	return &set
 }
 
+// Items returns a slice of all items contained in the set.
+func (set *Set[T]) Items() []T {
+	items := make([]T, 0, len(set.items))
+
+	for item := range set.items {
+		items = append(items, item)
+	}
+
+	return items
+}
+
 // Add adds elements to the set.
 func (set *Set[T]) Add(items ...T) {
 	for _, item := range items {
@@ -141,6 +152,10 @@ func (set *Set[T]) IsEmpty() bool {
 //
 // The powerset of a set `A` is the set of all subsets of `A`.
 func (set *Set[T]) Powerset() []*Set[T] {
+	// The returned value is a slice of sets, rather than the set of sets one might expect.
+	// Reason is that one otherwise runs into an 'instantiation cycle' due to generics.
+	// *Set[*Set[int]] is a legitmate type, but *Set[*Set[T]] is not.
+
 	powersetLength := int(math.Pow(2, float64(len(set.items))))
 	out := make([]*Set[T], 0, powersetLength)
 
