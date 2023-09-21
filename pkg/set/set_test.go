@@ -192,7 +192,25 @@ func TestPowersetIterator(t *testing.T) {
 	}
 	set.PowersetIterator(collector)
 
+	assert.Equal(t, 16, len(out))
 	assert.ElementsMatch(t, expected, out)
+}
+
+func TestPowersetIteratorEarlyExit(t *testing.T) {
+	set := New[int](1, 2, 3, 4)
+
+	out := make([]*Set[int], 0, 6)
+	boundedCollector := func(subset *Set[int]) bool {
+		out = append(out, subset)
+		return len(out) < 6
+	}
+	set.PowersetIterator(boundedCollector)
+
+	assert.Equal(t, 6, len(out))
+	// Can't test which elements it contains, as the order in which they are stored in
+	// the set, and thus the order in which the subsets are generated, is not well-defined.
+	// We would know that it'd correspond to the subsets with bitmask
+	// 0000, 0001, 0010, 0011, 0100, 0101, but we don't know which elements these are.
 }
 
 func TestIsIthBitSet(t *testing.T) {
