@@ -276,4 +276,10 @@ func TestIsEqual(t *testing.T) {
 	a.Remove(1, 2, 5)
 	assert.False(t, a.IsEqual(b), "A should not be equal to B")
 	assert.False(t, b.IsEqual(a), "B should not be equal to A")
+
+	// Equal length but not equal sets
+	a = New[int](2, 3, 4, 5, 6, 7)
+	b = New[int](1, 2, 3, 4, 5, 6)
+	assert.False(t, a.IsEqual(b), "A should not be equal to B")
+	assert.False(t, b.IsEqual(a), "B should not be equal to A")
 }
