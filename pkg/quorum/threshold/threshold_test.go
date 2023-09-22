@@ -54,7 +54,7 @@ func getProcesses(n int) []process.Process {
 	out := make([]process.Process, n)
 
 	for i := 0; i < n; i++ {
-		out[i] = &process.TestProcess{ManualID: uint(i)}
+		out[i] = &process.TestProcess{ManualID: process.ID(i)}
 	}
 
 	return out

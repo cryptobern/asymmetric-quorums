@@ -47,7 +47,7 @@ func TestIsKernel(t *testing.T) {
 }
 func data() (System, []Quorum, []process.Process) {
 	processes := make([]process.Process, 0)
-	for i := uint(0); i < 10; i++ {
+	for i := process.ID(0); i < 10; i++ {
 		processes = append(processes, &process.TestProcess{ManualID: i})
 	}
 
