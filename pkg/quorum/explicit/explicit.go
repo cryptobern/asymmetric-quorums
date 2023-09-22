@@ -10,7 +10,7 @@ import (
 
 // Explicit defines a quorum as an explicit set of processes.
 type Explicit struct {
-	processes *set.Set[process.Process]
+	processes *process.Set
 }
 
 // New creates a new explicit quorum.
@@ -21,7 +21,7 @@ func New(processes []process.Process) Explicit {
 // IsFulfilled checks whether a quorum is fulfilled by a set of processes.
 //
 // A set of processes fulfills an explicit quorum if it is a superset of the explicit quorum.
-func (quorum *Explicit) IsFulfilled(processes *set.Set[process.Process]) bool {
+func (quorum *Explicit) IsFulfilled(processes *process.Set) bool {
 	return quorum.processes.IsSubsetOf(processes)
 }
 
