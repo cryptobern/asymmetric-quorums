@@ -1,0 +1,26 @@
+// Package explicit provides types and methods for explicit failprone sets.
+package explicit
+
+import (
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
+)
+
+// Explicit defines a failprone set as an explicit set of processes.
+type Explicit struct {
+	processes *process.Set
+}
+
+// New creates a new explicit failprone set.
+func New(processes []process.Process) Explicit {
+	return Explicit{set.New(processes...)}
+}
+
+// CanHandle checks whether the failprone set can handle a set of
+// processes being faulty.
+//
+// A failprone set can handle a set of processes being faulty if the set of
+// faulty processes is a subset of the failprone set.
+func (failprone Explicit) CanHandle(faulty *process.Set) bool {
+	return faulty.IsSubsetOf(failprone.processes)
+}
