@@ -14,12 +14,17 @@ lint:
 
 test:
     stage: test
+    before_script:
+      - go install github.com/boumenot/gocover-cobertura
     script:
     - go test -race -coverprofile=coverage.profile $(go list ./... | grep -v /vendor/)
     - go tool cover -html coverage.profile -o coverage.html
+    - go run github.com/boumenot/gocover-cobertura < coverage.profile > coverage.xml
     artifacts:
       paths:
         - coverage.html
         - coverage.profile
-
-# Foo
+      reports:
+        coverage_report:
+          coverage_format: cobertura
+          path: coverage.xml
