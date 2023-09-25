@@ -15,7 +15,7 @@ func TestImplementsQuorumInterface(t *testing.T) {
 
 func TestIsFulfilled(t *testing.T) {
 	processes := getProcesses(5)
-	quorum := New(processes, 3)
+	quorum := New(3, processes...)
 
 	// Less than 3
 	subset := set.New(processes[0], processes[3])
@@ -32,7 +32,7 @@ func TestIsFulfilled(t *testing.T) {
 
 func TestContains(t *testing.T) {
 	processes := getProcesses(5)
-	quorum := New(processes, 3)
+	quorum := New(3, processes...)
 
 	assert.True(t, quorum.Contains(processes[0]))
 	assert.True(t, quorum.Contains(processes[2]))
@@ -43,7 +43,7 @@ func TestContains(t *testing.T) {
 
 func TestContainsAny(t *testing.T) {
 	processes := getProcesses(5)
-	quorum := New(processes, 3)
+	quorum := New(3, processes...)
 
 	assert.True(t, quorum.ContainsAny(processes[2], &process.TestProcess{ManualID: 42}))
 

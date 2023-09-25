@@ -12,7 +12,7 @@ type Explicit struct {
 }
 
 // New creates a new explicit failprone set.
-func New(processes []process.Process) Explicit {
+func New(processes ...process.Process) Explicit {
 	return Explicit{set.New(processes...)}
 }
 

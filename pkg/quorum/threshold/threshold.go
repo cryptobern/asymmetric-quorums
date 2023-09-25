@@ -17,7 +17,7 @@ type Threshold struct {
 }
 
 // New creates a new threshold quorum.
-func New(processes []process.Process, anyOf uint) Threshold {
+func New(anyOf uint, processes ...process.Process) Threshold {
 	return Threshold{set.New(processes...), anyOf}
 }
 

@@ -13,7 +13,7 @@ func TestNew(t *testing.T) {
 	proc1 := &process.TestProcess{ManualID: 1}
 	proc2 := &process.TestProcess{ManualID: 42}
 
-	failProne := New([]process.Process{proc1, proc2})
+	failProne := New(proc1, proc2)
 
 	proc1Other := &process.TestProcess{ManualID: 1}
 	proc2Other := &process.TestProcess{ManualID: 42}
@@ -32,7 +32,7 @@ func TestImplementsFailproneInterface(t *testing.T) {
 
 func TestCanHandle(t *testing.T) {
 	proc1, proc2, proc3, proc4 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}, process.TestProcess{ManualID: 4}
-	failProne := New([]process.Process{&proc1, &proc2, &proc3})
+	failProne := New(&proc1, &proc2, &proc3)
 
 	// Subset of failprone set
 	assert.True(t, failProne.CanHandle(set.New[process.Process](&proc1, &proc2)))

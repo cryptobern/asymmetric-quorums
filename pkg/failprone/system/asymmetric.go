@@ -4,6 +4,4 @@ import "gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/
 
 // Asymmetric is an asymmetric failprone system, i.e. the collection
 // of all processes' failprone systems.
-type Asymmetric struct {
-	failproneSystems map[process.ID]Symmetric
-}
+type Asymmetric map[process.ID]Symmetric
