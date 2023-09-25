@@ -2,6 +2,9 @@
 package explicit
 
 import (
+	"fmt"
+	"strings"
+
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
@@ -23,4 +26,10 @@ func New(processes ...process.Process) Explicit {
 // faulty processes is a subset of the failprone set.
 func (failprone Explicit) CanHandle(faulty *process.Set) bool {
 	return faulty.IsSubsetOf(failprone.processes)
+}
+
+func (failprone Explicit) String() string {
+	processIDs := process.SortedStringIDs(failprone.processes.Items())
+
+	return fmt.Sprintf("All of: {%s}", strings.Join(processIDs, ", "))
 }

@@ -46,3 +46,13 @@ func TestCanHandle(t *testing.T) {
 	// Superset of quorum
 	assert.False(t, failProne.CanHandle(set.New[process.Process](&proc1, &proc2, &proc3, &proc4)))
 }
+
+func TestString(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	proc3 := &process.TestProcess{ManualID: 17}
+	proc4 := &process.TestProcess{ManualID: 100}
+
+	failProne := New(proc1, proc2, proc3, proc4)
+	assert.Equal(t, "All of: {1, 17, 42, 100}", failProne.String())
+}

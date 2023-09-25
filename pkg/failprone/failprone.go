@@ -2,6 +2,8 @@
 package failprone
 
 import (
+	"fmt"
+
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
@@ -13,4 +15,6 @@ type Failprone interface {
 	// A failprone set can handle a set of processes being faulty if the set of
 	// faulty processes is a subset of the failprone set.
 	CanHandle(*process.Set) bool
+
+	fmt.Stringer
 }
