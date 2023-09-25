@@ -1,0 +1,62 @@
+package threshold
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
+)
+
+func TestNew(t *testing.T) {
+	procs := processes()
+	failProne := New(2, procs[0], procs[1], procs[4])
+
+	expectedProcesses := []process.Process{
+		&process.TestProcess{ManualID: 0},
+		&process.TestProcess{ManualID: 1},
+		&process.TestProcess{ManualID: 4},
+	}
+
+	assert.ElementsMatch(t, expectedProcesses, failProne.processes.Items())
+}
+
+func TestImplementsFailproneInterface(t *testing.T) {
+	assert.Implements(t, (*failprone.Failprone)(nil), new(Threshold))
+}
+
+func TestCanHandle(t *testing.T) {
+	procs := processes()
+	failProne := New(2, procs[0], procs[1], procs[4], procs[5])
+
+	// {0}, 1-subset of failprone set
+	assert.True(t, failProne.CanHandle(set.New[process.Process](procs[0])))
+
+	// {1, 4}, 2-subset of failprone set
+	assert.True(t, failProne.CanHandle(set.New[process.Process](procs[1], procs[4])))
+
+	// {0, 1, 4}, subset but too large
+	assert.False(t, failProne.CanHandle(set.New[process.Process](procs[0], procs[1], procs[4])))
+
+	// {0, 1, 4, 5}, equal to set
+	assert.False(t, failProne.CanHandle(set.New[process.Process](procs[0], procs[1], procs[4], procs[5])))
+
+	// {1, 4, 2}, 2-subset of failprone set but contains outside process
+	assert.False(t, failProne.CanHandle(set.New[process.Process](procs[1], procs[4], procs[2])))
+
+	// {2, 3}, 2-subset of outside processes
+	assert.False(t, failProne.CanHandle(set.New[process.Process](procs[1], procs[4], procs[2])))
+
+}
+
+func processes() []process.Process {
+	return []process.Process{
+		&process.TestProcess{ManualID: 0},
+		&process.TestProcess{ManualID: 1},
+		&process.TestProcess{ManualID: 2},
+		&process.TestProcess{ManualID: 3},
+		&process.TestProcess{ManualID: 4},
+		&process.TestProcess{ManualID: 5},
+	}
+}

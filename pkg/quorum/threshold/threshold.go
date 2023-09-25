@@ -23,7 +23,8 @@ func New(anyOf uint, processes ...process.Process) Threshold {
 
 // IsFulfilled checks whether an quorum is fulfilled by a set of processes.
 //
-// A set of processes fulfills a threshold quorum if at least `anyOf` of those processes are contained in the quorum's set of processes.
+// A set of processes fulfills a threshold quorum if at least `anyOf` of
+// those processes are contained in the quorum's set of processes.
 func (quorum *Threshold) IsFulfilled(processes *process.Set) bool {
 	intersection := quorum.processes.Intersection(processes)
 	return intersection.Size() >= int(quorum.anyOf)
