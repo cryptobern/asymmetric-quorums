@@ -48,10 +48,10 @@ func TestCanHandle(t *testing.T) {
 
 func TestExpand(t *testing.T) {
 	procs := processes()
-	set := New(2, procs[0], procs[1], procs[2], procs[3])
 
-	sets := set.Expand()
-	assert.Len(t, sets, 6) // \binom{4}{2}
+	failProne := New(2, procs[0], procs[1], procs[2], procs[3])
+	set := failProne.Expand()
+	assert.Len(t, set, 6) // \binom{4}{2}
 	assert.ElementsMatch(t,
 		[]explicit.Explicit{
 			explicit.New(procs[0], procs[1]),
@@ -63,7 +63,31 @@ func TestExpand(t *testing.T) {
 
 			explicit.New(procs[2], procs[3]),
 		},
-		sets,
+		set,
+	)
+
+	failProne = New(3, procs[1], procs[2], procs[3], procs[4], procs[5])
+	set = failProne.Expand()
+	assert.Len(t, set, 10) // \binom{5}{3}
+	assert.ElementsMatch(t,
+		[]explicit.Explicit{
+			explicit.New(procs[1], procs[2], procs[3]),
+			explicit.New(procs[1], procs[2], procs[4]),
+			explicit.New(procs[1], procs[2], procs[5]),
+
+			explicit.New(procs[1], procs[3], procs[4]),
+			explicit.New(procs[1], procs[3], procs[5]),
+
+			explicit.New(procs[1], procs[4], procs[5]),
+
+			explicit.New(procs[2], procs[3], procs[4]),
+			explicit.New(procs[2], procs[3], procs[5]),
+
+			explicit.New(procs[2], procs[4], procs[5]),
+
+			explicit.New(procs[3], procs[4], procs[5]),
+		},
+		set,
 	)
 }
 
