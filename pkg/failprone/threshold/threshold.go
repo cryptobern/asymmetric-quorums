@@ -4,8 +4,10 @@ package threshold
 
 import (
 	"fmt"
+	"math/big"
 	"strings"
 
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
@@ -13,11 +15,11 @@ import (
 // Threshold defines a k-out-of failprone system.
 type Threshold struct {
 	processes *process.Set
-	anyOf     uint
+	anyOf     int
 }
 
 // New creates a new threshold failprone system.
-func New(anyOf uint, processes ...process.Process) Threshold {
+func New(anyOf int, processes ...process.Process) Threshold {
 	return Threshold{set.New(processes...), anyOf}
 }
 
@@ -35,6 +37,30 @@ func (failprone Threshold) CanHandle(processes *process.Set) bool {
 	// Otherwise we can handle them iff at most anyOf of our guesses failed.
 	intersection := failprone.processes.Intersection(processes)
 	return intersection.Size() <= int(failprone.anyOf)
+}
+
+// Expand expands the failprone set into a failprone system.
+//
+// See [failprone.Failprone] for more detail.
+func (failprone Threshold) Expand() []explicit.Explicit {
+	// There are binom(n, k) subsets of cardinality k of a set of cardinality n.
+	var count big.Int
+	count.Binomial(int64(failprone.processes.Size()), int64(failprone.anyOf))
+	if !count.IsInt64() {
+		panic(fmt.Sprintf("Error: Binom(%d, %d) exceeded int64 range", failprone.processes.Size(), failprone.anyOf))
+	}
+
+	out := make([]explicit.Explicit, 0, count.Int64())
+
+	collector := func(subset *process.Set) bool {
+		out = append(out, explicit.New(subset.Items()...))
+
+		// Collect all subsets of appropriate cardinality
+		return true
+	}
+	failprone.processes.PowersetSubsetOfSizeIterator(collector, &failprone.anyOf)
+
+	return out
 }
 
 func (failprone Threshold) String() string {
