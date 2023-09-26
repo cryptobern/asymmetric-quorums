@@ -7,13 +7,13 @@ package set
 //
 // If `A` and `B` are sets, then the cartesian union is equal to the following set:
 // { (a \cup b) : a \in A, b \in B }
-func CartesianUnion[T comparable](a, b []*Set[T]) []*Set[T] {
-	product := make([]*Set[T], 0, len(a)*len(b))
+func CartesianUnion[T comparable](a, b *Set[*Set[T]]) *Set[*Set[T]] {
+	product := New[*Set[T]]()
 
-	for i := 0; i < len(a); i++ {
-		for j := 0; j < len(b); j++ {
-			union := a[i].Union(b[j])
-			product = append(product, union)
+	for _, aItem := range a.Items() {
+		for _, bItem := range b.Items() {
+			union := aItem.Union(bItem)
+			product.Add(union)
 		}
 	}
 
