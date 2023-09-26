@@ -3,6 +3,7 @@ package set
 
 import (
 	"math"
+	"math/bits"
 )
 
 // Singleton instance of an empty struct.
@@ -180,16 +181,31 @@ func (set *Set[T]) Powerset() []*Set[T] {
 // Generation of the powerset happens lazily, one element at a time. Generation continues
 // as long as `process` returns true, and aborts the first time it returns false.
 //
+// If `cardinalityFilter` is not null, then only the subset of the powerset such that
+// each element has the given cardinality is generated.
+//
 // See [Powerset] for more details.
 func (set *Set[T]) PowersetIterator(process func(subset *Set[T]) bool) {
-	powersetLength := int(math.Pow(2, float64(len(set.items))))
+	set.PowersetSubsetOfSizeIterator(process, nil)
+}
+
+// PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
+// such that each element has the requested cardinality.
+//
+// See [PowersetIterator] for more details.
+func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) bool, sizeFilter *int) {
+	powersetLength := uint(math.Pow(2, float64(len(set.items))))
 
 	keys := make([]T, 0, len(set.items))
 	for key := range set.items {
 		keys = append(keys, key)
 	}
 
-	for subsetIdx := 0; subsetIdx < powersetLength; subsetIdx++ {
+	for subsetIdx := uint(0); subsetIdx < powersetLength; subsetIdx++ {
+		if sizeFilter != nil && bits.OnesCount(subsetIdx) != *sizeFilter {
+			continue
+		}
+
 		subset := New[T]()
 
 		for keyIdx, key := range keys {
@@ -208,7 +224,7 @@ func (set *Set[T]) PowersetIterator(process func(subset *Set[T]) bool) {
 // isIthBitSet returns true if the `i`-th bit of `x` is set.
 //
 // Counting starts at 0, and on the side of the least-significant bit.
-func isIthBitSet(x int, i int) bool {
-	mask := (1 << i)
+func isIthBitSet(x uint, i int) bool {
+	mask := uint(1 << i)
 	return (x & mask) != 0
 }

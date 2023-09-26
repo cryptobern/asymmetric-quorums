@@ -221,7 +221,7 @@ func TestPowersetIterator(t *testing.T) {
 	}
 
 	out := make([]*Set[int], 0)
-	// We simply collect all returned values. Mind that a closure captures its variables.
+	// Collect all values
 	collector := func(subset *Set[int]) bool {
 		out = append(out, subset)
 		return true
@@ -247,6 +247,29 @@ func TestPowersetIteratorEarlyExit(t *testing.T) {
 	// the set, and thus the order in which the subsets are generated, is not well-defined.
 	// We would know that it'd correspond to the subsets with bitmask
 	// 0000, 0001, 0010, 0011, 0100, 0101, but we don't know which elements these are.
+}
+
+func TestPowersetSubsetOfSizeIterator(t *testing.T) {
+	set := New[int](1, 2, 3, 4)
+
+	expected := []*Set[int]{
+		New[int](1, 2, 3),
+		New[int](1, 2, 4),
+		New[int](1, 3, 4),
+		New[int](2, 3, 4),
+	}
+
+	out := make([]*Set[int], 0)
+	// Collect all values
+	collector := func(subset *Set[int]) bool {
+		out = append(out, subset)
+		return true
+	}
+	sizeFilter := 3
+	set.PowersetSubsetOfSizeIterator(collector, &sizeFilter)
+
+	assert.Equal(t, 4, len(out))
+	assert.ElementsMatch(t, expected, out)
 }
 
 func TestIsIthBitSet(t *testing.T) {
