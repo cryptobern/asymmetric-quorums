@@ -1,6 +1,8 @@
 package set
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -317,4 +319,22 @@ func TestIsEqual(t *testing.T) {
 	b = New[int](1, 2, 3, 4, 5, 6)
 	assert.False(t, a.IsEqual(b), "A should not be equal to B")
 	assert.False(t, b.IsEqual(a), "B should not be equal to A")
+}
+
+func TestString(t *testing.T) {
+	a := New[int](1, 2, 3, 4, 5, 6, 7)
+	out := a.String()
+	// We don't know the order in which items will be printed, so...
+	assert.Regexp(t, "^\\{[0-9, ]+\\}$", out)
+	for _, item := range a.Items() {
+		// The item followed by either:
+		// - "}" if it's the last in the printout
+		// - ", " else
+		pattern := fmt.Sprintf("%d(, |\\})", item)
+		assert.Regexp(t, pattern, out)
+	}
+	assert.Equal(t, a.Size()-1, strings.Count(out, ","), "Expected %d commas in output, got %d", a.Size()-1, strings.Count(out, ","))
+
+	b := New[int](42)
+	assert.Equal(t, "{42}", b.String())
 }

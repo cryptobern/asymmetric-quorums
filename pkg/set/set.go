@@ -2,24 +2,31 @@
 package set
 
 import (
+	"fmt"
 	"math"
 	"math/bits"
+	"strings"
 )
 
 // Singleton instance of an empty struct.
 var exists = struct{}{}
 
+// Item defines the type constraint for things which can be added to this set type.
+type Item interface {
+	comparable
+}
+
 // Set is an implementation of a mathematical set atop a hash map.
 //
 // A set ensures uniqueness of its contents, and does not provide any ordering guarantees.
-type Set[T comparable] struct {
+type Set[T Item] struct {
 	items map[T]struct{}
 }
 
 // New initializes a new set.
 //
 // If any items are passed as arguments, they are added to the constructed set.
-func New[T comparable](items ...T) *Set[T] {
+func New[T Item](items ...T) *Set[T] {
 	set := Set[T]{
 		items: make(map[T]struct{}),
 	}
@@ -219,6 +226,15 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 			return
 		}
 	}
+}
+
+func (set *Set[T]) String() string {
+	values := make([]string, set.Size())
+	for idx, item := range set.Items() {
+		values[idx] = fmt.Sprintf("%v", item)
+	}
+
+	return fmt.Sprintf("{%s}", strings.Join(values, ", "))
 }
 
 // isIthBitSet returns true if the `i`-th bit of `x` is set.
