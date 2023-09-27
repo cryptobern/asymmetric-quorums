@@ -35,6 +35,11 @@ func (failprone Explicit) Expand() *set.Set[Explicit] {
 	return set.New(failprone)
 }
 
+// ProcessSet returns the set of processes making up the explicit failprone set.
+func (failprone Explicit) ProcessSet() process.Set {
+	return *failprone.processes
+}
+
 func (failprone Explicit) String() string {
 	processIDs := process.SortedStringIDs(failprone.processes.Items())
 
