@@ -5,9 +5,9 @@ package set
 // The cartesian union is the result of calculating the cartesian product of the two sets,
 // followed by calculating the union of every two-tuple in the product.
 //
-// If `A` and `B` are sets, then the cartesian union is equal to the following set:
+// If `A` and `B` are sets of sets, then the cartesian union is equal to the following set:
 // { (a \cup b) : a \in A, b \in B }
-func CartesianUnion[T comparable](a, b *Set[*Set[T]]) *Set[*Set[T]] {
+func CartesianUnion[T Item](a, b *Set[*Set[T]]) *Set[*Set[T]] {
 	product := New[*Set[T]]()
 
 	for _, aItem := range a.Items() {
