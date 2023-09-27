@@ -47,8 +47,8 @@ func TestExpand(t *testing.T) {
 	failProne := New(&p1, &p2, &p3)
 
 	set := failProne.Expand()
-	assert.Len(t, set, 1)
-	assert.ElementsMatch(t, []Explicit{failProne}, set)
+	assert.Equal(t, 1, set.Size())
+	assert.ElementsMatch(t, []Explicit{failProne}, set.Items())
 }
 
 func TestString(t *testing.T) {

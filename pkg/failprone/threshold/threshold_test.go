@@ -51,7 +51,7 @@ func TestExpand(t *testing.T) {
 
 	failProne := New(2, procs[0], procs[1], procs[2], procs[3])
 	set := failProne.Expand()
-	assert.Len(t, set, 6) // \binom{4}{2}
+	assert.Equal(t, 6, set.Size()) // \binom{4}{2}
 	assert.ElementsMatch(t,
 		[]explicit.Explicit{
 			explicit.New(procs[0], procs[1]),
@@ -63,12 +63,12 @@ func TestExpand(t *testing.T) {
 
 			explicit.New(procs[2], procs[3]),
 		},
-		set,
+		set.Items(),
 	)
 
 	failProne = New(3, procs[1], procs[2], procs[3], procs[4], procs[5])
 	set = failProne.Expand()
-	assert.Len(t, set, 10) // \binom{5}{3}
+	assert.Equal(t, 10, set.Size()) // \binom{5}{3}
 	assert.ElementsMatch(t,
 		[]explicit.Explicit{
 			explicit.New(procs[1], procs[2], procs[3]),
@@ -87,7 +87,7 @@ func TestExpand(t *testing.T) {
 
 			explicit.New(procs[3], procs[4], procs[5]),
 		},
-		set,
+		set.Items(),
 	)
 }
 

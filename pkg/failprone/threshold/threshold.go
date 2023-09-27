@@ -42,7 +42,7 @@ func (failprone Threshold) CanHandle(processes *process.Set) bool {
 // Expand expands the failprone set into a failprone system.
 //
 // See [failprone.Failprone] for more detail.
-func (failprone Threshold) Expand() []explicit.Explicit {
+func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {
 	// There are binom(n, k) subsets of cardinality k of a set of cardinality n.
 	var count big.Int
 	count.Binomial(int64(failprone.processes.Size()), int64(failprone.anyOf))
@@ -60,7 +60,7 @@ func (failprone Threshold) Expand() []explicit.Explicit {
 	}
 	failprone.processes.PowersetSubsetOfSizeIterator(collector, &failprone.anyOf)
 
-	return out
+	return set.New(out...)
 }
 
 func (failprone Threshold) String() string {
