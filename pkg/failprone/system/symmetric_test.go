@@ -14,18 +14,18 @@ func TestCanHandle(t *testing.T) {
 	_ = failproneSets
 
 	// Subset of failproneSets[0]
-	failed := set.New(processes[0], processes[2])
+	failed := set.New(process.Hasher, processes[0], processes[2])
 	assert.True(t, failproneSystem.CanHandle(failed), "System should be able to handle failure of {P0, P2}")
 
 	// Equal to failproneSets[1]
-	failed = set.New(processes[3], processes[4], processes[5])
+	failed = set.New(process.Hasher, processes[3], processes[4], processes[5])
 	assert.True(t, failproneSystem.CanHandle(failed), "System should be able to handle failure of {P3, P4, P5}")
 
 	// Combination of failproneSets[0] and failproneSets[1]
-	failed = set.New(processes[0], processes[2], processes[3])
+	failed = set.New(process.Hasher, processes[0], processes[2], processes[3])
 	assert.False(t, failproneSystem.CanHandle(failed), "System should not be able to handle failure of {P0, P6}")
 	// Contains process not in any failprone set
-	failed = set.New(processes[0], processes[6])
+	failed = set.New(process.Hasher, processes[0], processes[6])
 	assert.False(t, failproneSystem.CanHandle(failed), "System should not be able to handle failure of {P0, P6}")
 }
 

@@ -3,7 +3,7 @@ package explicit
 
 import (
 	"fmt"
-	"hash/maphash"
+	"hash"
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -11,7 +11,7 @@ import (
 )
 
 // Hasher hashes explicit failprone sets.
-func Hasher(item Explicit, hashFn maphash.Hash) uint64 {
+func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
 	return set.Hasher[process.Process](*item.processes, hashFn)
 }
 

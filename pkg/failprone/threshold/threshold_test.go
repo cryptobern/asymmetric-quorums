@@ -61,35 +61,32 @@ func TestExpand(t *testing.T) {
 
 		explicit.New(procs[2], procs[3]),
 	)
-	set := failProne.Expand()
-	assert.Equal(t, 6, set.Size()) // \binom{4}{2}
-	assert.True(t, expected.IsEqual(set), "Expected\n%s\n==\n%s", expected.String(), set.String())
-
-	return
+	expanded := failProne.Expand()
+	assert.Equal(t, 6, expanded.Size()) // \binom{4}{2}
+	assert.True(t, expected.IsEqual(expanded), "Expected\n%s\n==\n%s", expected.String(), expanded.String())
 
 	failProne = New(3, procs[1], procs[2], procs[3], procs[4], procs[5])
-	set = failProne.Expand()
-	assert.Equal(t, 10, set.Size()) // \binom{5}{3}
-	assert.ElementsMatch(t,
-		[]explicit.Explicit{
-			explicit.New(procs[1], procs[2], procs[3]),
-			explicit.New(procs[1], procs[2], procs[4]),
-			explicit.New(procs[1], procs[2], procs[5]),
+	expected = set.New(
+		explicit.Hasher,
+		explicit.New(procs[1], procs[2], procs[3]),
+		explicit.New(procs[1], procs[2], procs[4]),
+		explicit.New(procs[1], procs[2], procs[5]),
 
-			explicit.New(procs[1], procs[3], procs[4]),
-			explicit.New(procs[1], procs[3], procs[5]),
+		explicit.New(procs[1], procs[3], procs[4]),
+		explicit.New(procs[1], procs[3], procs[5]),
 
-			explicit.New(procs[1], procs[4], procs[5]),
+		explicit.New(procs[1], procs[4], procs[5]),
 
-			explicit.New(procs[2], procs[3], procs[4]),
-			explicit.New(procs[2], procs[3], procs[5]),
+		explicit.New(procs[2], procs[3], procs[4]),
+		explicit.New(procs[2], procs[3], procs[5]),
 
-			explicit.New(procs[2], procs[4], procs[5]),
+		explicit.New(procs[2], procs[4], procs[5]),
 
-			explicit.New(procs[3], procs[4], procs[5]),
-		},
-		set.Items(),
+		explicit.New(procs[3], procs[4], procs[5]),
 	)
+	expanded = failProne.Expand()
+	assert.Equal(t, 10, expanded.Size()) // \binom{5}{3}
+	assert.True(t, expected.IsEqual(expanded), "Expected\n%s\n==\n%s", expected.String(), expanded.String())
 }
 
 func processes() []process.Process {

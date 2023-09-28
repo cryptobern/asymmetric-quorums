@@ -5,7 +5,7 @@ import (
 	"cmp"
 	"encoding/binary"
 	"fmt"
-	"hash/maphash"
+	"hash"
 	"slices"
 	"strconv"
 
@@ -26,7 +26,7 @@ type Process interface {
 type Set = set.Set[Process]
 
 // Hasher hashes processes..
-func Hasher(item Process, hashFn maphash.Hash) uint64 {
+func Hasher(item Process, hashFn hash.Hash64) uint64 {
 	// Whatever uint we have will fit in a 64-bit one.
 	buf := make([]byte, 8)
 	binary.LittleEndian.PutUint64(buf, uint64(item.ID()))
