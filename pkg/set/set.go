@@ -3,7 +3,8 @@ package set
 
 import (
 	"fmt"
-	"hash/maphash"
+	"hash"
+	"hash/fnv"
 	"math"
 	"math/bits"
 	"strings"
@@ -14,17 +15,17 @@ import (
 // A set ensures uniqueness of its contents, and does not provide any ordering guarantees.
 type Set[T any] struct {
 	items  map[uint64]T
-	hash   maphash.Hash
-	hasher func(T, maphash.Hash) uint64
+	hash   hash.Hash64
+	hasher func(T, hash.Hash64) uint64
 }
 
 // New initializes a new set.
 //
 // If any items are passed as arguments, they are added to the constructed set.
-func New[T any](hasher func(T, maphash.Hash) uint64, items ...T) *Set[T] {
+func New[T any](hasher func(T, hash.Hash64) uint64, items ...T) *Set[T] {
 	set := Set[T]{
 		items:  make(map[uint64]T),
-		hash:   maphash.Hash{},
+		hash:   fnv.New64(),
 		hasher: hasher,
 	}
 
