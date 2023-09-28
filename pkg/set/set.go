@@ -29,6 +29,7 @@ func New[T any](hasher func(T, hash.Hash64) uint64, items ...T) *Set[T] {
 		hasher: hasher,
 	}
 
+	// TODO: Can probably get rid of initial reset now?
 	// Without the initial reset there were issues in unit tests.
 	// Not sure where data was being written to the hash without a reset.
 	set.hash.Reset()

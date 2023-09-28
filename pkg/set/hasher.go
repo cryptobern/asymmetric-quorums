@@ -6,6 +6,8 @@ import (
 	"slices"
 )
 
+// TODO: Every hasher should probably introduce some kind of domain separation by adding a unique byte / string / ... to the hash input.
+
 // IntHasher hashes native `int` types.
 func IntHasher(item int, hashFn hash.Hash64) uint64 {
 	// Whatever int we have, it'll certainly fit into a 64-bit one.
