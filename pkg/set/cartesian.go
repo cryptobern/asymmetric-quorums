@@ -7,16 +7,16 @@ package set
 //
 // If `A` and `B` are sets of sets, then the cartesian union is equal to the following set:
 // { (a \cup b) : a \in A, b \in B }
-func CartesianUnion[T Item](sets ...*Set[*Set[T]]) *Set[*Set[T]] {
+func CartesianUnion[T any](sets ...*Set[Set[T]]) *Set[Set[T]] {
 	product := sets[0]
 
 	for _, set := range sets[1:] {
-		newProduct := New[*Set[T]]()
+		newProduct := New[Set[T]](set.hasher)
 
 		for _, setItem := range set.Items() {
 			for _, productItem := range product.Items() {
-				union := setItem.Union(productItem)
-				newProduct.Add(union)
+				union := setItem.Union(&productItem)
+				newProduct.Add(*union)
 			}
 		}
 

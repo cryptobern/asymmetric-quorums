@@ -2,34 +2,62 @@
 package set
 
 import (
+	"encoding/binary"
 	"fmt"
+	"hash/maphash"
 	"math"
 	"math/bits"
 	"strings"
 )
 
-// Singleton instance of an empty struct.
-var exists = struct{}{}
+// IntHasher hashes native `int` types.
+func IntHasher(item int, hashFn maphash.Hash) uint64 {
+	// Whatever int we have, it'll certainly fit into a 64-bit one.
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, uint64(item))
 
-// Item defines the type constraint for things which can be added to this set type.
-type Item interface {
-	comparable
+	hashFn.Write(buf)
+	return hashFn.Sum64()
+}
+
+// Hasher hashes sets of any type.
+func Hasher[T any](item Set[T], hashFn maphash.Hash) uint64 {
+	// TODO sort items
+	for _, inner := range item.Items() {
+		innerHashValue := item.hashItem(inner)
+
+		buf := make([]byte, 8)
+		binary.LittleEndian.PutUint64(buf, innerHashValue)
+
+		hashFn.Write(buf)
+
+	}
+
+	return hashFn.Sum64()
 }
 
 // Set is an implementation of a mathematical set atop a hash map.
 //
 // A set ensures uniqueness of its contents, and does not provide any ordering guarantees.
-type Set[T Item] struct {
-	items map[T]struct{}
+type Set[T any] struct {
+	items  map[uint64]T
+	hash   maphash.Hash
+	hasher func(T, maphash.Hash) uint64
 }
 
 // New initializes a new set.
 //
 // If any items are passed as arguments, they are added to the constructed set.
-func New[T Item](items ...T) *Set[T] {
+func New[T any](hasher func(T, maphash.Hash) uint64, items ...T) *Set[T] {
 	set := Set[T]{
-		items: make(map[T]struct{}),
+		items:  make(map[uint64]T),
+		hash:   maphash.Hash{},
+		hasher: hasher,
 	}
+
+	// Without the initial reset there were issues in unit tests.
+	// Not sure where data was being written to the hash without a reset.
+	set.hash.Reset()
 
 	set.Add(items...)
 
@@ -40,7 +68,7 @@ func New[T Item](items ...T) *Set[T] {
 func (set *Set[T]) Items() []T {
 	items := make([]T, 0, len(set.items))
 
-	for item := range set.items {
+	for _, item := range set.items {
 		items = append(items, item)
 	}
 
@@ -55,21 +83,24 @@ func (set *Set[T]) Size() int {
 // Add adds elements to the set.
 func (set *Set[T]) Add(items ...T) {
 	for _, item := range items {
-		set.items[item] = exists
+		hashValue := set.hashItem(item)
+		set.items[hashValue] = item
 	}
 }
 
 // Remove removes elements from the set.
 func (set *Set[T]) Remove(items ...T) {
 	for _, item := range items {
-		delete(set.items, item)
+		hashValue := set.hashItem(item)
+		delete(set.items, hashValue)
 	}
 }
 
 // Contains checks whether all elements are present in the set.
 func (set *Set[T]) Contains(items ...T) bool {
 	for _, item := range items {
-		_, ok := set.items[item]
+		hashValue := set.hashItem(item)
+		_, ok := set.items[hashValue]
 
 		if !ok {
 			return false
@@ -82,13 +113,13 @@ func (set *Set[T]) Contains(items ...T) bool {
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.
 func (set *Set[T]) Union(other *Set[T]) *Set[T] {
-	out := New[T]()
+	out := New[T](set.hasher)
 
-	for item := range set.items {
+	for _, item := range set.items {
 		out.Add(item)
 	}
 
-	for item := range other.items {
+	for _, item := range other.items {
 		out.Add(item)
 	}
 
@@ -99,10 +130,10 @@ func (set *Set[T]) Union(other *Set[T]) *Set[T] {
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.
 func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
-	out := New[T]()
+	out := New[T](set.hasher)
 
-	for item := range set.items {
-		if _, ok := other.items[item]; ok {
+	for _, item := range set.items {
+		if other.Contains(item) {
 			out.Add(item)
 		}
 	}
@@ -114,10 +145,10 @@ func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
 //
 // An element is in the difference of sets `A` and `B` if it is present in `A`, but not in `B`.
 func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
-	out := New[T]()
+	out := New[T](set.hasher)
 
-	for item := range set.items {
-		if _, ok := other.items[item]; !ok {
+	for _, item := range set.items {
+		if !other.Contains(item) {
 			out.Add(item)
 		}
 	}
@@ -129,7 +160,7 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
 func (set *Set[T]) IsSubsetOf(other *Set[T]) bool {
-	for item := range set.items {
+	for _, item := range set.items {
 		if !other.Contains(item) {
 			return false
 		}
@@ -147,7 +178,7 @@ func (set *Set[T]) IsEqual(other *Set[T]) bool {
 	}
 
 	// At this point lengths are equal, so we can just compare one's items with the other's.
-	for item := range set.items {
+	for _, item := range set.items {
 		if !other.Contains(item) {
 			return false
 		}
@@ -164,22 +195,22 @@ func (set *Set[T]) IsEmpty() bool {
 // Powerset generates the powerset of `set`.
 //
 // The powerset of a set `A` is the set of all subsets of `A`.
-func (set *Set[T]) Powerset() []*Set[T] {
+func (set *Set[T]) Powerset() *[]Set[T] {
 	// The returned value is a slice of sets, rather than the set of sets one might expect.
 	// Reason is that one otherwise runs into an 'instantiation cycle' due to generics.
 	// *Set[*Set[int]] is a legitmate type, but *Set[*Set[T]] is not.
 
 	powersetLength := int(math.Pow(2, float64(len(set.items))))
-	out := make([]*Set[T], 0, powersetLength)
+	out := make([]Set[T], 0, powersetLength)
 
 	// We simply collect all elements. Mind that a closure captures its variables from scope.
 	collector := func(subset *Set[T]) bool {
-		out = append(out, subset)
+		out = append(out, *subset)
 		return true
 	}
 	set.PowersetIterator(collector)
 
-	return out
+	return &out
 }
 
 // PowersetIterator generates the powerset of `set`.
@@ -204,7 +235,7 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 	powersetLength := uint(math.Pow(2, float64(len(set.items))))
 
 	keys := make([]T, 0, len(set.items))
-	for key := range set.items {
+	for _, key := range set.items {
 		keys = append(keys, key)
 	}
 
@@ -213,7 +244,7 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 			continue
 		}
 
-		subset := New[T]()
+		subset := New[T](set.hasher)
 
 		for keyIdx, key := range keys {
 			if isIthBitSet(subsetIdx, keyIdx) {
@@ -235,6 +266,15 @@ func (set *Set[T]) String() string {
 	}
 
 	return fmt.Sprintf("{%s}", strings.Join(values, ", "))
+}
+
+// hashItem hashes one of the set's items.
+//
+// It ensures that the set's hash function is reset after usage.
+func (set *Set[T]) hashItem(item T) uint64 {
+	defer set.hash.Reset()
+
+	return set.hasher(item, set.hash)
 }
 
 // isIthBitSet returns true if the `i`-th bit of `x` is set.

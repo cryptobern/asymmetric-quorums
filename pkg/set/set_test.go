@@ -9,18 +9,18 @@ import (
 )
 
 func TestNew(t *testing.T) {
-	set := New[int](1, 2, 3)
+	set := New[int](IntHasher, 1, 2, 3)
 
-	expected := map[int]struct{}{
-		1: {},
-		2: {},
-		3: {},
+	expected := map[uint64]int{
+		set.hashItem(1): 1,
+		set.hashItem(2): 2,
+		set.hashItem(3): 3,
 	}
 	assert.Equal(t, expected, set.items)
 }
 
 func TestSize(t *testing.T) {
-	set := New[int]()
+	set := New[int](IntHasher)
 	assert.Equal(t, 0, set.Size())
 
 	set.Add(1, 2, 3, 4, 5)
@@ -31,52 +31,36 @@ func TestSize(t *testing.T) {
 }
 
 func TestItems(t *testing.T) {
-	set := New[int](1, 2, 3, 4, 5, 6)
+	set := New[int](IntHasher, 1, 2, 3, 4, 5, 6)
 	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.Items())
 }
 
 func TestAdd(t *testing.T) {
-	set := New[int]()
+	set := New[int](IntHasher)
 
 	set.Add(1)
-	expected := map[int]struct{}{
-		1: {},
-	}
-	assert.Equal(t, expected, set.items)
+	assert.ElementsMatch(t, []int{1}, set.Items())
 
 	set.Add(2, 3)
-	expected = map[int]struct{}{
-		1: {},
-		2: {},
-		3: {},
-	}
-	assert.Equal(t, expected, set.items)
+	assert.ElementsMatch(t, []int{1, 2, 3}, set.Items())
 }
 
 func TestDelete(t *testing.T) {
-	set := New[int](1, 2, 3, 4)
+	set := New[int](IntHasher, 1, 2, 3, 4)
 
 	set.Remove(1)
-	expected := map[int]struct{}{
-		2: {},
-		3: {},
-		4: {},
-	}
-	assert.Equal(t, expected, set.items)
+	assert.ElementsMatch(t, []int{2, 3, 4}, set.Items())
 
 	set.Remove(2, 3)
-	expected = map[int]struct{}{
-		4: {},
-	}
-	assert.Equal(t, expected, set.items)
+	assert.ElementsMatch(t, []int{4}, set.Items())
 
 	// Removing non-existant item should be fine.
 	set.Remove(4, 5, 6)
-	assert.Equal(t, map[int]struct{}{}, set.items)
+	assert.ElementsMatch(t, []int{}, set.Items())
 }
 
 func TestContains(t *testing.T) {
-	set := New[int](1, 2)
+	set := New[int](IntHasher, 1, 2)
 
 	assert.True(t, set.Contains(1), "Set should contain item 1")
 	assert.True(t, set.Contains(2), "Set should contain item 2")
@@ -87,56 +71,41 @@ func TestContains(t *testing.T) {
 }
 
 func TestUnion(t *testing.T) {
-	a := New[int](1, 2, 3)
-	b := New[int](2, 3, 4)
+	a := New[int](IntHasher, 1, 2, 3)
+	b := New[int](IntHasher, 2, 3, 4)
 
-	expected := map[int]struct{}{
-		1: {},
-		2: {},
-		3: {},
-		4: {},
-	}
-	assert.Equal(t, expected, a.Union(b).items)
+	expected := []int{1, 2, 3, 4}
+	assert.ElementsMatch(t, expected, a.Union(b).Items())
 	// Union should be commutative
-	assert.Equal(t, expected, b.Union(a).items)
+	assert.ElementsMatch(t, expected, b.Union(a).Items())
 }
 
 func TestIntersection(t *testing.T) {
-	a := New[int](1, 2, 3)
-	b := New[int](2, 3, 4)
+	a := New[int](IntHasher, 1, 2, 3)
+	b := New[int](IntHasher, 2, 3, 4)
 
-	expected := map[int]struct{}{
-		2: {},
-		3: {},
-	}
-	assert.Equal(t, expected, a.Intersection(b).items)
+	expected := []int{2, 3}
+	assert.Equal(t, expected, a.Intersection(b).Items())
 	// Intersection should be commutative
-	assert.Equal(t, expected, b.Intersection(a).items)
+	assert.Equal(t, expected, b.Intersection(a).Items())
 }
 
 func TestDifference(t *testing.T) {
-	a := New[int](1, 2, 3)
-	b := New[int](2, 3, 4)
+	a := New[int](IntHasher, 1, 2, 3)
+	b := New[int](IntHasher, 2, 3, 4)
 
-	expected := map[int]struct{}{
-		1: {},
-	}
-	assert.Equal(t, expected, a.Difference(b).items)
+	assert.ElementsMatch(t, []int{1}, a.Difference(b).Items())
 
-	expected = map[int]struct{}{
-		4: {},
-	}
-	assert.Equal(t, expected, b.Difference(a).items)
+	assert.ElementsMatch(t, []int{4}, b.Difference(a).Items())
 
-	expected = map[int]struct{}{}
-	assert.Equal(t, expected, a.Difference(a).items)
+	assert.ElementsMatch(t, []int{}, a.Difference(a).Items())
 }
 
 func TestIsSubset(t *testing.T) {
-	a := New[int](1, 2, 3, 4, 5, 6)
+	a := New[int](IntHasher, 1, 2, 3, 4, 5, 6)
 
 	// Proper subset
-	b := New[int](2, 5, 6)
+	b := New[int](IntHasher, 2, 5, 6)
 	assert.True(t, b.IsSubsetOf(a), "B should be subset of A")
 
 	// Equality
@@ -144,16 +113,16 @@ func TestIsSubset(t *testing.T) {
 	assert.True(t, b.IsSubsetOf(b), "A should be subset of itself")
 
 	// Contains surplus elements
-	c := New[int](2, 5, 6, 7)
+	c := New[int](IntHasher, 2, 5, 6, 7)
 	assert.False(t, c.IsSubsetOf(a), "C should not be subset of A")
 
 	// No intersection at all
-	d := New[int](0, 7, 8)
+	d := New[int](IntHasher, 0, 7, 8)
 	assert.False(t, d.IsSubsetOf(a), "D should not be subset of A")
 }
 
 func TestIsEmpty(t *testing.T) {
-	set := New[int]()
+	set := New[int](IntHasher)
 	assert.True(t, set.IsEmpty(), "Set should be empty")
 
 	set.Add(1)
@@ -163,79 +132,105 @@ func TestIsEmpty(t *testing.T) {
 	assert.True(t, set.IsEmpty(), "Set should be empty")
 }
 
+// checkSlicesOfSetsAreEqual checks whether the two slices contain the same sets.
+//
+// It is similar to assert.ElementsMatch, except it uses `Set.IsEqual()` to check equality
+// rather than the `==` operator.
+// Sets cannot be compared via `==` as two instances (even if containing the same elements)
+// will have a different hash seed, and thus never be equal.
+func checkSlicesOfSetsAreEqual[T any](t *testing.T, expected []Set[T], powerset []Set[T]) {
+	// The order in which subsets are generated by .Powerset() depends on
+	// the order in which they elements are returned from the hashmap which is
+	// non-deterministic.
+	// As such we can't be sure that expected[idx] == set.Powerset()[idx].
+	// Thus we just check if any of the `n` values match. This is inherently an
+	// `O(n^2)` operation, but eh.
+	assert.Len(t, powerset, len(expected))
+	for _, expectedSet := range expected {
+		foudMatchingSet := false
+		for _, subset := range powerset {
+			if expectedSet.IsEqual(&subset) {
+				foudMatchingSet = true
+				break
+			}
+		}
+
+		assert.True(t, foudMatchingSet, "Expected to find set matching %s in powerset", expectedSet)
+	}
+}
+
 func TestPowerset(t *testing.T) {
-	set := New[int](1, 2, 3, 4)
+	set := New[int](IntHasher, 1, 2, 3, 4)
 
-	expected := []*Set[int]{
-		New[int](),
+	// We use sets' items rather than sets themselves as the later
+	// contain a random hash seed, so will not be equal in any case.
+	expected := []Set[int]{
+		*New[int](IntHasher),
 
-		New[int](1),
-		New[int](2),
-		New[int](3),
-		New[int](4),
+		*New[int](IntHasher, 1),
+		*New[int](IntHasher, 2),
+		*New[int](IntHasher, 3),
+		*New[int](IntHasher, 4),
 
-		New[int](1, 2),
-		New[int](1, 3),
-		New[int](1, 4),
+		*New[int](IntHasher, 1, 2),
+		*New[int](IntHasher, 1, 3),
+		*New[int](IntHasher, 1, 4),
+		*New[int](IntHasher, 2, 3),
+		*New[int](IntHasher, 2, 4),
+		*New[int](IntHasher, 3, 4),
 
-		New[int](2, 3),
-		New[int](2, 4),
+		*New[int](IntHasher, 1, 2, 3),
+		*New[int](IntHasher, 1, 2, 4),
+		*New[int](IntHasher, 1, 3, 4),
+		*New[int](IntHasher, 2, 3, 4),
 
-		New[int](3, 4),
-
-		New[int](1, 2, 3),
-		New[int](1, 2, 4),
-		New[int](1, 3, 4),
-		New[int](2, 3, 4),
-
-		New[int](1, 2, 3, 4),
+		*New[int](IntHasher, 1, 2, 3, 4),
 	}
 
-	assert.ElementsMatch(t, expected, set.Powerset())
+	checkSlicesOfSetsAreEqual(t, expected, *set.Powerset())
 }
 
 func TestPowersetIterator(t *testing.T) {
-	set := New[int](1, 2, 3, 4)
+	set := New[int](IntHasher, 1, 2, 3, 4)
 
-	expected := []*Set[int]{
-		New[int](),
+	expected := []Set[int]{
+		*New[int](IntHasher),
 
-		New[int](1),
-		New[int](2),
-		New[int](3),
-		New[int](4),
+		*New[int](IntHasher, 1),
+		*New[int](IntHasher, 2),
+		*New[int](IntHasher, 3),
+		*New[int](IntHasher, 4),
 
-		New[int](1, 2),
-		New[int](1, 3),
-		New[int](1, 4),
+		*New[int](IntHasher, 1, 2),
+		*New[int](IntHasher, 1, 3),
+		*New[int](IntHasher, 1, 4),
 
-		New[int](2, 3),
-		New[int](2, 4),
+		*New[int](IntHasher, 2, 3),
+		*New[int](IntHasher, 2, 4),
 
-		New[int](3, 4),
+		*New[int](IntHasher, 3, 4),
 
-		New[int](1, 2, 3),
-		New[int](1, 2, 4),
-		New[int](1, 3, 4),
-		New[int](2, 3, 4),
+		*New[int](IntHasher, 1, 2, 3),
+		*New[int](IntHasher, 1, 2, 4),
+		*New[int](IntHasher, 1, 3, 4),
+		*New[int](IntHasher, 2, 3, 4),
 
-		New[int](1, 2, 3, 4),
+		*New[int](IntHasher, 1, 2, 3, 4),
 	}
 
-	out := make([]*Set[int], 0)
+	out := make([]Set[int], 0)
 	// Collect all values
 	collector := func(subset *Set[int]) bool {
-		out = append(out, subset)
+		out = append(out, *subset)
 		return true
 	}
 	set.PowersetIterator(collector)
 
-	assert.Equal(t, 16, len(out))
-	assert.ElementsMatch(t, expected, out)
+	checkSlicesOfSetsAreEqual(t, expected, out)
 }
 
 func TestPowersetIteratorEarlyExit(t *testing.T) {
-	set := New[int](1, 2, 3, 4)
+	set := New[int](IntHasher, 1, 2, 3, 4)
 
 	out := make([]*Set[int], 0, 6)
 	boundedCollector := func(subset *Set[int]) bool {
@@ -252,26 +247,25 @@ func TestPowersetIteratorEarlyExit(t *testing.T) {
 }
 
 func TestPowersetSubsetOfSizeIterator(t *testing.T) {
-	set := New[int](1, 2, 3, 4)
+	set := New[int](IntHasher, 1, 2, 3, 4)
 
-	expected := []*Set[int]{
-		New[int](1, 2, 3),
-		New[int](1, 2, 4),
-		New[int](1, 3, 4),
-		New[int](2, 3, 4),
+	expected := []Set[int]{
+		*New[int](IntHasher, 1, 2, 3),
+		*New[int](IntHasher, 1, 2, 4),
+		*New[int](IntHasher, 1, 3, 4),
+		*New[int](IntHasher, 2, 3, 4),
 	}
 
-	out := make([]*Set[int], 0)
+	out := make([]Set[int], 0)
 	// Collect all values
 	collector := func(subset *Set[int]) bool {
-		out = append(out, subset)
+		out = append(out, *subset)
 		return true
 	}
 	sizeFilter := 3
 	set.PowersetSubsetOfSizeIterator(collector, &sizeFilter)
 
-	assert.Equal(t, 4, len(out))
-	assert.ElementsMatch(t, expected, out)
+	checkSlicesOfSetsAreEqual(t, expected, out)
 }
 
 func TestIsIthBitSet(t *testing.T) {
@@ -299,8 +293,8 @@ func TestIsIthBitSet(t *testing.T) {
 }
 
 func TestIsEqual(t *testing.T) {
-	a := New[int](1, 2, 3, 4, 5, 6, 7)
-	b := New[int](1, 2, 3, 4, 5, 6, 7)
+	a := New[int](IntHasher, 1, 2, 3, 4, 5, 6, 7)
+	b := New[int](IntHasher, 1, 2, 3, 4, 5, 6, 7)
 	assert.True(t, a.IsEqual(b), "A should be equal to B")
 	assert.True(t, b.IsEqual(a), "B should be equal to A")
 
@@ -315,14 +309,14 @@ func TestIsEqual(t *testing.T) {
 	assert.False(t, b.IsEqual(a), "B should not be equal to A")
 
 	// Equal length but not equal sets
-	a = New[int](2, 3, 4, 5, 6, 7)
-	b = New[int](1, 2, 3, 4, 5, 6)
+	a = New[int](IntHasher, 2, 3, 4, 5, 6, 7)
+	b = New[int](IntHasher, 1, 2, 3, 4, 5, 6)
 	assert.False(t, a.IsEqual(b), "A should not be equal to B")
 	assert.False(t, b.IsEqual(a), "B should not be equal to A")
 }
 
 func TestString(t *testing.T) {
-	a := New[int](1, 2, 3, 4, 5, 6, 7)
+	a := New[int](IntHasher, 1, 2, 3, 4, 5, 6, 7)
 	out := a.String()
 	// We don't know the order in which items will be printed, so...
 	assert.Regexp(t, "^\\{[0-9, ]+\\}$", out)
@@ -335,6 +329,6 @@ func TestString(t *testing.T) {
 	}
 	assert.Equal(t, a.Size()-1, strings.Count(out, ","), "Expected %d commas in output, got %d", a.Size()-1, strings.Count(out, ","))
 
-	b := New[int](42)
+	b := New[int](IntHasher, 42)
 	assert.Equal(t, "{42}", b.String())
 }
