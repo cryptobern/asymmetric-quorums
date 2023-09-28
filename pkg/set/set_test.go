@@ -85,9 +85,10 @@ func TestIntersection(t *testing.T) {
 	b := New[int](IntHasher, 2, 3, 4)
 
 	expected := []int{2, 3}
-	assert.Equal(t, expected, a.Intersection(b).Items())
+
+	assert.ElementsMatch(t, expected, a.Intersection(b).Items())
 	// Intersection should be commutative
-	assert.Equal(t, expected, b.Intersection(a).Items())
+	assert.ElementsMatch(t, expected, b.Intersection(a).Items())
 }
 
 func TestDifference(t *testing.T) {
