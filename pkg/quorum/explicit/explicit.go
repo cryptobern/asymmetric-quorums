@@ -4,9 +4,16 @@
 package explicit
 
 import (
+	"hash/maphash"
+
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+// Hasher hashes explicit quorum sets.
+func Hasher(item Explicit, hashFn maphash.Hash) uint64 {
+	return set.Hasher[process.Process](*item.processes, hashFn)
+}
 
 // Explicit defines a quorum as an explicit set of processes.
 type Explicit struct {
@@ -15,7 +22,7 @@ type Explicit struct {
 
 // New creates a new explicit quorum.
 func New(processes []process.Process) Explicit {
-	return Explicit{set.New(processes...)}
+	return Explicit{set.New(process.Hasher, processes...)}
 }
 
 // IsFulfilled checks whether a quorum is fulfilled by a set of processes.

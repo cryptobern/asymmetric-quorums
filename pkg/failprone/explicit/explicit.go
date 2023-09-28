@@ -3,11 +3,17 @@ package explicit
 
 import (
 	"fmt"
+	"hash/maphash"
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+// Hasher hashes explicit failprone sets.
+func Hasher(item Explicit, hashFn maphash.Hash) uint64 {
+	return set.Hasher[process.Process](*item.processes, hashFn)
+}
 
 // Explicit defines a failprone set as an explicit set of processes.
 type Explicit struct {
@@ -16,7 +22,7 @@ type Explicit struct {
 
 // New creates a new explicit failprone set.
 func New(processes ...process.Process) Explicit {
-	return Explicit{set.New(processes...)}
+	return Explicit{set.New(process.Hasher, processes...)}
 }
 
 // CanHandle checks whether the failprone set can handle a set of
@@ -32,7 +38,7 @@ func (failprone Explicit) CanHandle(faulty *process.Set) bool {
 //
 // See [failprone.Failprone] for more detail.
 func (failprone Explicit) Expand() *set.Set[Explicit] {
-	return set.New(failprone)
+	return set.New(Hasher, failprone)
 }
 
 // ProcessSet returns the set of processes making up the explicit failprone set.

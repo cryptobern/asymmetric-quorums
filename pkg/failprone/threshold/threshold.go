@@ -20,7 +20,7 @@ type Threshold struct {
 
 // New creates a new threshold failprone system.
 func New(anyOf int, processes ...process.Process) Threshold {
-	return Threshold{set.New(processes...), anyOf}
+	return Threshold{set.New(process.Hasher, processes...), anyOf}
 }
 
 // CanHandle checks whether the failprone set can handle a set of
@@ -60,7 +60,7 @@ func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {
 	}
 	failprone.processes.PowersetSubsetOfSizeIterator(collector, &failprone.anyOf)
 
-	return set.New(out...)
+	return set.New(explicit.Hasher, out...)
 }
 
 func (failprone Threshold) String() string {

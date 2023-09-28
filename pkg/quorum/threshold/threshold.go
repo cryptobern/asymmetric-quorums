@@ -18,7 +18,7 @@ type Threshold struct {
 
 // New creates a new threshold quorum.
 func New(anyOf uint, processes ...process.Process) Threshold {
-	return Threshold{set.New(processes...), anyOf}
+	return Threshold{set.New(process.Hasher, processes...), anyOf}
 }
 
 // IsFulfilled checks whether an quorum is fulfilled by a set of processes.

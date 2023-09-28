@@ -18,15 +18,15 @@ func TestIsFulfilled(t *testing.T) {
 	quorum := New(3, processes...)
 
 	// Less than 3
-	subset := set.New(processes[0], processes[3])
+	subset := set.New(process.Hasher, processes[0], processes[3])
 	assert.False(t, quorum.IsFulfilled(subset))
 
 	// Exactly 3
-	subset = set.New(processes[0], processes[2], processes[3])
+	subset = set.New(process.Hasher, processes[0], processes[2], processes[3])
 	assert.True(t, quorum.IsFulfilled(subset))
 
 	// More than 3
-	subset = set.New(processes...)
+	subset = set.New(process.Hasher, processes...)
 	assert.True(t, quorum.IsFulfilled(subset))
 }
 

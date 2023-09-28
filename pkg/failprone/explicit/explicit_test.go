@@ -30,16 +30,16 @@ func TestCanHandle(t *testing.T) {
 	failProne := New(&proc1, &proc2, &proc3)
 
 	// Subset of failprone set
-	assert.True(t, failProne.CanHandle(set.New[process.Process](&proc1, &proc2)))
+	assert.True(t, failProne.CanHandle(set.New[process.Process](process.Hasher, &proc1, &proc2)))
 
 	// Equal to failprone set
-	assert.True(t, failProne.CanHandle(set.New[process.Process](&proc1, &proc2, &proc3)))
+	assert.True(t, failProne.CanHandle(set.New[process.Process](process.Hasher, &proc1, &proc2, &proc3)))
 
 	// Subset of quorum with added unrelated processes
-	assert.False(t, failProne.CanHandle(set.New[process.Process](&proc1, &proc2, &proc4)))
+	assert.False(t, failProne.CanHandle(set.New[process.Process](process.Hasher, &proc1, &proc2, &proc4)))
 
 	// Superset of quorum
-	assert.False(t, failProne.CanHandle(set.New[process.Process](&proc1, &proc2, &proc3, &proc4)))
+	assert.False(t, failProne.CanHandle(set.New[process.Process](process.Hasher, &proc1, &proc2, &proc3, &proc4)))
 }
 
 func TestExpand(t *testing.T) {
