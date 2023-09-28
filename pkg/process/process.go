@@ -2,7 +2,10 @@
 package process
 
 import (
+	"cmp"
+	"encoding/binary"
 	"fmt"
+	"hash/maphash"
 	"slices"
 	"strconv"
 
@@ -22,6 +25,16 @@ type Process interface {
 // Set is a set of processes.
 type Set = set.Set[Process]
 
+// Hasher hashes processes..
+func Hasher(item Process, hashFn maphash.Hash) uint64 {
+	// Whatever uint we have will fit in a 64-bit one.
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, uint64(item.ID()))
+
+	hashFn.Write(buf)
+	return hashFn.Sum64()
+}
+
 // TestProcess is a minimal implementation of the Process interface. It's used
 // within this project for unit tests.
 type TestProcess struct {
@@ -37,16 +50,26 @@ func (p *TestProcess) String() string {
 	return fmt.Sprintf("%d", p.ID())
 }
 
+// Sorted returns a slice containing processes sorted in ascending order of their IDs.
+func Sorted(processes []Process) []Process {
+	out := make([]Process, len(processes))
+	copy(out, processes)
+
+	slices.SortFunc(out, func(a, b Process) int {
+		return cmp.Compare(a.ID(), b.ID())
+	})
+
+	return out
+}
+
 // SortedIDs returns a slice containing the process' IDs, in numerically
 // ascending order.
 func SortedIDs(processes []Process) []ID {
 	out := make([]ID, len(processes))
 
-	for idx, proc := range processes {
+	for idx, proc := range Sorted(processes) {
 		out[idx] = proc.ID()
 	}
-
-	slices.Sort(out)
 
 	return out
 }

@@ -6,6 +6,23 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestSorted(t *testing.T) {
+	procs := []Process{
+		&TestProcess{ManualID: 99},   // 0
+		&TestProcess{ManualID: 5},    // 1
+		&TestProcess{ManualID: 1},    // 2
+		&TestProcess{ManualID: 100},  // 3
+		&TestProcess{ManualID: 10},   // 4
+		&TestProcess{ManualID: 57},   // 5
+		&TestProcess{ManualID: 20},   // 6
+		&TestProcess{ManualID: 1582}, // 7
+	}
+
+	expected := []Process{procs[2], procs[1], procs[4], procs[6], procs[5], procs[0], procs[3], procs[7]}
+	assert.Equal(t, expected, Sorted(procs))
+
+}
+
 func TestSortedIDs(t *testing.T) {
 	procs := []Process{
 		&TestProcess{ManualID: 99},
