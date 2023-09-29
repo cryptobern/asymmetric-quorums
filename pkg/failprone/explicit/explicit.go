@@ -41,6 +41,11 @@ func (failprone Explicit) Expand() *set.Set[Explicit] {
 	return set.New(Hasher, failprone)
 }
 
+// Hash hashes the explicit set
+func (failprone Explicit) Hash(hashFn hash.Hash64) uint64 {
+	return Hasher(failprone, hashFn)
+}
+
 // ProcessSet returns the set of processes making up the explicit failprone set.
 func (failprone Explicit) ProcessSet() process.Set {
 	return *failprone.processes

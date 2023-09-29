@@ -2,8 +2,9 @@
 package resolver
 
 import (
+	"hash"
+
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
@@ -12,6 +13,12 @@ import (
 // a set of explicit failprone sets.
 type Expandable interface {
 	Expand() *set.Set[explicit.Explicit]
+	Hash(hashFn hash.Hash64) uint64
+}
+
+// ExpandableHasher hashes types implementing the `Expandable` interface
+func ExpandableHasher(item Expandable, hashFn hash.Hash64) uint64 {
+	return item.Hash(hashFn)
 }
 
 // Nested allows representing arbitrarily nested failprone systems.
@@ -28,25 +35,25 @@ type Nested struct {
 
 // New creates a new nested failprone system
 func New(anyOf int, inner ...Expandable) *Nested {
-	return &Nested{set.New(inner...), anyOf}
+	return &Nested{set.New(ExpandableHasher, inner...), anyOf}
 }
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
 func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
-	out := set.New[*process.Set]()
+	out := set.New[process.Set](set.Hasher[process.Process])
 
 	// First expand all our inner (potentially nested) sets, producing one flat
 	// Set[Set[Explicit]].
 	// As we require a Set[Set[Set[Process]]] for the cartesian union below, we
 	// extract the `.processes` from each explicit set.
-	flattendedInner := set.New[*set.Set[*process.Set]]()
+	flattendedInner := set.New[set.Set[process.Set]](set.Hasher[process.Set])
 	for _, inner := range nested.inner.Items() {
 		explicits := inner.Expand()
 
-		explicitsProcesses := set.New[*process.Set]()
+		explicitsProcesses := *set.New[process.Set](set.Hasher[process.Process])
 		for _, explicit := range explicits.Items() {
 			tmp := explicit.ProcessSet()
-			explicitsProcesses.Add(&tmp)
+			explicitsProcesses.Add(tmp)
 		}
 
 		flattendedInner.Add(explicitsProcesses)
@@ -54,9 +61,22 @@ func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
 
 	// Now iterate over all subsets of cardinality `nested.anyOf` of `flattendedInner`:
 	flattendedInner.PowersetSubsetOfSizeIterator(
-		func(subset *set.Set[*set.Set[*process.Set]]) bool {
+		func(subset *set.Set[set.Set[process.Set]]) bool {
+			// CartesianUnion wants (and returns) pointers to its operands.
+			subsets := make([]*set.Set[process.Set], 0)
+			items := subset.Items()
+			for idx := 0; idx < len(items); idx++ {
+				// We /must/ allocate item /in/ the loop
+				// (rather than `for _, item := range items`) as otherwise the loop
+				// variable gets reused and, as we take its address below, we'd end
+				// up with a slice containing n times the same pointer (and thus value)...
+				item := items[idx]
+				subsets = append(subsets, &item)
+
+			}
+
 			// Calculate the cartesian union over the subset of cardinalitly `nested.anyOf`
-			union := set.CartesianUnion(subset.Items()...)
+			union := set.CartesianUnion(subsets...)
 
 			// And add it to the output
 			out = out.Union(union)
@@ -66,7 +86,7 @@ func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
 		},
 		&nested.anyOf)
 
-	outExplicit := set.New[explicit.Explicit]()
+	outExplicit := set.New[explicit.Explicit](explicit.Hasher)
 	for _, processes := range out.Items() {
 		outExplicit.Add(explicit.New(processes.Items()...))
 	}
@@ -74,17 +94,7 @@ func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
 	return outExplicit
 }
 
-func foo() {
-	nested := Nested{
-		inner: set.New[Expandable](
-			threshold.New(3,
-				&process.TestProcess{ManualID: 0},
-				&process.TestProcess{ManualID: 1},
-				&process.TestProcess{ManualID: 2},
-			),
-		),
-	}
-
-	_ = nested
-
+// Hash hashes the nested instance.
+func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
+	panic("Not implemented")
 }

@@ -3,7 +3,9 @@
 package threshold
 
 import (
+	"encoding/binary"
 	"fmt"
+	"hash"
 	"math/big"
 	"strings"
 
@@ -61,6 +63,19 @@ func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {
 	failprone.processes.PowersetSubsetOfSizeIterator(collector, &failprone.anyOf)
 
 	return set.New(explicit.Hasher, out...)
+}
+
+// Hash hashes the threshold failprone set.
+func (failprone Threshold) Hash(hashFn hash.Hash64) uint64 {
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, uint64(failprone.anyOf))
+	hashFn.Write(buf)
+
+	// We only care about the side effect of writing to hashFn, not about
+	// the set's hash value.
+	set.Hasher(*failprone.processes, hashFn)
+
+	return hashFn.Sum64()
 }
 
 func (failprone Threshold) String() string {

@@ -1,7 +1,6 @@
 package resolver
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -20,14 +19,16 @@ func TestExpandNoDeepNesting(t *testing.T) {
 		explicit.New(p[2], p[3], p[4]), // E2
 		explicit.New(p[0], p[2], p[5]), // E3
 	)
+
 	flat := nested.Expand()
-	expected := set.New(
+	expected := set.New(explicit.Hasher,
 		explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x E2
 		explicit.New(p[0], p[1], p[2], p[5]),       // E1 x E3
 		explicit.New(p[2], p[3], p[4], p[0], p[5]), // E2 x E3
 	)
-	assert.Equal(t, 3, flat.Size())
-	assert.ElementsMatch(t, flat.Items(), expected.Items())
+	if assert.Equal(t, 3, flat.Size()) {
+		assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
+	}
 
 	// With threshold failprone sets
 	nested = New(2,
@@ -36,7 +37,7 @@ func TestExpandNoDeepNesting(t *testing.T) {
 		threshold.New(1, p[0], p[2], p[5]), // T3
 	)
 	flat = nested.Expand()
-	expected = set.New(
+	expected = set.New(explicit.Hasher,
 		explicit.New(p[0], p[1], p[2], p[3]),       // E1 x T2[0, 1]
 		explicit.New(p[0], p[1], p[2], p[4]),       // E1 x T2[0, 2]
 		explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x T2[1, 2]
@@ -56,9 +57,9 @@ func TestExpandNoDeepNesting(t *testing.T) {
 		explicit.New(p[3], p[4], p[2]), // T2[1, 2] x T3[1]
 		explicit.New(p[3], p[4], p[5]), // T2[1, 2] x T3[2]
 	)
-	assert.Equal(t, 14, flat.Size())
-	fmt.Printf("Output = %v\nExpected = %v\n", flat, expected)
-	assert.ElementsMatch(t, flat.Items(), expected.Items())
+	if assert.Equal(t, 14, flat.Size()) {
+		assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
+	}
 }
 
 func processes() []*process.TestProcess {
