@@ -25,6 +25,11 @@ type Process interface {
 // Set is a set of processes.
 type Set = set.Set[Process]
 
+// NewSet initializes a new `Set`.
+func NewSet(processes ...Process) *Set {
+	return set.New(Hasher, processes...)
+}
+
 // Hasher hashes processes..
 func Hasher(item Process, hashFn hash.Hash64) uint64 {
 	// Whatever uint we have will fit in a 64-bit one.

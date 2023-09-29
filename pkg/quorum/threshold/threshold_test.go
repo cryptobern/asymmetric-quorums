@@ -6,7 +6,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func TestImplementsQuorumInterface(t *testing.T) {
@@ -18,15 +17,15 @@ func TestIsFulfilled(t *testing.T) {
 	quorum := New(3, processes...)
 
 	// Less than 3
-	subset := set.New(process.Hasher, processes[0], processes[3])
+	subset := process.NewSet(processes[0], processes[3])
 	assert.False(t, quorum.IsFulfilled(subset))
 
 	// Exactly 3
-	subset = set.New(process.Hasher, processes[0], processes[2], processes[3])
+	subset = process.NewSet(processes[0], processes[2], processes[3])
 	assert.True(t, quorum.IsFulfilled(subset))
 
 	// More than 3
-	subset = set.New(process.Hasher, processes...)
+	subset = process.NewSet(processes...)
 	assert.True(t, quorum.IsFulfilled(subset))
 }
 

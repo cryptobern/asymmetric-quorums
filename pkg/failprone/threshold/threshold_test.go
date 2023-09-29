@@ -6,7 +6,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func TestNew(t *testing.T) {
@@ -27,22 +26,22 @@ func TestCanHandle(t *testing.T) {
 	failProne := New(2, procs[0], procs[1], procs[4], procs[5])
 
 	// {0}, 1-subset of failprone set
-	assert.True(t, failProne.CanHandle(set.New[process.Process](process.Hasher, procs[0])))
+	assert.True(t, failProne.CanHandle(process.NewSet(procs[0])))
 
 	// {1, 4}, 2-subset of failprone set
-	assert.True(t, failProne.CanHandle(set.New[process.Process](process.Hasher, procs[1], procs[4])))
+	assert.True(t, failProne.CanHandle(process.NewSet(procs[1], procs[4])))
 
 	// {0, 1, 4}, subset but too large
-	assert.False(t, failProne.CanHandle(set.New[process.Process](process.Hasher, procs[0], procs[1], procs[4])))
+	assert.False(t, failProne.CanHandle(process.NewSet(procs[0], procs[1], procs[4])))
 
 	// {0, 1, 4, 5}, equal to set
-	assert.False(t, failProne.CanHandle(set.New[process.Process](process.Hasher, procs[0], procs[1], procs[4], procs[5])))
+	assert.False(t, failProne.CanHandle(process.NewSet(procs[0], procs[1], procs[4], procs[5])))
 
 	// {1, 4, 2}, 2-subset of failprone set but contains outside process
-	assert.False(t, failProne.CanHandle(set.New[process.Process](process.Hasher, procs[1], procs[4], procs[2])))
+	assert.False(t, failProne.CanHandle(process.NewSet(procs[1], procs[4], procs[2])))
 
 	// {2, 3}, 2-subset of outside processes
-	assert.False(t, failProne.CanHandle(set.New[process.Process](process.Hasher, procs[1], procs[4], procs[2])))
+	assert.False(t, failProne.CanHandle(process.NewSet(procs[1], procs[4], procs[2])))
 
 }
 
@@ -50,8 +49,7 @@ func TestExpand(t *testing.T) {
 	procs := processes()
 
 	failProne := New(2, procs[0], procs[1], procs[2], procs[3])
-	expected := set.New(
-		explicit.Hasher,
+	expected := explicit.NewSet(
 		explicit.New(procs[0], procs[1]),
 		explicit.New(procs[0], procs[2]),
 		explicit.New(procs[0], procs[3]),
@@ -66,8 +64,7 @@ func TestExpand(t *testing.T) {
 	assert.True(t, expected.IsEqual(expanded), "Expected\n%s\n==\n%s", expected.String(), expanded.String())
 
 	failProne = New(3, procs[1], procs[2], procs[3], procs[4], procs[5])
-	expected = set.New(
-		explicit.Hasher,
+	expected = explicit.NewSet(
 		explicit.New(procs[1], procs[2], procs[3]),
 		explicit.New(procs[1], procs[2], procs[4]),
 		explicit.New(procs[1], procs[2], procs[5]),

@@ -10,6 +10,14 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
+// Set is a set of explicit failprone sets.
+type Set = set.Set[Explicit]
+
+// NewSet initializes a new `Set`.
+func NewSet(sets ...Explicit) *Set {
+	return set.New(Hasher, sets...)
+}
+
 // Hasher hashes explicit failprone sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
 	return set.Hasher[process.Process](*item.processes, hashFn)
@@ -38,7 +46,7 @@ func (failprone Explicit) CanHandle(faulty *process.Set) bool {
 //
 // See [failprone.Failprone] for more detail.
 func (failprone Explicit) Expand() *set.Set[Explicit] {
-	return set.New(Hasher, failprone)
+	return NewSet(failprone)
 }
 
 // Hash hashes the explicit set

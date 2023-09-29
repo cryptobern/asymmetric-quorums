@@ -10,6 +10,14 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
+// Set is a set of explicit quorums.
+type Set = set.Set[Explicit]
+
+// NewSet initializes a new `Set`.
+func NewSet(quorums ...Explicit) *Set {
+	return set.New(Hasher, quorums...)
+}
+
 // Hasher hashes explicit quorum sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
 	return set.Hasher[process.Process](*item.processes, hashFn)

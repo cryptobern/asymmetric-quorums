@@ -7,7 +7,6 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func TestExpandNoDeepNesting(t *testing.T) {
@@ -21,7 +20,7 @@ func TestExpandNoDeepNesting(t *testing.T) {
 	)
 
 	flat := nested.Expand()
-	expected := set.New(explicit.Hasher,
+	expected := explicit.NewSet(
 		explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x E2
 		explicit.New(p[0], p[1], p[2], p[5]),       // E1 x E3
 		explicit.New(p[2], p[3], p[4], p[0], p[5]), // E2 x E3
@@ -37,7 +36,7 @@ func TestExpandNoDeepNesting(t *testing.T) {
 		threshold.New(1, p[0], p[2], p[5]), // T3
 	)
 	flat = nested.Expand()
-	expected = set.New(explicit.Hasher,
+	expected = explicit.NewSet(
 		explicit.New(p[0], p[1], p[2], p[3]),       // E1 x T2[0, 1]
 		explicit.New(p[0], p[1], p[2], p[4]),       // E1 x T2[0, 2]
 		explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x T2[1, 2]

@@ -14,6 +14,19 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
+// Set is a set of threshold failprone sets.
+type Set = set.Set[Threshold]
+
+// NewSet initializes a new `Set`.
+func NewSet(sets ...Threshold) *Set {
+	return set.New(Hasher, sets...)
+}
+
+// Hasher hashes threshold failprone sets.
+func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
+	panic("not implemented")
+}
+
 // Threshold defines a k-out-of failprone system.
 type Threshold struct {
 	processes *process.Set
@@ -62,7 +75,7 @@ func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {
 	}
 	failprone.processes.PowersetSubsetOfSizeIterator(collector, &failprone.anyOf)
 
-	return set.New(explicit.Hasher, out...)
+	return explicit.NewSet(out...)
 }
 
 // Hash hashes the threshold failprone set.

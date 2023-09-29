@@ -5,9 +5,24 @@
 package threshold
 
 import (
+	"hash"
+
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+// Set is a set of threshold quorums.
+type Set = set.Set[Threshold]
+
+// NewSet initializes a new `Set`.
+func NewSet(quorums ...Threshold) *Set {
+	return set.New(Hasher, quorums...)
+}
+
+// Hasher hashes threshold quorums.
+func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
+	panic("not implemented")
+}
 
 // Threshold defines a k-out-of quorum, which is fulfilled by any k out of the
 // given set of processes.
@@ -18,7 +33,7 @@ type Threshold struct {
 
 // New creates a new threshold quorum.
 func New(anyOf uint, processes ...process.Process) Threshold {
-	return Threshold{set.New(process.Hasher, processes...), anyOf}
+	return Threshold{process.NewSet(processes...), anyOf}
 }
 
 // IsFulfilled checks whether an quorum is fulfilled by a set of processes.

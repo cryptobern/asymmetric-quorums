@@ -86,7 +86,7 @@ func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
 		},
 		&nested.anyOf)
 
-	outExplicit := set.New[explicit.Explicit](explicit.Hasher)
+	outExplicit := explicit.NewSet()
 	for _, processes := range out.Items() {
 		outExplicit.Add(explicit.New(processes.Items()...))
 	}
