@@ -333,3 +333,33 @@ func TestString(t *testing.T) {
 	b := New[int](IntHasher, 42)
 	assert.Equal(t, "{42}", b.String())
 }
+
+func TestStringNested(t *testing.T) {
+	// Only one item each so order is guaranteed.
+	set := New[Set[int]](Hasher[int],
+		*New[int](IntHasher, 1),
+	)
+	expected := "{{1}}"
+	assert.Equal(t, expected, set.String())
+
+	// No guarantees here, sir.
+	set = New[Set[int]](Hasher[int],
+		*New[int](IntHasher, 1, 2, 3),
+		*New[int](IntHasher, 4, 5, 6),
+		*New[int](IntHasher, 7, 8),
+	)
+	out := set.String()
+	commaCount := 2 + 2 + 2 + 1
+	assert.Regexp(t, "^\\{\\{[0-9, ]+\\}, \\{[0-9, ]+\\}, \\{[0-9, ]+\\}\\}$", out)
+	for i := 0; i < set.Size(); i++ {
+		// The item followed by either:
+		// - "}" if it's the last in the printout
+		// - ", " else
+		// We can't assert anything about the way the item is formatted 
+		// though, as that is also non-deterministic.
+		pattern := "\\{[0-9, ]+\\}(, |\\})"
+		assert.Regexp(t, pattern, out)
+	}
+	assert.Equal(t, commaCount, strings.Count(out, ","), "Expected %d commas in output, got %d", commaCount, strings.Count(out, ","))
+
+}

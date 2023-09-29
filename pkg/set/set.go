@@ -234,10 +234,17 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 	}
 }
 
-func (set *Set[T]) String() string {
+func (set Set[T]) String() string {
 	values := make([]string, set.Size())
 	for idx, item := range set.Items() {
-		values[idx] = fmt.Sprintf("%v", item)
+		// If our item happens to implement Stringer we'll use its .String()
+		// method. Otherwise we pass it to fmt.Sprintf to do its thing.
+		if itemStringer, ok := any(item).(fmt.Stringer); ok {
+			values[idx] = itemStringer.String()
+		} else {
+			values[idx] = fmt.Sprintf("%v", item)
+
+		}
 	}
 
 	return fmt.Sprintf("{%s}", strings.Join(values, ", "))
