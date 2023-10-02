@@ -4,7 +4,9 @@
 package explicit
 
 import (
+	"encoding/binary"
 	"hash"
+	"hash/fnv"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
@@ -20,7 +22,15 @@ func NewSet(quorums ...Explicit) *Set {
 
 // Hasher hashes explicit quorum sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
-	return set.Hasher[process.Process](*item.processes, hashFn)
+	// 4 byte domain separation
+	hashFn.Write([]byte("quxp"))
+
+	buf := make([]byte, 8)
+	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())
+	binary.LittleEndian.PutUint64(buf, processesHash)
+	hashFn.Write(buf)
+
+	return hashFn.Sum64()
 }
 
 // Explicit defines a quorum as an explicit set of processes.
@@ -29,7 +39,7 @@ type Explicit struct {
 }
 
 // New creates a new explicit quorum.
-func New(processes []process.Process) Explicit {
+func New(processes ...process.Process) Explicit {
 	return Explicit{set.New(process.Hasher, processes...)}
 }
 

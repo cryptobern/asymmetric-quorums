@@ -7,6 +7,7 @@ package threshold
 import (
 	"encoding/binary"
 	"hash"
+	"hash/fnv"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
@@ -23,12 +24,16 @@ func NewSet(quorums ...Threshold) *Set {
 // Hasher hashes threshold quorums.
 func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 8)
+
+	// 4 byte domain separation
+	hashFn.Write([]byte("quth"))
+
 	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
 	hashFn.Write(buf)
 
-	// We only care about the side effect of writing to hashFn, not about
-	// the set's hash value.
-	set.Hasher(*item.processes, hashFn)
+	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())
+	binary.LittleEndian.PutUint64(buf, processesHash)
+	hashFn.Write(buf)
 
 	return hashFn.Sum64()
 }
