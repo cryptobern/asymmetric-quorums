@@ -7,6 +7,40 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
+func TestNewSet(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	proc3 := &process.TestProcess{ManualID: 27}
+	failProne1 := New(proc1, proc2)
+	failProne2 := New(proc1, proc3)
+	failProne3 := New(proc1, proc2, proc3)
+
+	set := NewSet(failProne1, failProne2)
+
+	assert.Equal(t, 2, set.Size())
+	assert.True(t, set.Contains(failProne1))
+	assert.True(t, set.Contains(failProne2))
+	assert.False(t, set.Contains(failProne3))
+}
+
+func TestHasherInternals(t *testing.T) {
+	// hashFn := fnv.New64()
+
+	// proc1 := &process.TestProcess{ManualID: 1}
+	// proc2 := &process.TestProcess{ManualID: 42}
+	// failProne := New(proc1, proc2)
+
+	// buf := []byte{'f', 'a', 'x', 'p', 0x02}
+	// // TODO leftoff
+	// buf = append(buf, 'p', 'r', 'o', 'c', 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
+
+	// assert.True(t, false)
+}
+
+func TestHasher(t *testing.T) {
+	assert.True(t, false)
+}
+
 func TestNew(t *testing.T) {
 	proc1 := &process.TestProcess{ManualID: 1}
 	proc2 := &process.TestProcess{ManualID: 42}
@@ -22,6 +56,16 @@ func TestNew(t *testing.T) {
 	}
 
 	assert.ElementsMatch(t, expectedProcesses, failProne.processes.Items())
+}
+
+func TestProcessSet(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	failProne := New(proc1, proc2)
+
+	processSet := failProne.ProcessSet()
+
+	assert.True(t, (&processSet).IsEqual(process.NewSet(proc1, proc2)))
 }
 
 func TestCanHandle(t *testing.T) {

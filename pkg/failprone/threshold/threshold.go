@@ -24,7 +24,15 @@ func NewSet(sets ...Threshold) *Set {
 
 // Hasher hashes threshold failprone sets.
 func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
-	panic("not implemented")
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
+	hashFn.Write(buf)
+
+	// We only care about the side effect of writing to hashFn, not about
+	// the set's hash value.
+	set.Hasher(*item.processes, hashFn)
+
+	return hashFn.Sum64()
 }
 
 // Threshold defines a k-out-of failprone system.
@@ -80,15 +88,7 @@ func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {
 
 // Hash hashes the threshold failprone set.
 func (failprone Threshold) Hash(hashFn hash.Hash64) uint64 {
-	buf := make([]byte, 8)
-	binary.LittleEndian.PutUint64(buf, uint64(failprone.anyOf))
-	hashFn.Write(buf)
-
-	// We only care about the side effect of writing to hashFn, not about
-	// the set's hash value.
-	set.Hasher(*failprone.processes, hashFn)
-
-	return hashFn.Sum64()
+	return Hasher(failprone, hashFn)
 }
 
 func (failprone Threshold) String() string {

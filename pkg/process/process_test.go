@@ -1,10 +1,48 @@
 package process
 
 import (
+	"hash/fnv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
+
+func TestNewSet(t *testing.T) {
+	procs := []Process{
+		&TestProcess{ManualID: 10},
+		&TestProcess{ManualID: 15},
+	}
+	set := NewSet(procs...)
+
+	assert.Equal(t, 2, set.Size())
+	assert.True(t, set.Contains(procs[1]))
+	assert.False(t, set.Contains(&TestProcess{ManualID: 27}))
+}
+
+func TestHasherInternals(t *testing.T) {
+	hashFn := fnv.New64()
+
+	proc := &TestProcess{ManualID: 10}
+	hashFn.Reset()
+	buf := []byte{'p', 'r', 'o', 'c', 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
+	hashFn.Write(buf)
+	assert.Equal(t, hashFn.Sum64(), Hasher(proc, fnv.New64()))
+
+	proc = &TestProcess{ManualID: 65534}
+	hashFn.Reset()
+	buf = []byte{'p', 'r', 'o', 'c', 0xFE, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
+	hashFn.Write(buf)
+	assert.Equal(t, hashFn.Sum64(), Hasher(proc, fnv.New64()))
+}
+
+func TestHasher(t *testing.T) {
+	proc1 := &TestProcess{ManualID: 10}
+	proc2 := &TestProcess{ManualID: 65534}
+
+	assert.Equal(t, Hasher(proc1, fnv.New64()), Hasher(proc1, fnv.New64()))
+	assert.Equal(t, Hasher(proc2, fnv.New64()), Hasher(&TestProcess{ManualID: 65534}, fnv.New64()))
+	assert.NotEqual(t, Hasher(proc1, fnv.New64()), Hasher(proc2, fnv.New64()))
+}
 
 func TestSorted(t *testing.T) {
 	procs := []Process{
@@ -53,4 +91,12 @@ func TestSortedStringIDs(t *testing.T) {
 
 	expected := []string{"1", "5", "10", "20", "57", "99", "100", "1582"}
 	assert.Equal(t, expected, SortedStringIDs(procs))
+}
+
+func TestString(t *testing.T) {
+	proc1 := &TestProcess{ManualID: 10}
+	proc2 := &TestProcess{ManualID: 65534}
+
+	assert.Equal(t, "10", proc1.String())
+	assert.Equal(t, "65534", proc2.String())
 }
