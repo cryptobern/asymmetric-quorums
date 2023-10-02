@@ -38,7 +38,7 @@ func TestHasherInternals(t *testing.T) {
 	})
 
 	buf := make([]byte, 8)
-	binary.LittleEndian.PutUint64(buf, set.Hasher[process.Process](*quo.processes, fnv.New64()))
+	binary.LittleEndian.PutUint64(buf, set.Hasher(*quo.processes, fnv.New64()))
 	hashFn.Write(buf)
 
 	assert.Equal(t, hashFn.Sum64(), Hasher(quo, fnv.New64()))

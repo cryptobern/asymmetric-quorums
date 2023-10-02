@@ -1,10 +1,13 @@
 package explicit
 
 import (
+	"encoding/binary"
+	"hash/fnv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func TestNewSet(t *testing.T) {
@@ -23,22 +26,34 @@ func TestNewSet(t *testing.T) {
 	assert.False(t, set.Contains(failProne3))
 }
 
-func TestHasherInternals(t *testing.T) {
-	// hashFn := fnv.New64()
+func TestHasher(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	proc3 := &process.TestProcess{ManualID: 200}
 
-	// proc1 := &process.TestProcess{ManualID: 1}
-	// proc2 := &process.TestProcess{ManualID: 42}
-	// failProne := New(proc1, proc2)
+	quo1 := New(proc1, proc2)
+	quo2 := New(proc1, proc3)
 
-	// buf := []byte{'f', 'a', 'x', 'p', 0x02}
-	// // TODO leftoff
-	// buf = append(buf, 'p', 'r', 'o', 'c', 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
-
-	// assert.True(t, false)
+	assert.Equal(t, Hasher(quo1, fnv.New64()), Hasher(New(proc1, proc2), fnv.New64()))
+	assert.Equal(t, Hasher(quo2, fnv.New64()), Hasher(quo2, fnv.New64()))
+	assert.NotEqual(t, Hasher(quo1, fnv.New64()), Hasher(quo2, fnv.New64()))
 }
 
-func TestHasher(t *testing.T) {
-	// assert.True(t, false)
+func TestHasherInternals(t *testing.T) {
+	// Will only use one process so I don't have to worry about the order of their hashes.
+	// That behaviour is tested by the set hasher's unit tests anyway.
+	proc1 := &process.TestProcess{ManualID: 1}
+	failProne := New(proc1)
+
+	hashFn := fnv.New64()
+
+	hashFn.Write([]byte{'f', 'a', 'x', 'p'})
+
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, set.Hasher[process.Process](*failProne.processes, fnv.New64()))
+	hashFn.Write(buf)
+
+	assert.Equal(t, hashFn.Sum64(), Hasher(failProne, fnv.New64()))
 }
 
 func TestNew(t *testing.T) {
@@ -102,4 +117,11 @@ func TestString(t *testing.T) {
 
 	failProne := New(proc1, proc2, proc3, proc4)
 	assert.Equal(t, "All of: {1, 17, 42, 100}", failProne.String())
+}
+
+func TestHash(t *testing.T) {
+	proc1, proc2, proc3 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}
+	failProne := New(&proc1, &proc2, &proc3)
+
+	assert.Equal(t, Hasher(failProne, fnv.New64()), failProne.Hash(fnv.New64()))
 }

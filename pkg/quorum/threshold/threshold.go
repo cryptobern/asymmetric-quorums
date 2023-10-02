@@ -31,7 +31,7 @@ func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
 	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
 	hashFn.Write(buf)
 
-	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())
+	processesHash := set.Hasher(*item.processes, fnv.New64())
 	binary.LittleEndian.PutUint64(buf, processesHash)
 	hashFn.Write(buf)
 

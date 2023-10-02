@@ -13,6 +13,9 @@ import (
 // Set is an implementation of a mathematical set atop a hash map.
 //
 // A set ensures uniqueness of its contents, and does not provide any ordering guarantees.
+//
+// TODO mention limitation that this does not provide proper hash functionality in that collisions
+// are not handled, but lead to data loss.
 type Set[T any] struct {
 	items  map[uint64]T
 	hash   hash.Hash64

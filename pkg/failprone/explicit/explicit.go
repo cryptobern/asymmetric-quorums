@@ -2,8 +2,10 @@
 package explicit
 
 import (
+	"encoding/binary"
 	"fmt"
 	"hash"
+	"hash/fnv"
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -20,7 +22,15 @@ func NewSet(sets ...Explicit) *Set {
 
 // Hasher hashes explicit failprone sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
-	return set.Hasher[process.Process](*item.processes, hashFn)
+	// 4 byte domain separation
+	hashFn.Write([]byte("faxp"))
+
+	buf := make([]byte, 8)
+	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())
+	binary.LittleEndian.PutUint64(buf, processesHash)
+	hashFn.Write(buf)
+
+	return hashFn.Sum64()
 }
 
 // Explicit defines a failprone set as an explicit set of processes.

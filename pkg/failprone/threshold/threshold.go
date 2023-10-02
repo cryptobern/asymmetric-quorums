@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash"
+	"hash/fnv"
 	"math/big"
 	"strings"
 
@@ -25,12 +26,16 @@ func NewSet(sets ...Threshold) *Set {
 // Hasher hashes threshold failprone sets.
 func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 8)
+
+	// 4 byte domain separation
+	hashFn.Write([]byte("fath"))
+
 	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
 	hashFn.Write(buf)
 
-	// We only care about the side effect of writing to hashFn, not about
-	// the set's hash value.
-	set.Hasher(*item.processes, hashFn)
+	processesHash := set.Hasher(*item.processes, fnv.New64())
+	binary.LittleEndian.PutUint64(buf, processesHash)
+	hashFn.Write(buf)
 
 	return hashFn.Sum64()
 }
@@ -63,6 +68,12 @@ func (failprone Threshold) CanHandle(processes *process.Set) bool {
 }
 
 // Expand expands the failprone set into a failprone system.
+//
+// Mind that a k-out-of-n threshold failprone set will be expanded
+// into an explicit failprone system containing `binom(n, k)` sets,
+// i.e. causing factorial growth.
+//
+// Panics if `binom(n, k)` does not fit into a signed 64-bit integer.
 //
 // See [failprone.Failprone] for more detail.
 func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {

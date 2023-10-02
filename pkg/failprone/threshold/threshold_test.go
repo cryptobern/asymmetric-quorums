@@ -1,12 +1,62 @@
 package threshold
 
 import (
+	"encoding/binary"
+	"hash/fnv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+func TestHasher(t *testing.T) {
+	procs := processes()
+
+	quo1 := New(2, procs[0], procs[1])
+	quo2 := New(2, procs[0], procs[2])
+
+	assert.Equal(t, Hasher(quo1, fnv.New64()), Hasher(New(2, procs[0], procs[1]), fnv.New64()))
+	assert.Equal(t, Hasher(quo2, fnv.New64()), Hasher(quo2, fnv.New64()))
+	assert.NotEqual(t, Hasher(quo1, fnv.New64()), Hasher(quo2, fnv.New64()))
+}
+
+func TestHasherInternals(t *testing.T) {
+	// Will only use one process so I don't have to worry about the order of their hashes.
+	// That behaviour is tested by the set hasher's unit tests anyway.
+	proc1 := &process.TestProcess{ManualID: 1}
+	failProne := New(1, proc1)
+
+	hashFn := fnv.New64()
+
+	hashFn.Write([]byte{
+		'f', 'a', 't', 'h',
+		0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, // anyOf parameter
+	})
+
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, set.Hasher(*failProne.processes, fnv.New64()))
+	hashFn.Write(buf)
+
+	assert.Equal(t, hashFn.Sum64(), Hasher(failProne, fnv.New64()))
+}
+
+func TestNewSet(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	proc3 := &process.TestProcess{ManualID: 27}
+	failProne1 := New(2, proc1, proc2)
+	failProne2 := New(2, proc1, proc3)
+	failProne3 := New(2, proc1, proc2, proc3)
+
+	set := NewSet(failProne1, failProne2)
+
+	assert.Equal(t, 2, set.Size())
+	assert.True(t, set.Contains(failProne1))
+	assert.True(t, set.Contains(failProne2))
+	assert.False(t, set.Contains(failProne3))
+}
 
 func TestNew(t *testing.T) {
 	procs := processes()
@@ -86,15 +136,17 @@ func TestExpand(t *testing.T) {
 	assert.True(t, expected.IsEqual(expanded), "Expected\n%s\n==\n%s", expected.String(), expanded.String())
 }
 
-func processes() []process.Process {
-	return []process.Process{
-		&process.TestProcess{ManualID: 0},
-		&process.TestProcess{ManualID: 1},
-		&process.TestProcess{ManualID: 2},
-		&process.TestProcess{ManualID: 3},
-		&process.TestProcess{ManualID: 4},
-		&process.TestProcess{ManualID: 5},
+func TestExpandPanicsIfTooManyChoices(t *testing.T) {
+	processes := make([]process.Process, 128)
+	// binom(2^7, 2^4) > 2**64
+	for i := 0; i < 128; i++ {
+		processes[i] = &process.TestProcess{ManualID: process.ID(i)}
 	}
+	failProne := New(16, processes...)
+
+	assert.Panics(t, func() {
+		failProne.Expand()
+	})
 }
 
 func TestString(t *testing.T) {
@@ -105,4 +157,22 @@ func TestString(t *testing.T) {
 
 	failProne := New(2, proc1, proc2, proc3, proc4)
 	assert.Equal(t, "2 of: {1, 17, 42, 100}", failProne.String())
+}
+
+func TestHash(t *testing.T) {
+	proc1, proc2, proc3 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}
+	failProne := New(2, &proc1, &proc2, &proc3)
+
+	assert.Equal(t, Hasher(failProne, fnv.New64()), failProne.Hash(fnv.New64()))
+}
+
+func processes() []process.Process {
+	return []process.Process{
+		&process.TestProcess{ManualID: 0},
+		&process.TestProcess{ManualID: 1},
+		&process.TestProcess{ManualID: 2},
+		&process.TestProcess{ManualID: 3},
+		&process.TestProcess{ManualID: 4},
+		&process.TestProcess{ManualID: 5},
+	}
 }
