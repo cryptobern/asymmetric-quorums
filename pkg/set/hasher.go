@@ -30,8 +30,8 @@ func IntHasher(item int, hashFn hash.Hash64) uint64 {
 
 // Hasher hashes sets of any type.
 func Hasher[T any](item Set[T], hashFn hash.Hash64) uint64 {
-	// 4 byte domain separation
-	hashFn.Write([]byte("set!"))
+	// 8 byte domain separation
+	hashFn.Write([]byte("set of t"))
 
 	innerHashValues := make([]uint64, item.Size())
 	for idx, inner := range item.Items() {

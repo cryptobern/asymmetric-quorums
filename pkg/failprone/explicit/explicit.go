@@ -22,8 +22,8 @@ func NewSet(sets ...Explicit) *Set {
 
 // Hasher hashes explicit failprone sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
-	// 4 byte domain separation
-	hashFn.Write([]byte("faxp"))
+	// 8 byte domain separation
+	hashFn.Write([]byte("failexpl"))
 
 	buf := make([]byte, 8)
 	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())

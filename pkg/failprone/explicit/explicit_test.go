@@ -47,7 +47,7 @@ func TestHasherInternals(t *testing.T) {
 
 	hashFn := fnv.New64()
 
-	hashFn.Write([]byte{'f', 'a', 'x', 'p'})
+	hashFn.Write([]byte("failexpl"))
 
 	buf := make([]byte, 8)
 	binary.LittleEndian.PutUint64(buf, set.Hasher[process.Process](*failProne.processes, fnv.New64()))

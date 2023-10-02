@@ -9,7 +9,7 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-func TestExpandNoDeepNesting(t *testing.T) {
+func TestExpandExplicitSets(t *testing.T) {
 	p := processes()
 
 	// Only explicit sets
@@ -28,15 +28,19 @@ func TestExpandNoDeepNesting(t *testing.T) {
 	if assert.Equal(t, 3, flat.Size()) {
 		assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
 	}
+}
+
+func TestExpandThresholdSets(t *testing.T) {
+	p := processes()
 
 	// With threshold failprone sets
-	nested = New(2,
+	nested := New(2,
 		explicit.New(p[0], p[1], p[2]),     // E1
 		threshold.New(2, p[2], p[3], p[4]), // T2
 		threshold.New(1, p[0], p[2], p[5]), // T3
 	)
-	flat = nested.Expand()
-	expected = explicit.NewSet(
+	flat := nested.Expand()
+	expected := explicit.NewSet(
 		explicit.New(p[0], p[1], p[2], p[3]),       // E1 x T2[0, 1]
 		explicit.New(p[0], p[1], p[2], p[4]),       // E1 x T2[0, 2]
 		explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x T2[1, 2]

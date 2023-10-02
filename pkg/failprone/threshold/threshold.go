@@ -27,8 +27,8 @@ func NewSet(sets ...Threshold) *Set {
 func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 8)
 
-	// 4 byte domain separation
-	hashFn.Write([]byte("fath"))
+	// 8 byte domain separation
+	hashFn.Write([]byte("failthre"))
 
 	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
 	hashFn.Write(buf)

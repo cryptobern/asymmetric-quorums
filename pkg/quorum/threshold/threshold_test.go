@@ -33,7 +33,7 @@ func TestHasherInternals(t *testing.T) {
 	hashFn := fnv.New64()
 
 	hashFn.Write([]byte{
-		'q', 'u', 't', 'h',
+		'q', 'u', 'o', 'r', 't', 'h', 'r', 'e',
 		0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, // anyOf parameter
 	})
 
