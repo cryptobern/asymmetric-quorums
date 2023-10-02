@@ -2,7 +2,10 @@
 package resolver
 
 import (
+	"encoding/binary"
+	"fmt"
 	"hash"
+	"hash/fnv"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -29,13 +32,30 @@ func ExpandableHasher(item Expandable, hashFn hash.Hash64) uint64 {
 // - Threshold failprone sets (i.e. a k-out-of-n threshold selector over a set of processes)
 // - Other instances of `Nested`
 type Nested struct {
-	inner *set.Set[Expandable]
+	inner set.Set[Expandable]
 	anyOf int
+}
+
+// NestedHasher hashes `Nested` instances.
+func NestedHasher(item Nested, hashFn hash.Hash64) uint64 {
+	buf := make([]byte, 8)
+
+	// 8 byte domain separation
+	hashFn.Write([]byte("nestedof"))
+
+	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
+	hashFn.Write(buf)
+
+	innerHash := set.Hasher(item.inner, fnv.New64())
+	binary.LittleEndian.PutUint64(buf, innerHash)
+	hashFn.Write(buf)
+
+	return hashFn.Sum64()
 }
 
 // New creates a new nested failprone system
 func New(anyOf int, inner ...Expandable) *Nested {
-	return &Nested{set.New(ExpandableHasher, inner...), anyOf}
+	return &Nested{*set.New(ExpandableHasher, inner...), anyOf}
 }
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
@@ -96,5 +116,9 @@ func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
 
 // Hash hashes the nested instance.
 func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
-	panic("Not implemented")
+	return NestedHasher(*nested, hashFn)
+}
+
+func (nested Nested) String() string {
+	return fmt.Sprintf("Nested[%d]%s", nested.anyOf, nested.inner.String())
 }

@@ -12,7 +12,6 @@ import (
 func TestExpandExplicitSets(t *testing.T) {
 	p := processes()
 
-	// Only explicit sets
 	nested := New(2,
 		explicit.New(p[0], p[1], p[2]), // E1
 		explicit.New(p[2], p[3], p[4]), // E2
@@ -33,7 +32,6 @@ func TestExpandExplicitSets(t *testing.T) {
 func TestExpandThresholdSets(t *testing.T) {
 	p := processes()
 
-	// With threshold failprone sets
 	nested := New(2,
 		explicit.New(p[0], p[1], p[2]),     // E1
 		threshold.New(2, p[2], p[3], p[4]), // T2
@@ -65,8 +63,195 @@ func TestExpandThresholdSets(t *testing.T) {
 	}
 }
 
+func TestExpandNested(t *testing.T) {
+	p := processes()
+
+	// For ease of testing we reuse the two test-cases from above as sub-components
+	// (i.e. nested) of a nested one.
+
+	// This one's EXY comments are offset by 10, to differentiate them from the ones below.
+	nestedA := New(2,
+		explicit.New(p[0], p[1], p[2]), // E11
+		explicit.New(p[2], p[3], p[4]), // E12
+		explicit.New(p[0], p[2], p[5]), // E13
+	)
+	//expectedA := explicit.NewSet(
+	//	explicit.New(p[0], p[1], p[2], p[3], p[4]), // E11 x E12
+	//	explicit.New(p[0], p[1], p[2], p[5]),       // E11 x E13
+	//	explicit.New(p[0], p[2], p[3], p[4], p[5]), // E12 x E13
+	//)
+
+	nestedB := New(2,
+		explicit.New(p[0], p[1], p[2]),     // E1
+		threshold.New(2, p[2], p[3], p[4]), // T2
+		threshold.New(1, p[0], p[2], p[5]), // T3
+	)
+	//expectedB := explicit.NewSet(
+	//	explicit.New(p[0], p[1], p[2], p[3]),       // E1 x T2[0, 1]
+	//	explicit.New(p[0], p[1], p[2], p[4]),       // E1 x T2[0, 2]
+	//	explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x T2[1, 2]
+
+	//	explicit.New(p[0], p[1], p[2]),       // E1 x T3[0]; E1 x T3[1]
+	//	explicit.New(p[0], p[1], p[2], p[5]), // E1 x T3[2]
+
+	//	explicit.New(p[2], p[3], p[0]), // T2[0, 1] x T3[0]
+	//	explicit.New(p[2], p[3]),       // T2[0, 1] x T3[1]
+	//	explicit.New(p[2], p[3], p[5]), // T2[0, 1] x T3[2]
+
+	//	explicit.New(p[2], p[4], p[0]), // T2[0, 2] x T3[0]
+	//	explicit.New(p[2], p[4]),       // T2[0, 2] x T3[1]
+	//	explicit.New(p[2], p[4], p[5]), // T2[0, 2] x T3[2]
+
+	//	explicit.New(p[3], p[4], p[0]), // T2[1, 2] x T3[0]
+	//	explicit.New(p[3], p[4], p[2]), // T2[1, 2] x T3[1]
+	//	explicit.New(p[3], p[4], p[5]), // T2[1, 2] x T3[2]
+	//)
+
+	nested := New(2,
+		nestedA,
+		nestedB,
+	)
+	expected := explicit.NewSet(
+		// (E1 x T2[0, 1]) x (E11 x E12)
+		// (E1 x T2[0, 2]) x (E11 x E12)
+		// (E1 x T2[1, 2]) x (E11 x E12)
+		// (E1 x T3[0]); (E1 x T3[1]) x (E11 x E12)
+		// (T2[0, 1] x T3[0]) x (E11 x E12)
+		// (T2[0, 1] x T3[1]) x (E11 x E12)
+		// (T2[0, 2] x T3[0]) x (E11 x E12)
+		// (T2[0, 2] x T3[1]) x (E11 x E12)
+		// (T2[1, 2] x T3[0]) x (E11 x E12)
+		// (T2[1, 2] x T3[1]) x (E11 x E12)
+		explicit.New(p[0], p[1], p[2], p[3], p[4]),
+		// (E1 x T2[0, 1]) x (E11 x E13)
+		// (E1 x T2[0, 1]) x (E12 x E13)
+		// (E1 x T2[0, 2]) x (E12 x E13)
+		// (E1 x T2[1, 2]) x (E11 x E13)
+		// (E1 x T2[1, 2]) x (E12 x E12)
+		// (E1 x T3[0]); (E1 x T3[1]) x (E12 x E13)
+		// (E1 x T3[2]) x (E12 x E13)
+		// (T2[0, 1] x T3[2]) x (E11 x E12)
+		// (T2[0, 2] x T3[2]) x (E11 x E12)
+		// (T2[1, 2] x T3[0]) x (E11 x E13)
+		// (T2[1, 2] x T3[1]) x (E11 x E13)
+		// (T2[1, 2] x T3[2]) x (E11 x E12)
+		// (T2[1, 2] x T3[2]) x (E11 x E13)
+		explicit.New(p[0], p[1], p[2], p[3], p[4], p[5]),
+
+		// (E1 x T2[0, 2]) x (E11 x E12)
+		// => dedup
+		// (E1 x T2[0, 2]) x (E11 x E13)
+		// (T2[0, 2] x T3[0]) x (E11 x E13)
+		// (T2[0, 2] x T3[1]) x (E11 x E13)
+		// (T2[0, 2] x T3[2]) x (E11 x E13)
+		explicit.New(p[0], p[1], p[2], p[4], p[5]),
+		// (E1 x T2[0, 2]) x (E12 x E13)
+		// => dedup
+
+		// (E1 x T2[1, 2]) x (E11 x E12)
+		// => dedup
+		// (E1 x T2[1, 2]) x (E11 x E13)
+		// => dedup
+		// (E1 x T2[1, 2]) x (E12 x E12)
+		// => dedup
+
+		// (E1 x T3[0]); (E1 x T3[1]) x (E11 x E12)
+		// => dedup
+		// (E1 x T3[0]); (E1 x T3[1]) x (E11 x E13)
+		// (E1 x T3[2]) x ()
+		explicit.New(p[0], p[1], p[2], p[5]),
+		// (E1 x T3[0]); (E1 x T3[1]) x (E12 x E13)
+		// => dedup
+
+		// (E1 x T3[2]) x (E11 x E12)
+		// (T2[0, 1] x T3[0]) x (E11 x E13)
+		// (T2[0, 1] x T3[1]) x (E11 x E13)
+		// (T2[0, 1] x T3[2]) x (E11 x E13)
+		explicit.New(p[0], p[1], p[2], p[3], p[5]),
+		// (E1 x T3[2]) x (E11 x E13)
+		// => dedup
+		// (E1 x T3[2]) x (E12 x E13)
+		// => dedup
+
+		// (T2[0, 1] x T3[0]) x (E11 x E12)
+		// => dedup
+		// (T2[0, 1] x T3[0]) x (E11 x E13)
+		// => dedup
+		// (T2[0, 1] x T3[0]) x (E12 x E13)
+		// (T2[0, 1] x T3[1]) x (E12 x E13)
+		// (T2[0, 1] x T3[2]) x (E12 x E13)
+		// (T2[0, 2] x T3[0]) x (E12 x E13)
+		// (T2[0, 2] x T3[1]) x (E12 x E13)
+		// (T2[0, 2] x T3[2]) x (E12 x E13)
+		// (T2[1, 2] x T3[0]) x (E12 x E13)
+		// (T2[1, 2] x T3[1]) x (E12 x E13)
+		// (T2[1, 2] x T3[2]) x (E12 x E13)
+		explicit.New(p[0], p[2], p[3], p[4], p[5]),
+
+		// (T2[0, 1] x T3[1]) x (E11 x E12)
+		// => dedup
+		// (T2[0, 1] x T3[1]) x (E11 x E13)
+		// => dedup
+		// (T2[0, 1] x T3[1]) x (E12 x E13)
+		// => dedup
+
+		// (T2[0, 1] x T3[2]) x (E11 x E12)
+		// => dedup
+		// (T2[0, 1] x T3[2]) x (E11 x E13)
+		// => dedup
+		// (T2[0, 1] x T3[2]) x (E12 x E13)
+		// => dedup
+
+		// (T2[0, 2] x T3[0]) x (E11 x E12)
+		// => dedup
+		// (T2[0, 2] x T3[0]) x (E11 x E13)
+		// => dedup
+		// (T2[0, 2] x T3[0]) x (E12 x E13)
+		// => dedup
+
+		// (T2[0, 2] x T3[1]) x (E11 x E12)
+		// => dedup
+		// (T2[0, 2] x T3[1]) x (E11 x E13)
+		// => dedup
+		// (T2[0, 2] x T3[1]) x (E12 x E13)
+		// => dedup
+
+		// (T2[0, 2] x T3[2]) x (E11 x E12)
+		// => dedup
+		// (T2[0, 2] x T3[2]) x (E11 x E13)
+		// => dedup
+		// (T2[0, 2] x T3[2]) x (E12 x E13)
+		// => dedup
+
+		// (T2[1, 2] x T3[0]) x (E11 x E12)
+		// => dedup
+		// (T2[1, 2] x T3[0]) x (E11 x E13)
+		// => dedup
+		// (T2[1, 2] x T3[0]) x (E12 x E13)
+		// => dedup
+
+		// (T2[1, 2] x T3[1]) x (E11 x E12)
+		// => dedup
+		// (T2[1, 2] x T3[1]) x (E11 x E13)
+		// => dedup
+		// (T2[1, 2] x T3[1]) x (E12 x E13)
+		// => dedup
+
+		// (T2[1, 2] x T3[2]) x (E11 x E12)
+		// => dedup
+		// (T2[1, 2] x T3[2]) x (E11 x E13)
+		// => dedup
+		// (T2[1, 2] x T3[2]) x (E12 x E13)
+		// => dedup
+	)
+	flat := nested.Expand()
+	if assert.Equal(t, 6, flat.Size()) {
+		assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
+	}
+}
+
 func processes() []*process.TestProcess {
-	out := make([]*process.TestProcess, 10)
+	out := make([]*process.TestProcess, 20)
 
 	for i := 0; i < len(out); i++ {
 		out[i] = &process.TestProcess{ManualID: process.ID(i)}
