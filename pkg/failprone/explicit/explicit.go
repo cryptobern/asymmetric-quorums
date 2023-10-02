@@ -72,5 +72,5 @@ func (failprone Explicit) ProcessSet() process.Set {
 func (failprone Explicit) String() string {
 	processIDs := process.SortedStringIDs(failprone.processes.Items())
 
-	return fmt.Sprintf("All of: {%s}", strings.Join(processIDs, ", "))
+	return fmt.Sprintf("Explicit{%s}", strings.Join(processIDs, ", "))
 }

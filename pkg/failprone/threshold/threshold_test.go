@@ -156,7 +156,7 @@ func TestString(t *testing.T) {
 	proc4 := &process.TestProcess{ManualID: 100}
 
 	failProne := New(2, proc1, proc2, proc3, proc4)
-	assert.Equal(t, "2 of: {1, 17, 42, 100}", failProne.String())
+	assert.Equal(t, "Threshold[2]{1, 17, 42, 100}", failProne.String())
 }
 
 func TestHash(t *testing.T) {

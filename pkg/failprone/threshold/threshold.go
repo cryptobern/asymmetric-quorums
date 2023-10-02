@@ -105,5 +105,5 @@ func (failprone Threshold) Hash(hashFn hash.Hash64) uint64 {
 func (failprone Threshold) String() string {
 	processIDs := process.SortedStringIDs(failprone.processes.Items())
 
-	return fmt.Sprintf("%d of: {%s}", failprone.anyOf, strings.Join(processIDs, ", "))
+	return fmt.Sprintf("Threshold[%d]{%s}", failprone.anyOf, strings.Join(processIDs, ", "))
 }
