@@ -355,7 +355,7 @@ func TestStringNested(t *testing.T) {
 		// The item followed by either:
 		// - "}" if it's the last in the printout
 		// - ", " else
-		// We can't assert anything about the way the item is formatted 
+		// We can't assert anything about the way the item is formatted
 		// though, as that is also non-deterministic.
 		pattern := "\\{[0-9, ]+\\}(, |\\})"
 		assert.Regexp(t, pattern, out)

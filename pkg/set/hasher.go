@@ -40,6 +40,7 @@ func Hasher[T any](item Set[T], hashFn hash.Hash64) uint64 {
 	// work with items which cannot be sorted by Go natively.
 	slices.Sort(innerHashValues)
 
+	hashFn.Write([]byte("set!"))
 	for _, innerHashValue := range innerHashValues {
 		buf := make([]byte, 8)
 		binary.LittleEndian.PutUint64(buf, innerHashValue)

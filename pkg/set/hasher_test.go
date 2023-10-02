@@ -1,12 +1,38 @@
 package set
 
 import (
+	"hash"
 	"hash/fnv"
 	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 )
+
+// mockHasher 'hashes' integers by returning their value.
+//
+// This serves as an easy-to-predict hash value for the test of the
+// set hasher.
+func mockHasher(item int, hashFn hash.Hash64) uint64 {
+	return uint64(item)
+}
+
+func TestHasherInternals(t *testing.T) {
+	hashFn := fnv.New64()
+
+	set := New[int](mockHasher, 1, 0xFF, 0xFFAA, 0xDEADBEEF, 0x0DEADBEEF2)
+	// Sorted hash values of its items will thus be in the order as above.
+	hashFn.Write([]byte{
+		's', 'e', 't', '!',
+		0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0xAA, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0xEF, 0xBE, 0xAD, 0xDE, 0x00, 0x00, 0x00, 0x00,
+		0xF2, 0xEE, 0xDB, 0xEA, 0x0D, 0x00, 0x00, 0x00,
+	})
+	assert.Equal(t, hashFn.Sum64(), Hasher(*set, fnv.New64()))
+
+}
 
 func TestHasher(t *testing.T) {
 	// The hash value of a set must depend only on its items, but not on
@@ -35,13 +61,6 @@ func TestHasher(t *testing.T) {
 	// Sanity check that they actually contain the same items
 	assert.ElementsMatch(t, set1.Items(), set2.Items())
 
-	hashFn := fnv.New64()
-
-	hashFn.Reset()
-	hashValue1 := Hasher(set1, hashFn)
-
-	hashFn.Reset()
-	hashValue2 := Hasher(set2, hashFn)
-
-	assert.Equal(t, hashValue1, hashValue2)
+	assert.Equal(t, Hasher(set1, fnv.New64()), Hasher(set2, fnv.New64()))
+	assert.NotEqual(t, Hasher(set1, fnv.New64()), Hasher(*New(IntHasher, 22, 44, 66, 88), fnv.New64()))
 }
