@@ -16,13 +16,13 @@ import (
 type Set[T any] struct {
 	items  map[uint64]T
 	hash   hash.Hash64
-	hasher func(T, hash.Hash64) uint64
+	hasher ItemHasher[T]
 }
 
 // New initializes a new set.
 //
 // If any items are passed as arguments, they are added to the constructed set.
-func New[T any](hasher func(T, hash.Hash64) uint64, items ...T) *Set[T] {
+func New[T any](hasher ItemHasher[T], items ...T) *Set[T] {
 	set := Set[T]{
 		items:  make(map[uint64]T),
 		hash:   fnv.New64(),

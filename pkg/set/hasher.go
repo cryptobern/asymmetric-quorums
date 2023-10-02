@@ -6,7 +6,17 @@ import (
 	"slices"
 )
 
-// TODO: Every hasher should probably introduce some kind of domain separation by adding a unique byte / string / ... to the hash input.
+// ItemHasher hashes an item of type `T` using the provided hash function.
+//
+// It should use the passed-in hash instance as-is, writing additional bytes to it.
+//
+// Implementations should (nigh-certainly) not call `.Reset()` on the hash function,
+// especially as they might be only one of many called ItemHasher implementations in
+// the case of e.g. nested sets.
+//
+// Implementations should return the result of calling `.Sum64()` on the hash instance,
+// but should ensure that the state of the hash instance is not reset to allow chaining.
+type ItemHasher[T any] func(T, hash.Hash64) uint64
 
 // IntHasher hashes native `int` types.
 func IntHasher(item int, hashFn hash.Hash64) uint64 {
