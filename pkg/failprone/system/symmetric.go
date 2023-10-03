@@ -30,3 +30,18 @@ func (system Symmetric) CanHandle(faulty *process.Set) bool {
 
 	return false
 }
+
+func (system Symmetric) String() string {
+	out := "Symmetric{"
+
+	for idx, set := range system.failproneSets {
+		out += set.String()
+		if idx != len(system.failproneSets)-1 {
+			out += ", "
+		}
+	}
+
+	out += "}"
+
+	return out
+}
