@@ -6,6 +6,7 @@ package threshold
 
 import (
 	"encoding/binary"
+	"fmt"
 	"hash"
 	"hash/fnv"
 
@@ -42,12 +43,16 @@ func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
 // given set of processes.
 type Threshold struct {
 	processes *process.Set
-	anyOf     uint
+	anyOf     int
 }
 
 // New creates a new threshold quorum.
-func New(anyOf uint, processes ...process.Process) Threshold {
-	return Threshold{process.NewSet(processes...), anyOf}
+func New(anyOf int, processes ...process.Process) (Threshold, error) {
+	if anyOf > len(processes) {
+		return Threshold{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner processes (%d)", anyOf, len(processes))
+	}
+
+	return Threshold{process.NewSet(processes...), anyOf}, nil
 }
 
 // IsFulfilled checks whether an quorum is fulfilled by a set of processes.

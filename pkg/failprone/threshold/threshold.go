@@ -47,8 +47,14 @@ type Threshold struct {
 }
 
 // New creates a new threshold failprone system.
-func New(anyOf int, processes ...process.Process) Threshold {
-	return Threshold{set.New(process.Hasher, processes...), anyOf}
+//
+// An error is returned if `anyOf` exceeds the number of contained processes.
+func New(anyOf int, processes ...process.Process) (Threshold, error) {
+	if anyOf > len(processes) {
+		return Threshold{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner processes (%d)", anyOf, len(processes))
+	}
+
+	return Threshold{set.New(process.Hasher, processes...), anyOf}, nil
 }
 
 // CanHandle checks whether the failprone set can handle a set of

@@ -11,13 +11,19 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
+func checkedNew(t *testing.T, anyOf int, processes ...process.Process) Threshold {
+	failProne, err := New(anyOf, processes...)
+	assert.NoError(t, err)
+	return failProne
+}
+
 func TestHasher(t *testing.T) {
 	procs := processes()
 
-	quo1 := New(2, procs[0], procs[1])
-	quo2 := New(2, procs[0], procs[2])
+	quo1 := checkedNew(t, 2, procs[0], procs[1])
+	quo2 := checkedNew(t, 2, procs[0], procs[2])
 
-	assert.Equal(t, Hasher(quo1, fnv.New64()), Hasher(New(2, procs[0], procs[1]), fnv.New64()))
+	assert.Equal(t, Hasher(quo1, fnv.New64()), Hasher(checkedNew(t, 2, procs[0], procs[1]), fnv.New64()))
 	assert.Equal(t, Hasher(quo2, fnv.New64()), Hasher(quo2, fnv.New64()))
 	assert.NotEqual(t, Hasher(quo1, fnv.New64()), Hasher(quo2, fnv.New64()))
 }
@@ -26,7 +32,7 @@ func TestHasherInternals(t *testing.T) {
 	// Will only use one process so I don't have to worry about the order of their hashes.
 	// That behaviour is tested by the set hasher's unit tests anyway.
 	proc1 := &process.TestProcess{ManualID: 1}
-	failProne := New(1, proc1)
+	failProne := checkedNew(t, 1, proc1)
 
 	hashFn := fnv.New64()
 
@@ -46,9 +52,9 @@ func TestNewSet(t *testing.T) {
 	proc1 := &process.TestProcess{ManualID: 1}
 	proc2 := &process.TestProcess{ManualID: 42}
 	proc3 := &process.TestProcess{ManualID: 27}
-	failProne1 := New(2, proc1, proc2)
-	failProne2 := New(2, proc1, proc3)
-	failProne3 := New(2, proc1, proc2, proc3)
+	failProne1 := checkedNew(t, 2, proc1, proc2)
+	failProne2 := checkedNew(t, 2, proc1, proc3)
+	failProne3 := checkedNew(t, 2, proc1, proc2, proc3)
 
 	set := NewSet(failProne1, failProne2)
 
@@ -60,7 +66,7 @@ func TestNewSet(t *testing.T) {
 
 func TestNew(t *testing.T) {
 	procs := processes()
-	failProne := New(2, procs[0], procs[1], procs[4])
+	failProne := checkedNew(t, 2, procs[0], procs[1], procs[4])
 
 	expectedProcesses := []process.Process{
 		&process.TestProcess{ManualID: 0},
@@ -71,9 +77,15 @@ func TestNew(t *testing.T) {
 	assert.ElementsMatch(t, expectedProcesses, failProne.processes.Items())
 }
 
+func TestNewWithTooFewElements(t *testing.T) {
+	procs := processes()
+	_, err := New(4, procs[0], procs[1], procs[4])
+	assert.Error(t, err)
+}
+
 func TestCanHandle(t *testing.T) {
 	procs := processes()
-	failProne := New(2, procs[0], procs[1], procs[4], procs[5])
+	failProne := checkedNew(t, 2, procs[0], procs[1], procs[4], procs[5])
 
 	// {0}, 1-subset of failprone set
 	assert.True(t, failProne.CanHandle(process.NewSet(procs[0])))
@@ -98,7 +110,7 @@ func TestCanHandle(t *testing.T) {
 func TestExpand(t *testing.T) {
 	procs := processes()
 
-	failProne := New(2, procs[0], procs[1], procs[2], procs[3])
+	failProne := checkedNew(t, 2, procs[0], procs[1], procs[2], procs[3])
 	expected := explicit.NewSet(
 		explicit.New(procs[0], procs[1]),
 		explicit.New(procs[0], procs[2]),
@@ -113,7 +125,7 @@ func TestExpand(t *testing.T) {
 	assert.Equal(t, 6, expanded.Size()) // \binom{4}{2}
 	assert.True(t, expected.IsEqual(expanded), "Expected\n%s\n==\n%s", expected.String(), expanded.String())
 
-	failProne = New(3, procs[1], procs[2], procs[3], procs[4], procs[5])
+	failProne = checkedNew(t, 3, procs[1], procs[2], procs[3], procs[4], procs[5])
 	expected = explicit.NewSet(
 		explicit.New(procs[1], procs[2], procs[3]),
 		explicit.New(procs[1], procs[2], procs[4]),
@@ -142,7 +154,7 @@ func TestExpandPanicsIfTooManyChoices(t *testing.T) {
 	for i := 0; i < 128; i++ {
 		processes[i] = &process.TestProcess{ManualID: process.ID(i)}
 	}
-	failProne := New(16, processes...)
+	failProne := checkedNew(t, 16, processes...)
 
 	assert.Panics(t, func() {
 		failProne.Expand()
@@ -155,13 +167,13 @@ func TestString(t *testing.T) {
 	proc3 := &process.TestProcess{ManualID: 17}
 	proc4 := &process.TestProcess{ManualID: 100}
 
-	failProne := New(2, proc1, proc2, proc3, proc4)
+	failProne := checkedNew(t, 2, proc1, proc2, proc3, proc4)
 	assert.Equal(t, "Threshold[2]{1, 17, 42, 100}", failProne.String())
 }
 
 func TestHash(t *testing.T) {
 	proc1, proc2, proc3 := process.TestProcess{ManualID: 1}, process.TestProcess{ManualID: 2}, process.TestProcess{ManualID: 3}
-	failProne := New(2, &proc1, &proc2, &proc3)
+	failProne := checkedNew(t, 2, &proc1, &proc2, &proc3)
 
 	assert.Equal(t, Hasher(failProne, fnv.New64()), failProne.Hash(fnv.New64()))
 }

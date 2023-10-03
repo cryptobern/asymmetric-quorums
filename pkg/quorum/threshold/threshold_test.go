@@ -11,15 +11,21 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
+func checkedNew(t *testing.T, anyOf int, processes ...process.Process) Threshold {
+	quorum, err := New(anyOf, processes...)
+	assert.NoError(t, err)
+	return quorum
+}
+
 func TestHasher(t *testing.T) {
 	proc1 := &process.TestProcess{ManualID: 1}
 	proc2 := &process.TestProcess{ManualID: 42}
 	proc3 := &process.TestProcess{ManualID: 200}
 
-	quo1 := New(2, proc1, proc2)
-	quo2 := New(2, proc1, proc3)
+	quo1 := checkedNew(t, 2, proc1, proc2)
+	quo2 := checkedNew(t, 2, proc1, proc3)
 
-	assert.Equal(t, Hasher(quo1, fnv.New64()), Hasher(New(2, proc1, proc2), fnv.New64()))
+	assert.Equal(t, Hasher(quo1, fnv.New64()), Hasher(checkedNew(t, 2, proc1, proc2), fnv.New64()))
 	assert.Equal(t, Hasher(quo2, fnv.New64()), Hasher(quo2, fnv.New64()))
 	assert.NotEqual(t, Hasher(quo1, fnv.New64()), Hasher(quo2, fnv.New64()))
 }
@@ -28,7 +34,7 @@ func TestHasherInternals(t *testing.T) {
 	// Will only use one process so I don't have to worry about the order of their hashes.
 	// That behaviour is tested by the set hasher's unit tests anyway.
 	proc1 := &process.TestProcess{ManualID: 1}
-	quo := New(1, proc1)
+	quo := checkedNew(t, 1, proc1)
 
 	hashFn := fnv.New64()
 
@@ -48,9 +54,9 @@ func TestNewSet(t *testing.T) {
 	proc1 := &process.TestProcess{ManualID: 1}
 	proc2 := &process.TestProcess{ManualID: 42}
 	proc3 := &process.TestProcess{ManualID: 27}
-	quorum1 := New(2, proc1, proc2)
-	quorum2 := New(2, proc1, proc3)
-	quorum3 := New(2, proc1, proc2, proc3)
+	quorum1 := checkedNew(t, 2, proc1, proc2)
+	quorum2 := checkedNew(t, 2, proc1, proc3)
+	quorum3 := checkedNew(t, 2, proc1, proc2, proc3)
 
 	set := NewSet(quorum1, quorum2)
 
@@ -60,13 +66,21 @@ func TestNewSet(t *testing.T) {
 	assert.False(t, set.Contains(quorum3))
 }
 
+func TestNewWithTooFewElements(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	proc3 := &process.TestProcess{ManualID: 27}
+	_, err := New(4, proc1, proc2, proc3)
+	assert.Error(t, err)
+}
+
 func TestImplementsQuorumInterface(t *testing.T) {
 	assert.Implements(t, (*quorum.Quorum)(nil), new(Threshold))
 }
 
 func TestIsFulfilled(t *testing.T) {
 	processes := getProcesses(5)
-	quorum := New(3, processes...)
+	quorum := checkedNew(t, 3, processes...)
 
 	// Less than 3
 	subset := process.NewSet(processes[0], processes[3])
@@ -83,7 +97,7 @@ func TestIsFulfilled(t *testing.T) {
 
 func TestContains(t *testing.T) {
 	processes := getProcesses(5)
-	quorum := New(3, processes...)
+	quorum := checkedNew(t, 3, processes...)
 
 	assert.True(t, quorum.Contains(processes[0]))
 	assert.True(t, quorum.Contains(processes[2]))
@@ -94,7 +108,7 @@ func TestContains(t *testing.T) {
 
 func TestContainsAny(t *testing.T) {
 	processes := getProcesses(5)
-	quorum := New(3, processes...)
+	quorum := checkedNew(t, 3, processes...)
 
 	assert.True(t, quorum.ContainsAny(processes[2], &process.TestProcess{ManualID: 42}))
 

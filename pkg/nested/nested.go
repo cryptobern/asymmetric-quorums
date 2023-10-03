@@ -53,9 +53,16 @@ func Hasher(item Nested, hashFn hash.Hash64) uint64 {
 	return hashFn.Sum64()
 }
 
-// New creates a new nested failprone system
-func New(anyOf int, inner ...Expandable) *Nested {
-	return &Nested{*set.New(ExpandableHasher, inner...), anyOf}
+// New creates a new nested failprone system.
+//
+// An error is returned if `anyOf` is larger than the number
+// of contained elements.
+func New(anyOf int, inner ...Expandable) (*Nested, error) {
+	if anyOf > len(inner) {
+		return &Nested{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner elements (%d)", anyOf, len(inner))
+	}
+
+	return &Nested{*set.New(ExpandableHasher, inner...), anyOf}, nil
 }
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
