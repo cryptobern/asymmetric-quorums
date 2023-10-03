@@ -19,9 +19,8 @@ type Guild struct {
 // in the universe. The set of faulty processes must be a subset of the universe.
 // If either of these two conditions is violated, this function may panic.
 //
-// The second return parameter indicates whether a guild was found. If so, the
-// first is the found guild.
-func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem system.Asymmetric) (*Guild, bool) {
+// If the returned guild is empty then this indicates that no guild could be found.
+func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem system.Asymmetric) Guild {
 	// Start with a candidate guild consisting only of correct processes
 	guildCandidate := universe.Difference(&faulty)
 	// And faulty processes are certainly not in the guild
@@ -49,11 +48,6 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 		}
 	}
 
-	// No guild found
-	if guildCandidate.IsEmpty() {
-		return nil, false
-	}
-
 	guild := Guild{processes: *guildCandidate}
-	return &guild, true
+	return guild
 }

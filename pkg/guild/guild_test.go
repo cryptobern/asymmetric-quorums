@@ -61,15 +61,9 @@ func TestFind(t *testing.T) {
 			expectedGuild.Add(processes[id])
 		}
 
-		guild, ok := Find(*universe, *faulty, failproneSystem)
+		guild := Find(*universe, *faulty, failproneSystem)
 
-		if expectedGuild.IsEmpty() {
-			assert.False(t, ok)
-		} else {
-			if assert.True(t, ok) {
-				assert.True(t, guild.processes.IsEqual(expectedGuild), "With faulty = %s expected guild = %s; Got guild = %s", faulty.String(), expectedGuild.String(), guild.processes.String())
-			}
-		}
+		assert.True(t, guild.processes.IsEqual(expectedGuild), "With faulty = %s expected guild = %s; Got guild = %s", faulty.String(), expectedGuild.String(), guild.processes.String())
 	}
 
 }
