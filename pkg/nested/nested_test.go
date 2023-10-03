@@ -1,4 +1,4 @@
-package resolver
+package nested
 
 import (
 	"testing"

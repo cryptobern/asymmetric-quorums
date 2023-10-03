@@ -1,5 +1,5 @@
-// Package resolver allows resolving a nested threshold failprone system into a flat explicit one.
-package resolver
+// Package nested allows representing nested failprone and quorum definitions.
+package nested
 
 import (
 	"encoding/binary"
@@ -36,8 +36,8 @@ type Nested struct {
 	anyOf int
 }
 
-// NestedHasher hashes `Nested` instances.
-func NestedHasher(item Nested, hashFn hash.Hash64) uint64 {
+// Hasher hashes `Nested` instances.
+func Hasher(item Nested, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 8)
 
 	// 8 byte domain separation
@@ -116,7 +116,7 @@ func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
 
 // Hash hashes the nested instance.
 func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
-	return NestedHasher(*nested, hashFn)
+	return Hasher(*nested, hashFn)
 }
 
 func (nested Nested) String() string {
