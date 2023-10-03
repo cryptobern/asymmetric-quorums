@@ -44,7 +44,7 @@ func data() ([]process.Process, []explicit.Explicit, Symmetric) {
 		explicit.New(procs[3], procs[4], procs[5]),
 	}
 
-	system := NewSymmetric(sets)
+	system := NewSymmetric(sets...)
 
 	return procs, sets, system
 }

@@ -12,7 +12,7 @@ type Symmetric struct {
 }
 
 // NewSymmetric initializes a new symmetric failprone system.
-func NewSymmetric(failproneSets []explicit.Explicit) Symmetric {
+func NewSymmetric(failproneSets ...explicit.Explicit) Symmetric {
 	return Symmetric{failproneSets}
 }
 
