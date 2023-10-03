@@ -13,7 +13,7 @@ import (
 //
 // This serves as an easy-to-predict hash value for the test of the
 // set hasher.
-func mockHasher(item int, hashFn hash.Hash64) uint64 {
+func mockHasher(item int, _ hash.Hash64) uint64 {
 	return uint64(item)
 }
 

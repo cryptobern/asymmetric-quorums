@@ -1,3 +1,4 @@
+// Package main provides the library's main binary.
 package main
 
 import "fmt"
