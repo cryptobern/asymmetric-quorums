@@ -9,6 +9,12 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
+func checkedNew(t *testing.T, anyOf int, inner ...Expandable) *Nested {
+	nested, err := New(anyOf, inner...)
+	assert.NoError(t, err)
+	return nested
+}
+
 func TestNew(t *testing.T) {
 	p := processes()
 
@@ -39,12 +45,12 @@ func TestNew(t *testing.T) {
 func TestExpandExplicitSets(t *testing.T) {
 	p := processes()
 
-	nested, err := New(2,
+	nested := checkedNew(t,
+		2,
 		explicit.New(p[0], p[1], p[2]), // E1
 		explicit.New(p[2], p[3], p[4]), // E2
 		explicit.New(p[0], p[2], p[5]), // E3
 	)
-	assert.NoError(t, err)
 
 	flat := nested.Expand()
 	expected := explicit.NewSet(
@@ -64,12 +70,12 @@ func TestExpandThresholdSets(t *testing.T) {
 	assert.NoError(t, err)
 	t3, err := threshold.New(1, p[0], p[2], p[5])
 	assert.NoError(t, err)
-	nested, err := New(2,
+	nested := checkedNew(t,
+		2,
 		explicit.New(p[0], p[1], p[2]), // E1
 		t2,
 		t3,
 	)
-	assert.NoError(t, err)
 
 	flat := nested.Expand()
 	expected := explicit.NewSet(
@@ -104,12 +110,12 @@ func TestExpandNested(t *testing.T) {
 	// (i.e. nested) of a nested one.
 
 	// This one's EXY comments are offset by 10, to differentiate them from the ones below.
-	nestedA, err := New(2,
+	nestedA := checkedNew(t,
+		2,
 		explicit.New(p[0], p[1], p[2]), // E11
 		explicit.New(p[2], p[3], p[4]), // E12
 		explicit.New(p[0], p[2], p[5]), // E13
 	)
-	assert.NoError(t, err)
 	//expectedA := explicit.NewSet(
 	//	explicit.New(p[0], p[1], p[2], p[3], p[4]), // E11 x E12
 	//	explicit.New(p[0], p[1], p[2], p[5]),       // E11 x E13
@@ -120,12 +126,12 @@ func TestExpandNested(t *testing.T) {
 	assert.NoError(t, err)
 	t3, err := threshold.New(1, p[0], p[2], p[5])
 	assert.NoError(t, err)
-	nestedB, err := New(2,
+	nestedB := checkedNew(t,
+		2,
 		explicit.New(p[0], p[1], p[2]), // E1
 		t2,                             // T2
 		t3,                             // T3
 	)
-	assert.NoError(t, err)
 	//expectedB := explicit.NewSet(
 	//	explicit.New(p[0], p[1], p[2], p[3]),       // E1 x T2[0, 1]
 	//	explicit.New(p[0], p[1], p[2], p[4]),       // E1 x T2[0, 2]
@@ -147,11 +153,11 @@ func TestExpandNested(t *testing.T) {
 	//	explicit.New(p[3], p[4], p[5]), // T2[1, 2] x T3[2]
 	//)
 
-	nested, err := New(2,
+	nested := checkedNew(t,
+		2,
 		nestedA,
 		nestedB,
 	)
-	assert.NoError(t, err)
 	expected := explicit.NewSet(
 		// (E1 x T2[0, 1]) x (E11 x E12)
 		// (E1 x T2[0, 2]) x (E11 x E12)
@@ -289,6 +295,19 @@ func TestExpandNested(t *testing.T) {
 	if assert.Equal(t, 6, flat.Size()) {
 		assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
 	}
+}
+
+func TestString(t *testing.T) {
+	p := processes()
+
+	nested := checkedNew(t,
+		2,
+		explicit.New(p[0], p[1], p[2]), // E1
+		explicit.New(p[2], p[3], p[4]), // E2
+		explicit.New(p[0], p[2], p[5]), // E3
+	)
+	assert.Regexp(t, "^Nested\\[2\\]\\{.*\\}$", nested.String())
+
 }
 
 func processes() []*process.TestProcess {
