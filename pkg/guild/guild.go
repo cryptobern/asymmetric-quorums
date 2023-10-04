@@ -18,12 +18,11 @@ type Guild struct {
 }
 
 // Set is a set of guilds.
-type Set set.Set[Guild]
+type Set = set.Set[Guild]
 
 // NewSet initializes a new `Set`.
 func NewSet(guilds ...Guild) *Set {
-	guildSet := Set(*set.New(Hasher, guilds...))
-	return &guildSet
+	return set.New(Hasher, guilds...)
 }
 
 // Hasher hashes guilds.
@@ -79,6 +78,21 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 	return guild
 }
 
-func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.Asymmetric) {
+// FindToleratedSystem constructs the tolerated system, given the set of all
+// processes and the asymmetric failprone system.
+//
+// The asymmetric failprone system must contain a failprone system for every process
+// in the universe. If this condition is violated, this function may panic.
+func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.Asymmetric) *set.Set[process.Set] {
+	toleratedSystem := set.New[process.Set](set.Hasher[process.Process])
 
+	for _, faultyProcesses := range *universe.Powerset() {
+		guild := Find(universe, faultyProcesses, asymmetricFailproneSystem)
+		if !guild.processes.IsEmpty() {
+			toleratedSet := universe.Difference(&guild.processes)
+			toleratedSystem.Add(*toleratedSet)
+		}
+	}
+
+	return toleratedSystem
 }

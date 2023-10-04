@@ -9,6 +9,7 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func TestFind(t *testing.T) {
@@ -66,6 +67,23 @@ func TestFind(t *testing.T) {
 		assert.True(t, guild.processes.IsEqual(expectedGuild), "With faulty = %s expected guild = %s; Got guild = %s", faulty.String(), expectedGuild.String(), guild.processes.String())
 	}
 
+}
+
+func TestFindToleratedSystem(t *testing.T) {
+	p, universe, failproneSystem := data()
+
+	system := FindToleratedSystem(*universe, failproneSystem)
+	expected := set.New[process.Set](
+		set.Hasher[process.Process],
+		*process.NewSet(),
+		*process.NewSet(p[4], p[5], p[6], p[7]),
+		*process.NewSet(p[4], p[6], p[7]),
+		*process.NewSet(p[5], p[6], p[7]),
+		*process.NewSet(p[6], p[7]),
+		*process.NewSet(p[7]),
+	)
+
+	assert.True(t, expected.IsEqual(system), "Expected %s == %s", expected.String(), system.String())
 }
 
 // Test data based on sample system in Luca's paper, p15
