@@ -15,7 +15,7 @@ import (
 // Expandable is an interface for things which can be expanded into
 // a set of explicit failprone sets.
 type Expandable interface {
-	Expand() *set.Set[explicit.Explicit]
+	Expand() *explicit.Set
 	Hash(hashFn hash.Hash64) uint64
 }
 
@@ -66,7 +66,7 @@ func New(anyOf int, inner ...Expandable) (*Nested, error) {
 }
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
-func (nested *Nested) Expand() *set.Set[explicit.Explicit] {
+func (nested *Nested) Expand() *explicit.Set {
 	out := set.New[process.Set](set.Hasher[process.Process])
 
 	// First expand all our inner (potentially nested) sets, producing one flat

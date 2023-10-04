@@ -55,7 +55,7 @@ func (failprone Explicit) CanHandle(faulty *process.Set) bool {
 // Expand expands the failprone set into a failprone system.
 //
 // See [failprone.Failprone] for more detail.
-func (failprone Explicit) Expand() *set.Set[Explicit] {
+func (failprone Explicit) Expand() *Set {
 	return NewSet(failprone)
 }
 

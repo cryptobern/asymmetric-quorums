@@ -6,7 +6,6 @@ import (
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // Failprone is the interface implemented by any type of failprone set.
@@ -28,7 +27,7 @@ type Failprone interface {
 	//
 	// Due to import cycles the returned value is not an actual system, but a set
 	// of explict sets.
-	Expand() *set.Set[explicit.Explicit]
+	Expand() *explicit.Set
 
 	fmt.Stringer
 }

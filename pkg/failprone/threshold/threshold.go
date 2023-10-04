@@ -82,7 +82,7 @@ func (failprone Threshold) CanHandle(processes *process.Set) bool {
 // Panics if `binom(n, k)` does not fit into a signed 64-bit integer.
 //
 // See [failprone.Failprone] for more detail.
-func (failprone Threshold) Expand() *set.Set[explicit.Explicit] {
+func (failprone Threshold) Expand() *explicit.Set {
 	// There are binom(n, k) subsets of cardinality k of a set of cardinality n.
 	var count big.Int
 	count.Binomial(int64(failprone.processes.Size()), int64(failprone.anyOf))
