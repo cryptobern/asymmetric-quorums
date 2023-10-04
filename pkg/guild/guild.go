@@ -3,13 +3,40 @@
 package guild
 
 import (
+	"encoding/binary"
+	"hash"
+	"hash/fnv"
+
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // Guild is a set of wise processes which can, together, achieve progress.
 type Guild struct {
 	processes process.Set
+}
+
+// Set is a set of guilds.
+type Set set.Set[Guild]
+
+// NewSet initializes a new `Set`.
+func NewSet(guilds ...Guild) *Set {
+	guildSet := Set(*set.New(Hasher, guilds...))
+	return &guildSet
+}
+
+// Hasher hashes guilds.
+func Hasher(item Guild, hashFn hash.Hash64) uint64 {
+	// 8 byte domain separation
+	hashFn.Write([]byte("guildfor"))
+
+	buf := make([]byte, 8)
+	processesHash := set.Hasher[process.Process](item.processes, fnv.New64())
+	binary.LittleEndian.PutUint64(buf, processesHash)
+	hashFn.Write(buf)
+
+	return hashFn.Sum64()
 }
 
 // Find will find the maximal guild given the set of all processes, the set of
@@ -50,4 +77,8 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 
 	guild := Guild{processes: *guildCandidate}
 	return guild
+}
+
+func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.Asymmetric) {
+
 }
