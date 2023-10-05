@@ -3,12 +3,65 @@ package parser
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // AsymmetricFailproneSystem is the specification of the global
 // asymmetric failprone system.
 type AsymmetricFailproneSystem struct {
-	Name string
+	Name      string
+	Processes []Process
+	// A single-entry dictionary containing the system's name as a key and
+	// an array of each process' specification as a value.
+	//
+	// The values in the array are kept as raw JSON messages to delay unmarshaling, so
+	// they can be passed to Process' UnmarshalJSON afterwards.
+	//
+	// Not useful for consumers, but has to be exported for unmarshalling to work.
+	SystemDefinition map[string][]json.RawMessage `json:""`
+}
+
+// UnmarshalJSON deserializes a JSON string into an instance of AsymmetricFailproneSystem.
+func (system *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error {
+	// Inbound JSON documents have the form:
+	// {
+	//   "Foo": [
+	//     { "select": 1, "out-of": [...] },
+	//     { "select": 2, "out-of": [...] },
+	//   ]
+	// }
+	// Where "Foo" is the system's name, and its associated JSON array contains
+	// one entry per process, which can be unmarshaled into the `Process` type.
+	//
+	// Thus we unmarshal it into this placeholder struct, so we can verify some
+	// semantics, and then pass each element of the slice to the Process type.
+	var systemDefinition map[string][]json.RawMessage
+	err := json.Unmarshal(b, &systemDefinition)
+	if err != nil {
+		return err
+	}
+	if len(systemDefinition) != 1 {
+		return fmt.Errorf("JSON representation of system is invalid: Contained %d keys rather than one", len(systemDefinition))
+	}
+
+	for name, processDefinitions := range systemDefinition {
+		system.Name = name
+
+		for _, processJSON := range processDefinitions {
+			var process Process
+			err := json.Unmarshal(processJSON, &process)
+			if err != nil {
+				return err
+			}
+
+			system.Processes = append(system.Processes, process)
+		}
+
+		// There's only a single key/value pair in the map
+		break
+	}
+
+	return nil
 }
 
 // Process is the specification of a single process in the system.

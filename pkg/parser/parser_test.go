@@ -68,3 +68,37 @@ func TestProcessUnmarshal(t *testing.T) {
 		assert.Equal(t, []int{2, 3, 4, 5}, process.FailproneSystem.OutOfProcesses)
 	}
 }
+
+func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
+	var system AsymmetricFailproneSystem
+
+	data := `
+{
+    "CT19Example1": [ 
+    	{"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
+    	{"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+    	{"PubKey" : "3", "FailProneSystem": {"select": 2, "out-of":[4, 5]}},
+    	{"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
+    	{"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
+    ]
+}
+	`
+	err := json.Unmarshal([]byte(data), &system)
+	if assert.NoError(t, err) {
+		assert.Equal(t, "CT19Example1", system.Name)
+		if assert.Len(t, system.Processes, 5) {
+			assert.Equal(t,
+				Process{
+					PubKey: "4",
+					FailproneSystem: FailproneSystem{
+						ThresholdRule: ThresholdRule{
+							Select:         1,
+							OutOfProcesses: []int{1, 2, 3, 5},
+						},
+					},
+				},
+				system.Processes[3],
+			)
+		}
+	}
+}
