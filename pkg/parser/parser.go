@@ -118,14 +118,14 @@ func (system *FailproneSystem) UnmarshalJSON(b []byte) error {
 
 // ThresholdRule is a k-out-of-n threshold selector.
 //
-// The selector's "out-of" set will be either a set of processes (`OutOfProcesses`) or nested
-// threshold selectors (`OutOfThresholdRules`). The unused one will be nil to indicate so.
+// The selector's "out-of" set is split into two fields. `OutOfProcesses` contains the explicit processes,
+// `OutOfThresholdRule` the nested threshold rules, over which this threshold selector operatoes.
 type ThresholdRule struct {
 	Select int
 	// Raw JSON value behind the `out-of` key to delay unmarshalling.
 	//
 	// Not useful for consumers, but has to be exported for unmarshalling to work.
-	OutOf               json.RawMessage `json:"out-of"`
+	OutOf               []json.RawMessage `json:"out-of"`
 	OutOfProcesses      []Identity
 	OutOfThresholdRules []ThresholdRule
 }
@@ -151,24 +151,34 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 	// And yes, the lambda is the best way I have found to do this.
 	defer func() { rule.OutOf = nil }()
 
-	// Attempt parsing the out-of specification first as a slice of integers.
-	var processes []Identity
-	err = json.Unmarshal(rule.OutOf, &processes)
-	if err == nil {
-		rule.OutOfProcesses = processes
-		return nil
+	// The out-of set can contain both threshold rules as well as explicit
+	// process identities, so we parse each one individually, rather than all at once
+	// as a slice of one or the other.
+	for _, r := range rule.OutOf {
+		// First attempt parsing it as a process identity
+		var id Identity
+		err = json.Unmarshal(r, &id)
+		if err == nil {
+			rule.OutOfProcesses = append(rule.OutOfProcesses, id)
+			continue
+		}
+
+		// Then as a nested threshold specifier
+		var nested ThresholdRule
+		err = json.Unmarshal(r, &nested)
+		if err == nil {
+			rule.OutOfThresholdRules = append(rule.OutOfThresholdRules, nested)
+			continue
+		}
+
+		if err != nil {
+			// Unable to parse this one element
+			return err
+		}
+
 	}
 
-	// If it failed, try parsing it as a nested threshold selector instead.
-	var nestedRules []ThresholdRule
-	err = json.Unmarshal(rule.OutOf, &nestedRules)
-	if err == nil {
-		rule.OutOfThresholdRules = nestedRules
-		return nil
-	}
-
-	// Still garbage.
-	return err
+	return nil
 }
 
 // ExplicitRule is a failprone system defined as an explicit set of process sets.
