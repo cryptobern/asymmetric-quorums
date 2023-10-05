@@ -7,23 +7,37 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestSystemConfigurationUnmarshal(t *testing.T) {
+	var config SystemConfiguration
+
+	data := `
+{
+	"Foo": [{"PubKey": "1", "FailProneSystem": [[1, 2]]}],
+	"Bar": [{"PubKey": "2", "FailProneSystem": [[1, 2]]}]
+}
+	`
+	err := json.Unmarshal([]byte(data), &config)
+	if assert.NoError(t, err) {
+		// Implicitly also  tests (parts) of the structure of the SystemConfiguration.
+		assert.Equal(t, "1", config.Systems["Foo"].Processes[0].PubKey)
+		assert.Equal(t, "2", config.Systems["Bar"].Processes[0].PubKey)
+	}
+}
+
 func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 	var system AsymmetricFailproneSystem
 
 	data := `
-{
-    "CT19Example1": [ 
-    	{"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
-    	{"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
-        {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
-    	{"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
-    	{"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
-    ]
-}
+[ 
+  {"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
+  {"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+  {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
+  {"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
+  {"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
+]
 	`
 	err := json.Unmarshal([]byte(data), &system)
 	if assert.NoError(t, err) {
-		assert.Equal(t, "CT19Example1", system.Name)
 		if assert.Len(t, system.Processes, 5) {
 			assert.Equal(t,
 				Process{
