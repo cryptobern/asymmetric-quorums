@@ -71,8 +71,36 @@ type Process struct {
 }
 
 // FailproneSystem is a single process' failprone system specification.
+//
+// After deserialization, one of `threshold` and `explicit` will be nil,
+// and the other one will contain the data.
+// Poor man's enums.
 type FailproneSystem struct {
-	ThresholdRule
+	threshold *ThresholdRule
+	explicit  *ExplicitRule
+}
+
+// UnmarshalJSON deserializes a JSON string into an instance of FailproneSystem.
+func (system *FailproneSystem) UnmarshalJSON(b []byte) error {
+	// Try parsing as a threshold rule
+	var threshold ThresholdRule
+	err := json.Unmarshal(b, &threshold)
+	if err == nil {
+		system.threshold = &threshold
+		system.explicit = nil
+		return nil
+	}
+
+	// If it failed, retry as an explicit rule
+	var explicit ExplicitRule
+	err = json.Unmarshal(b, &explicit)
+	if err == nil {
+		system.explicit = &explicit
+		system.threshold = nil
+		return nil
+	}
+
+	return err
 }
 
 // ThresholdRule is a k-out-of-n threshold selector.
@@ -128,4 +156,22 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 
 	// Still garbage.
 	return err
+}
+
+// ExplicitRule is a failprone system defined as an explicit set of process sets.
+type ExplicitRule struct {
+	ProcessSets [][]int
+}
+
+// UnmarshalJSON deserializes a JSON string into an instance of ExplicitRule.
+func (rule *ExplicitRule) UnmarshalJSON(b []byte) error {
+	var processSets [][]int
+
+	err := json.Unmarshal(b, &processSets)
+	if err != nil {
+		return err
+	}
+
+	rule.ProcessSets = processSets
+	return nil
 }
