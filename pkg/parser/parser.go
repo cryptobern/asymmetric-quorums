@@ -3,6 +3,8 @@ package parser
 
 import (
 	"encoding/json"
+	"fmt"
+	"strconv"
 )
 
 // SystemConfiguration is a collection of different asymmetric failprone systems.
@@ -51,9 +53,33 @@ func (system *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// Identity is the unique identity of a process.
+type Identity string
+
+// UnmarshalJSON deserializes a JSON string into an instance of `Identity`.
+func (id *Identity) UnmarshalJSON(b []byte) error {
+	// Try parsing as a string first.
+	var s string
+	err := json.Unmarshal(b, &s)
+	if err == nil {
+		*id = Identity(s)
+		return nil
+	}
+
+	// Otherwise as an integer
+	var i int
+	err = json.Unmarshal(b, &i)
+	if err == nil {
+		*id = Identity(strconv.FormatInt(int64(i), 10))
+		return nil
+	}
+
+	return fmt.Errorf("Could not parse process identity as either a string or integer")
+}
+
 // Process is the specification of a single process in the system.
 type Process struct {
-	PubKey          string
+	PubKey          Identity
 	FailproneSystem FailproneSystem
 }
 
@@ -100,7 +126,7 @@ type ThresholdRule struct {
 	//
 	// Not useful for consumers, but has to be exported for unmarshalling to work.
 	OutOf               json.RawMessage `json:"out-of"`
-	OutOfProcesses      []int
+	OutOfProcesses      []Identity
 	OutOfThresholdRules []ThresholdRule
 }
 
@@ -126,7 +152,7 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 	defer func() { rule.OutOf = nil }()
 
 	// Attempt parsing the out-of specification first as a slice of integers.
-	var processes []int
+	var processes []Identity
 	err = json.Unmarshal(rule.OutOf, &processes)
 	if err == nil {
 		rule.OutOfProcesses = processes
@@ -147,12 +173,12 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 
 // ExplicitRule is a failprone system defined as an explicit set of process sets.
 type ExplicitRule struct {
-	ProcessSets [][]int
+	ProcessSets [][]Identity
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of ExplicitRule.
 func (rule *ExplicitRule) UnmarshalJSON(b []byte) error {
-	var processSets [][]int
+	var processSets [][]Identity
 
 	err := json.Unmarshal(b, &processSets)
 	if err != nil {

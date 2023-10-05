@@ -2,6 +2,7 @@ package parser
 
 import (
 	"encoding/json"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -19,8 +20,8 @@ func TestSystemConfigurationUnmarshal(t *testing.T) {
 	err := json.Unmarshal([]byte(data), &config)
 	if assert.NoError(t, err) {
 		// Implicitly also  tests (parts) of the structure of the SystemConfiguration.
-		assert.Equal(t, "1", config.Systems["Foo"].Processes[0].PubKey)
-		assert.Equal(t, "2", config.Systems["Bar"].Processes[0].PubKey)
+		assert.Equal(t, Identity("1"), config.Systems["Foo"].Processes[0].PubKey)
+		assert.Equal(t, Identity("2"), config.Systems["Bar"].Processes[0].PubKey)
 	}
 }
 
@@ -44,8 +45,8 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 					PubKey: "3",
 					FailproneSystem: FailproneSystem{
 						explicit: &ExplicitRule{
-							ProcessSets: [][]int{
-								{1, 4}, {1, 5}, {2, 4}, {2, 5},
+							ProcessSets: [][]Identity{
+								{idFromInt(1), idFromInt(4)}, {idFromInt(1), idFromInt(5)}, {idFromInt(2), idFromInt(4)}, {idFromInt(2), idFromInt(5)},
 							},
 						},
 					},
@@ -58,7 +59,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 					FailproneSystem: FailproneSystem{
 						threshold: &ThresholdRule{
 							Select:         1,
-							OutOfProcesses: []int{1, 2, 3, 5},
+							OutOfProcesses: []Identity{idFromInt(1), idFromInt(2), idFromInt(3), idFromInt(5)},
 						},
 					},
 				},
@@ -78,9 +79,9 @@ func TestProcessUnmarshal(t *testing.T) {
 	if assert.NoError(t, err) {
 		assert.Nil(t, process.FailproneSystem.explicit)
 
-		assert.Equal(t, "1", process.PubKey)
+		assert.Equal(t, Identity("1"), process.PubKey)
 		assert.Equal(t, 1, process.FailproneSystem.threshold.Select)
-		assert.Equal(t, []int{2, 3, 4, 5}, process.FailproneSystem.threshold.OutOfProcesses)
+		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.FailproneSystem.threshold.OutOfProcesses)
 	}
 
 	// Explicit failprone system
@@ -90,8 +91,17 @@ func TestProcessUnmarshal(t *testing.T) {
 	if assert.NoError(t, err) {
 		assert.Nil(t, process.FailproneSystem.threshold)
 
-		assert.Equal(t, "2", process.PubKey)
-		assert.Equal(t, [][]int{{1, 4}, {1, 5}, {2, 4}, {2, 5}}, process.FailproneSystem.explicit.ProcessSets)
+		assert.Equal(t, Identity("2"), process.PubKey)
+		assert.Equal(
+			t,
+			[][]Identity{
+				idsFromInts([]int{1, 4}),
+				idsFromInts([]int{1, 5}),
+				idsFromInts([]int{2, 4}),
+				idsFromInts([]int{2, 5}),
+			},
+			process.FailproneSystem.explicit.ProcessSets,
+		)
 	}
 }
 
@@ -103,15 +113,16 @@ func TestThresholdRuleUnmarshal(t *testing.T) {
 	if assert.NoError(t, err) {
 		assert.Equal(t, 1, rule.Select)
 		assert.Nil(t, rule.OutOfThresholdRules)
-		assert.Equal(t, []int{2, 3, 4, 5}, rule.OutOfProcesses)
+		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), rule.OutOfProcesses)
 	}
 
-	data = `{"select": 2, "out-of":[1,6,9,0]}`
+	// String process identifiers
+	data = `{"select": 2, "out-of":["1","6","9","0"]}`
 	err = json.Unmarshal([]byte(data), &rule)
 	if assert.NoError(t, err) {
 		assert.Equal(t, 2, rule.Select)
 		assert.Nil(t, rule.OutOfThresholdRules)
-		assert.Equal(t, []int{1, 6, 9, 0}, rule.OutOfProcesses)
+		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), rule.OutOfProcesses)
 	}
 }
 
@@ -124,8 +135,8 @@ func TestNestedThresholdRuleUnmarshal(t *testing.T) {
 		assert.Equal(t, 2, rule.Select)
 		assert.Nil(t, rule.OutOfProcesses)
 		assert.Equal(t, []ThresholdRule{
-			{Select: 1, OutOfProcesses: []int{1, 2}},
-			{Select: 2, OutOfProcesses: []int{4, 5, 6}},
+			{Select: 1, OutOfProcesses: []Identity{idFromInt(1), idFromInt(2)}},
+			{Select: 2, OutOfProcesses: []Identity{idFromInt(4), idFromInt(5), idFromInt(6)}},
 		}, rule.OutOfThresholdRules)
 	}
 
@@ -135,10 +146,10 @@ func TestNestedThresholdRuleUnmarshal(t *testing.T) {
 		assert.Equal(t, 2, rule.Select)
 		assert.Nil(t, rule.OutOfProcesses)
 		assert.Equal(t, []ThresholdRule{
-			{Select: 1, OutOfProcesses: []int{1, 2}},
+			{Select: 1, OutOfProcesses: []Identity{idFromInt(1), idFromInt(2)}},
 			{Select: 2, OutOfThresholdRules: []ThresholdRule{
-				{Select: 1, OutOfProcesses: []int{5, 6}},
-				{Select: 2, OutOfProcesses: []int{7, 8, 9}},
+				{Select: 1, OutOfProcesses: []Identity{idFromInt(5), idFromInt(6)}},
+				{Select: 2, OutOfProcesses: []Identity{idFromInt(7), idFromInt(8), idFromInt(9)}},
 			}},
 		}, rule.OutOfThresholdRules)
 	}
@@ -150,6 +161,49 @@ func TestExplicitRuleUnmarshal(t *testing.T) {
 	data := `[[1,4],[1,5],[2,4],[2,5]]`
 	err := json.Unmarshal([]byte(data), &rule)
 	assert.NoError(t, err)
-	assert.Equal(t, [][]int{{1, 4}, {1, 5}, {2, 4}, {2, 5}}, rule.ProcessSets)
+	assert.Equal(t,
+		[][]Identity{
+			idsFromInts([]int{1, 4}),
+			idsFromInts([]int{1, 5}),
+			idsFromInts([]int{2, 4}),
+			idsFromInts([]int{2, 5}),
+		},
+		rule.ProcessSets)
 
+}
+
+func TestIdentityUnmarshal(t *testing.T) {
+	var id Identity
+
+	// From string
+	data := `"123"`
+	err := json.Unmarshal([]byte(data), &id)
+	assert.NoError(t, err)
+	assert.Equal(t, Identity("123"), id)
+
+	data = `"Hans Jakobli"`
+	err = json.Unmarshal([]byte(data), &id)
+	assert.NoError(t, err)
+	assert.Equal(t, Identity("Hans Jakobli"), id)
+
+	// From int
+	data = `123`
+	err = json.Unmarshal([]byte(data), &id)
+	assert.NoError(t, err)
+	assert.Equal(t, idFromInt(123), id)
+}
+
+func idsFromInts(is []int) []Identity {
+	ids := make([]Identity, len(is))
+
+	for idx, i := range is {
+		ids[idx] = idFromInt(i)
+	}
+
+	return ids
+}
+
+// idFromInt constructs an identity from an integer.
+func idFromInt(i int) Identity {
+	return Identity(strconv.FormatInt(int64(i), 10))
 }
