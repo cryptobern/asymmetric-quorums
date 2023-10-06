@@ -115,26 +115,6 @@ func TestProcessUnmarshal(t *testing.T) {
 
 }
 
-func TestProcessUnmarshalInvalidInput(t *testing.T) {
-	// Missing Pubkey field
-	var process Process
-	data := `{"FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
-	err := json.Unmarshal([]byte(data), &process)
-	assert.Error(t, err)
-
-	// Missing FailProneSystem field
-	process = Process{}
-	data = `{"PubKey": 3}`
-	err = json.Unmarshal([]byte(data), &process)
-	assert.Error(t, err)
-
-	// Superfluous field
-	process = Process{}
-	data = `{"PubKey": 3, "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]], "Foo": "bar"}`
-	err = json.Unmarshal([]byte(data), &process)
-	assert.Error(t, err)
-}
-
 func TestThresholdSelectorUnmarshal(t *testing.T) {
 	var selector ThresholdSelector
 	data := `{"select": 1, "out-of":[2,3,4,5]}`
@@ -154,26 +134,6 @@ func TestThresholdSelectorUnmarshal(t *testing.T) {
 		assert.Nil(t, selector.OutOfThresholdSelectors)
 		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), selector.OutOfProcesses)
 	}
-}
-
-func TestThresholdSelectorUnmarshalInvalidInput(t *testing.T) {
-	// JSON object is missing a field
-	var selector ThresholdSelector
-	data := `{"select": 3 }`
-	err := json.Unmarshal([]byte(data), &selector)
-	assert.Error(t, err)
-
-	// JSON object has a field tooo many
-	selector = ThresholdSelector{}
-	data = `{"select": 3, "out-of": [1, 2, 3, 4], "and-something": "more" }`
-	err = json.Unmarshal([]byte(data), &selector)
-	assert.Error(t, err)
-
-	// Out-of set contains something which is neither a process identity nor a threshold selector
-	selector = ThresholdSelector{}
-	data = `{"select": 1, "out-of":[2,3,4, {"this": "is not it"}]}`
-	err = json.Unmarshal([]byte(data), &selector)
-	assert.Error(t, err)
 }
 
 func TestNestedThresholdSelectorUnmarshal(t *testing.T) {

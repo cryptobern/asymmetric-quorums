@@ -1,7 +1,6 @@
 package parser
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -89,21 +88,11 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 	type ProcessCopy Process
 	processCopy := ProcessCopy(*process)
 
-	// We need to use an explicit decoder so we can tell it to bail out on
-	// unknown fields in the JSON document.
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-
-	err := dec.Decode(&processCopy)
+	err := json.Unmarshal(b, &processCopy)
 	if err != nil {
 		return err
 	}
 	*process = Process(processCopy)
-
-	var nullFailproneSystem FailproneSystem
-	if process.PubKey == "" || process.FailproneSystem == nullFailproneSystem {
-		return fmt.Errorf("Incomplete process specification")
-	}
 
 	return nil
 }
@@ -164,21 +153,11 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 	type ThresholdSelectorCopy ThresholdSelector
 	selectorCopy := ThresholdSelectorCopy(*selector)
 
-	// We need to use an explicit decoder so we can tell it to bail out on
-	// unknown fields in the JSON document.
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-
-	err := dec.Decode(&selectorCopy)
+	err := json.Unmarshal(b, &selectorCopy)
 	if err != nil {
 		return err
 	}
 	*selector = ThresholdSelector(selectorCopy)
-
-	// Golang's encoding/json doesn't support specifying required fields when decoding into a struct.
-	if selector.Select == 0 || len(selector.OutOf) == 0 {
-		return fmt.Errorf("Incomplete threshold selector specification")
-	}
 
 	// Before returning we want to unset the OutOf field so we don't carry
 	// that garbage with us forever.

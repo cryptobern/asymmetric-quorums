@@ -25,6 +25,8 @@ func ParseAsymmetricSystem(file string) (AsymmetricFailproneSystem, error) {
 		return system, err
 	}
 
+	// Have to reset reader to beginning of file.
+	reader.Seek(0, 0)
 	decoder := json.NewDecoder(reader)
 	if err := decoder.Decode(&system); err != nil {
 		return system, err
@@ -52,6 +54,8 @@ func ParseAsymmetricSystemDictionary(file string) (AsymmetricFailproneSystemDict
 		return system, err
 	}
 
+	// Have to reset reader to beginning of file.
+	reader.Seek(0, 0)
 	decoder := json.NewDecoder(reader)
 	if err := decoder.Decode(&system); err != nil {
 		return system, err
