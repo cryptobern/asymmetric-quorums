@@ -44,7 +44,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 				Process{
 					PubKey: "3",
 					FailproneSystem: FailproneSystem{
-						explicit: &ExplicitRule{
+						explicit: &ExplicitSelector{
 							ProcessSets: [][]Identity{
 								{idFromInt(1), idFromInt(4)}, {idFromInt(1), idFromInt(5)}, {idFromInt(2), idFromInt(4)}, {idFromInt(2), idFromInt(5)},
 							},
@@ -57,7 +57,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 				Process{
 					PubKey: "4",
 					FailproneSystem: FailproneSystem{
-						threshold: &ThresholdRule{
+						threshold: &ThresholdSelector{
 							Select:         1,
 							OutOfProcesses: []Identity{idFromInt(1), idFromInt(2), idFromInt(3), idFromInt(5)},
 						},
@@ -135,100 +135,100 @@ func TestProcessUnmarshalInvalidInput(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestThresholdRuleUnmarshal(t *testing.T) {
-	var rule ThresholdRule
+func TestThresholdSelectorUnmarshal(t *testing.T) {
+	var selector ThresholdSelector
 	data := `{"select": 1, "out-of":[2,3,4,5]}`
-	err := json.Unmarshal([]byte(data), &rule)
+	err := json.Unmarshal([]byte(data), &selector)
 	if assert.NoError(t, err) {
-		assert.Equal(t, 1, rule.Select)
-		assert.Nil(t, rule.OutOfThresholdRules)
-		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), rule.OutOfProcesses)
+		assert.Equal(t, 1, selector.Select)
+		assert.Nil(t, selector.OutOfThresholdSelectors)
+		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), selector.OutOfProcesses)
 	}
 
 	// String process identifiers
-	rule = ThresholdRule{}
+	selector = ThresholdSelector{}
 	data = `{"select": 2, "out-of":["1","6","9","0"]}`
-	err = json.Unmarshal([]byte(data), &rule)
+	err = json.Unmarshal([]byte(data), &selector)
 	if assert.NoError(t, err) {
-		assert.Equal(t, 2, rule.Select)
-		assert.Nil(t, rule.OutOfThresholdRules)
-		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), rule.OutOfProcesses)
+		assert.Equal(t, 2, selector.Select)
+		assert.Nil(t, selector.OutOfThresholdSelectors)
+		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), selector.OutOfProcesses)
 	}
 }
 
-func TestThresholdRuleUnmarshalInvalidInput(t *testing.T) {
+func TestThresholdSelectorUnmarshalInvalidInput(t *testing.T) {
 	// JSON object is missing a field
-	var rule ThresholdRule
+	var selector ThresholdSelector
 	data := `{"select": 3 }`
-	err := json.Unmarshal([]byte(data), &rule)
-	assert.Error(t, err, "Expected error but got none. Threshold rule is now: %+v\n", rule)
+	err := json.Unmarshal([]byte(data), &selector)
+	assert.Error(t, err)
 
 	// JSON object has a field tooo many
-	rule = ThresholdRule{}
+	selector = ThresholdSelector{}
 	data = `{"select": 3, "out-of": [1, 2, 3, 4], "and-something": "more" }`
-	err = json.Unmarshal([]byte(data), &rule)
-	assert.Error(t, err, "Expected error but got none. Threshold rule is now: %+v\n", rule)
+	err = json.Unmarshal([]byte(data), &selector)
+	assert.Error(t, err)
 
 	// Out-of set contains something which is neither a process identity nor a threshold selector
-	rule = ThresholdRule{}
+	selector = ThresholdSelector{}
 	data = `{"select": 1, "out-of":[2,3,4, {"this": "is not it"}]}`
-	err = json.Unmarshal([]byte(data), &rule)
-	assert.Error(t, err, "Expected error but got none. Threshold rule is now: %+v\n", rule)
+	err = json.Unmarshal([]byte(data), &selector)
+	assert.Error(t, err)
 }
 
-func TestNestedThresholdRuleUnmarshal(t *testing.T) {
+func TestNestedThresholdSelectorUnmarshal(t *testing.T) {
 	// One layer of nesting
-	var rule ThresholdRule
+	var selector ThresholdSelector
 	data := `{"select": 2, "out-of":[{"select": 1, "out-of":[1,2]}, {"select": 2, "out-of":[4,5,6]}]}`
-	err := json.Unmarshal([]byte(data), &rule)
+	err := json.Unmarshal([]byte(data), &selector)
 	if assert.NoError(t, err) {
-		assert.Equal(t, 2, rule.Select)
-		assert.Nil(t, rule.OutOfProcesses)
-		assert.Equal(t, []ThresholdRule{
+		assert.Equal(t, 2, selector.Select)
+		assert.Nil(t, selector.OutOfProcesses)
+		assert.Equal(t, []ThresholdSelector{
 			{Select: 1, OutOfProcesses: []Identity{idFromInt(1), idFromInt(2)}},
 			{Select: 2, OutOfProcesses: []Identity{idFromInt(4), idFromInt(5), idFromInt(6)}},
-		}, rule.OutOfThresholdRules)
+		}, selector.OutOfThresholdSelectors)
 	}
 
 	// Mixed out-of set
-	rule = ThresholdRule{}
+	selector = ThresholdSelector{}
 	data = `{"select": 2, "out-of":[4, {"select": 1, "out-of":[1,2]}, 5, 6]}`
-	err = json.Unmarshal([]byte(data), &rule)
+	err = json.Unmarshal([]byte(data), &selector)
 	if assert.NoError(t, err) {
-		assert.Equal(t, 2, rule.Select)
-		assert.Equal(t, idsFromInts([]int{4, 5, 6}), rule.OutOfProcesses)
+		assert.Equal(t, 2, selector.Select)
+		assert.Equal(t, idsFromInts([]int{4, 5, 6}), selector.OutOfProcesses)
 		assert.Equal(t,
-			[]ThresholdRule{
+			[]ThresholdSelector{
 				{Select: 1, OutOfProcesses: []Identity{idFromInt(1), idFromInt(2)}},
 			},
-			rule.OutOfThresholdRules,
+			selector.OutOfThresholdSelectors,
 		)
 	}
 
 	// Two layers of nesting
-	rule = ThresholdRule{}
+	selector = ThresholdSelector{}
 	data = `{"select": 2, "out-of":[{"select": 1, "out-of":[1,2]}, {"select": 2, "out-of":[{"select": 1, "out-of": [5, 6]}, {"select": 2, "out-of": [7, 8, 9]}]}]}`
-	err = json.Unmarshal([]byte(data), &rule)
+	err = json.Unmarshal([]byte(data), &selector)
 	if assert.NoError(t, err) {
-		assert.Equal(t, 2, rule.Select)
-		assert.Nil(t, rule.OutOfProcesses)
+		assert.Equal(t, 2, selector.Select)
+		assert.Nil(t, selector.OutOfProcesses)
 		assert.Equal(t,
-			[]ThresholdRule{
+			[]ThresholdSelector{
 				{Select: 1, OutOfProcesses: []Identity{idFromInt(1), idFromInt(2)}},
-				{Select: 2, OutOfThresholdRules: []ThresholdRule{
+				{Select: 2, OutOfThresholdSelectors: []ThresholdSelector{
 					{Select: 1, OutOfProcesses: []Identity{idFromInt(5), idFromInt(6)}},
 					{Select: 2, OutOfProcesses: []Identity{idFromInt(7), idFromInt(8), idFromInt(9)}},
 				}},
 			},
-			rule.OutOfThresholdRules,
+			selector.OutOfThresholdSelectors,
 		)
 	}
 }
 
-func TestExplicitRuleUnmarshal(t *testing.T) {
-	var rule ExplicitRule
+func TestExplicitSelectorUnmarshal(t *testing.T) {
+	var selector ExplicitSelector
 	data := `[[1,4],[1,5],[2,4],[2,5]]`
-	err := json.Unmarshal([]byte(data), &rule)
+	err := json.Unmarshal([]byte(data), &selector)
 	assert.NoError(t, err)
 	assert.Equal(t,
 		[][]Identity{
@@ -237,21 +237,21 @@ func TestExplicitRuleUnmarshal(t *testing.T) {
 			idsFromInts([]int{2, 4}),
 			idsFromInts([]int{2, 5}),
 		},
-		rule.ProcessSets)
+		selector.ProcessSets)
 
 }
 
-func TestExplicitRuleUnmarshalInvalidInput(t *testing.T) {
-	var rule ExplicitRule
+func TestExplicitSelectorUnmarshalInvalidInput(t *testing.T) {
+	var selector ExplicitSelector
 
 	// Not a set of sets of process identities
 	data := `[1, 2, 3]`
-	err := json.Unmarshal([]byte(data), &rule)
+	err := json.Unmarshal([]byte(data), &selector)
 	assert.Error(t, err)
 
 	// Not a pure explicit set
 	data = `[[1, 2], { "select": 1, "out-of": [3, 4, 5] }]`
-	err = json.Unmarshal([]byte(data), &rule)
+	err = json.Unmarshal([]byte(data), &selector)
 	assert.Error(t, err)
 }
 

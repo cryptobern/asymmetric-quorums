@@ -115,14 +115,14 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 // and the other one will contain the data.
 // Poor man's enums.
 type FailproneSystem struct {
-	threshold *ThresholdRule
-	explicit  *ExplicitRule
+	threshold *ThresholdSelector
+	explicit  *ExplicitSelector
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of FailproneSystem.
 func (system *FailproneSystem) UnmarshalJSON(b []byte) error {
-	// Try parsing as a threshold rule
-	var threshold ThresholdRule
+	// Try parsing as a threshold selector
+	var threshold ThresholdSelector
 	err := json.Unmarshal(b, &threshold)
 	if err == nil {
 		system.threshold = &threshold
@@ -130,8 +130,8 @@ func (system *FailproneSystem) UnmarshalJSON(b []byte) error {
 		return nil
 	}
 
-	// If it failed, retry as an explicit rule
-	var explicit ExplicitRule
+	// If it failed, retry as an explicit selector
+	var explicit ExplicitSelector
 	err = json.Unmarshal(b, &explicit)
 	if err == nil {
 		system.explicit = &explicit
@@ -142,73 +142,73 @@ func (system *FailproneSystem) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-// ThresholdRule is a k-out-of-n threshold selector.
+// ThresholdSelector is a k-out-of-n threshold selector.
 //
 // The selector's "out-of" set is split into two fields. `OutOfProcesses` contains the explicit processes,
-// `OutOfThresholdRule` the nested threshold rules, over which this threshold selector operatoes.
-type ThresholdRule struct {
+// `OutOfThresholdselector` the nested threshold selectors, over which this threshold selector operatoes.
+type ThresholdSelector struct {
 	Select int
 	// Raw JSON value behind the `out-of` key to delay unmarshalling.
 	//
 	// Not useful for consumers, but has to be exported for unmarshalling to work.
-	OutOf               []json.RawMessage `json:"out-of"`
-	OutOfProcesses      []Identity
-	OutOfThresholdRules []ThresholdRule
+	OutOf                   []json.RawMessage `json:"out-of"`
+	OutOfProcesses          []Identity
+	OutOfThresholdSelectors []ThresholdSelector
 }
 
-// UnmarshalJSON deserializes a JSON string into an instance of ThresholdRule.
+// UnmarshalJSON deserializes a JSON string into an instance of Thresholdselector.
 //
 // It can handle arbitrarily deeply nested threshold selectors, although it does so recursively
 // so the cost is one stack level per nesting.
-func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
+func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 	// Copy of type so we can call the default unmarshal method without causing a loop.
-	type ThresholdRuleCopy ThresholdRule
-	ruleCopy := ThresholdRuleCopy(*rule)
+	type ThresholdSelectorCopy ThresholdSelector
+	selectorCopy := ThresholdSelectorCopy(*selector)
 
 	// We need to use an explicit decoder so we can tell it to bail out on
 	// unknown fields in the JSON document.
 	dec := json.NewDecoder(bytes.NewReader(b))
 	dec.DisallowUnknownFields()
 
-	err := dec.Decode(&ruleCopy)
+	err := dec.Decode(&selectorCopy)
 	if err != nil {
 		return err
 	}
-	*rule = ThresholdRule(ruleCopy)
+	*selector = ThresholdSelector(selectorCopy)
 
 	// Golang's encoding/json doesn't support specifying required fields when decoding into a struct.
-	if rule.Select == 0 || len(rule.OutOf) == 0 {
-		return fmt.Errorf("Incomplete threshold rule specification")
+	if selector.Select == 0 || len(selector.OutOf) == 0 {
+		return fmt.Errorf("Incomplete threshold selector specification")
 	}
 
 	// Before returning we want to unset the OutOf field so we don't carry
 	// that garbage with us forever.
 	// And yes, the lambda is the best way I have found to do this.
-	defer func() { rule.OutOf = nil }()
+	defer func() { selector.OutOf = nil }()
 
-	// The out-of set can contain both threshold rules as well as explicit
+	// The out-of set can contain both threshold selectors as well as explicit
 	// process identities, so we parse each one individually, rather than all at once
 	// as a slice of one or the other.
-	for _, r := range rule.OutOf {
+	for _, r := range selector.OutOf {
 		// First attempt parsing it as a process identity
 		var id Identity
 		err = json.Unmarshal(r, &id)
 		if err == nil {
-			rule.OutOfProcesses = append(rule.OutOfProcesses, id)
+			selector.OutOfProcesses = append(selector.OutOfProcesses, id)
 			continue
 		}
 
 		// Then as a nested threshold specifier
-		var nested ThresholdRule
+		var nested ThresholdSelector
 		err = json.Unmarshal(r, &nested)
 		if err == nil {
-			rule.OutOfThresholdRules = append(rule.OutOfThresholdRules, nested)
+			selector.OutOfThresholdSelectors = append(selector.OutOfThresholdSelectors, nested)
 			continue
 		}
 
 		if err != nil {
 			// Unable to parse this one element
-			return fmt.Errorf("Out-of element could be parsed as neither `Identity` nor `ThresholdRule`: %v", r)
+			return fmt.Errorf("Out-of element could be parsed as neither `Identity` nor `ThresholdSelector`: %v", r)
 		}
 
 	}
@@ -216,13 +216,13 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// ExplicitRule is a failprone system defined as an explicit set of process sets.
-type ExplicitRule struct {
+// ExplicitSelector is a failprone system defined as an explicit set of process sets.
+type ExplicitSelector struct {
 	ProcessSets [][]Identity
 }
 
-// UnmarshalJSON deserializes a JSON string into an instance of ExplicitRule.
-func (rule *ExplicitRule) UnmarshalJSON(b []byte) error {
+// UnmarshalJSON deserializes a JSON string into an instance of ExplicitSelector.
+func (selector *ExplicitSelector) UnmarshalJSON(b []byte) error {
 	var processSets [][]Identity
 
 	err := json.Unmarshal(b, &processSets)
@@ -230,6 +230,6 @@ func (rule *ExplicitRule) UnmarshalJSON(b []byte) error {
 		return err
 	}
 
-	rule.ProcessSets = processSets
+	selector.ProcessSets = processSets
 	return nil
 }
