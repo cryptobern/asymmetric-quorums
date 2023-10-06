@@ -1,0 +1,8 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/schema/asymmetric_failprone_system_dictionary.json",
+	"title": "Asymmetric Failprone System Dictionary",
+
+	"type": "object",
+	"additionalProperties": { "$ref": "https://gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/schema/asymmetric_failprone_system.json" }
+}
