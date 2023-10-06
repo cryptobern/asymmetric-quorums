@@ -1,16 +1,25 @@
 package parser
 
 import (
+	_ "embed" // Required for embedding scheme files in the binary
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/santhosh-tekuri/jsonschema/v5"
 )
 
-const asymmetricSystemScheme = "../../schema/asymmetric_failprone_system.json"
-const asymmetricSystemDictionaryScheme = "../../schema/asymmetric_failprone_system_dictionary.json"
+// We embed the scheme files into the binary, to not have to bother with getting
+// relative paths to work both from within tests as well as binaries.
+//
+
+//go:embed schema/asymmetric_failprone_system.json
+var asymmetricSystemScheme string
+
+//go:embed schema/asymmetric_failprone_system_dictionary.json
+var asymmetricSystemDictionaryScheme string
 
 // NewAsymmetricSystemValidator returns a JSON scheme validator for
 // validating a single asymmetric failprone system.
@@ -78,16 +87,13 @@ func ValidateReader(schema *jsonschema.Schema, reader io.Reader) error {
 	return schema.Validate(v)
 }
 
-// addResource will add the schema stored in `file` to the compiler.
+// addResource will add the schema stored in `content` to the compiler.
 //
 // Will panic if loading of the schema fails.
-func addResource(compiler *jsonschema.Compiler, file string, id string) {
-	reader, err := os.Open(file)
-	if err != nil {
-		panic(err)
-	}
+func addResource(compiler *jsonschema.Compiler, content string, id string) {
+	reader := strings.NewReader(content)
 
-	err = compiler.AddResource(id, reader)
+	err := compiler.AddResource(id, reader)
 	if err != nil {
 		panic(err)
 	}
