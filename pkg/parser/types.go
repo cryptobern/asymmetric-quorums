@@ -7,13 +7,13 @@ import (
 	"strconv"
 )
 
-// SystemConfiguration is a collection of different asymmetric failprone systems.
-type SystemConfiguration struct {
+// AsymmetricFailproneSystemDictionary is a collection of different asymmetric failprone systems.
+type AsymmetricFailproneSystemDictionary struct {
 	Systems map[string]AsymmetricFailproneSystem
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of SystemConfiguration.
-func (config *SystemConfiguration) UnmarshalJSON(b []byte) error {
+func (config *AsymmetricFailproneSystemDictionary) UnmarshalJSON(b []byte) error {
 	var systems map[string]AsymmetricFailproneSystem
 
 	err := json.Unmarshal(b, &systems)

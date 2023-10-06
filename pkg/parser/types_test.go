@@ -9,7 +9,7 @@ import (
 )
 
 func TestSystemConfigurationUnmarshal(t *testing.T) {
-	var config SystemConfiguration
+	var config AsymmetricFailproneSystemDictionary
 
 	data := `
 {
