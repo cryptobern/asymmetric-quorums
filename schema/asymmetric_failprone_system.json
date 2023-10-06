@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/schema/asymmetric_failprone_system.json",
+	"$id": "asymmetric_failprone_system.json",
 	"title": "Asymmetric Failprone System",
 
 	"type": "array",
