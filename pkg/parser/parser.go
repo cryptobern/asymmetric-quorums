@@ -2,6 +2,7 @@
 package parser
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -83,6 +84,31 @@ type Process struct {
 	FailproneSystem FailproneSystem
 }
 
+// UnmarshalJSON deserializes a JSON string into an instance of Process.
+func (process *Process) UnmarshalJSON(b []byte) error {
+	// Copy of type so we can call the default unmarshal method without causing a loop.
+	type ProcessCopy Process
+	processCopy := ProcessCopy(*process)
+
+	// We need to use an explicit decoder so we can tell it to bail out on
+	// unknown fields in the JSON document.
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+
+	err := dec.Decode(&processCopy)
+	if err != nil {
+		return err
+	}
+	*process = Process(processCopy)
+
+	var nullFailproneSystem FailproneSystem
+	if process.PubKey == "" || process.FailproneSystem == nullFailproneSystem {
+		return fmt.Errorf("Incomplete process specification")
+	}
+
+	return nil
+}
+
 // FailproneSystem is a single process' failprone system specification.
 //
 // After deserialization, one of `threshold` and `explicit` will be nil,
@@ -139,12 +165,21 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 	type ThresholdRuleCopy ThresholdRule
 	ruleCopy := ThresholdRuleCopy(*rule)
 
-	// Deserialize the basic fields, i.e. `Select` and `OutOf`
-	err := json.Unmarshal(b, &ruleCopy)
+	// We need to use an explicit decoder so we can tell it to bail out on
+	// unknown fields in the JSON document.
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+
+	err := dec.Decode(&ruleCopy)
 	if err != nil {
 		return err
 	}
 	*rule = ThresholdRule(ruleCopy)
+
+	// Golang's encoding/json doesn't support specifying required fields when decoding into a struct.
+	if rule.Select == 0 || len(rule.OutOf) == 0 {
+		return fmt.Errorf("Incomplete threshold rule specification")
+	}
 
 	// Before returning we want to unset the OutOf field so we don't carry
 	// that garbage with us forever.
@@ -173,7 +208,7 @@ func (rule *ThresholdRule) UnmarshalJSON(b []byte) error {
 
 		if err != nil {
 			// Unable to parse this one element
-			return err
+			return fmt.Errorf("Out-of element could be parsed as neither `Identity` nor `ThresholdRule`: %v", r)
 		}
 
 	}

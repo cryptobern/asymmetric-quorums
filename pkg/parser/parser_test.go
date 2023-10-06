@@ -70,10 +70,9 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 }
 
 func TestProcessUnmarshal(t *testing.T) {
-	var process Process
-
 	// Threshold failprone system
-	data := `{"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}}`
+	var process Process
+	data := `{"PubKey": "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}}`
 	err := json.Unmarshal([]byte(data), &process)
 
 	if assert.NoError(t, err) {
@@ -85,7 +84,8 @@ func TestProcessUnmarshal(t *testing.T) {
 	}
 
 	// Explicit failprone system
-	data = `{"PubKey" : "2", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
+	process = Process{}
+	data = `{"PubKey": "2", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
 	err = json.Unmarshal([]byte(data), &process)
 
 	if assert.NoError(t, err) {
@@ -103,6 +103,36 @@ func TestProcessUnmarshal(t *testing.T) {
 			process.FailproneSystem.explicit.ProcessSets,
 		)
 	}
+
+	// Pubkey is an integer
+	process = Process{}
+	data = `{"PubKey": 3, "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
+	err = json.Unmarshal([]byte(data), &process)
+
+	if assert.NoError(t, err) {
+		assert.Equal(t, Identity("3"), process.PubKey)
+	}
+
+}
+
+func TestProcessUnmarshalInvalidInput(t *testing.T) {
+	// Missing Pubkey field
+	var process Process
+	data := `{"FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
+	err := json.Unmarshal([]byte(data), &process)
+	assert.Error(t, err)
+
+	// Missing FailProneSystem field
+	process = Process{}
+	data = `{"PubKey": 3}`
+	err = json.Unmarshal([]byte(data), &process)
+	assert.Error(t, err)
+
+	// Superfluous field
+	process = Process{}
+	data = `{"PubKey": 3, "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]], "Foo": "bar"}`
+	err = json.Unmarshal([]byte(data), &process)
+	assert.Error(t, err)
 }
 
 func TestThresholdRuleUnmarshal(t *testing.T) {
@@ -124,6 +154,26 @@ func TestThresholdRuleUnmarshal(t *testing.T) {
 		assert.Nil(t, rule.OutOfThresholdRules)
 		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), rule.OutOfProcesses)
 	}
+}
+
+func TestThresholdRuleUnmarshalInvalidInput(t *testing.T) {
+	// JSON object is missing a field
+	var rule ThresholdRule
+	data := `{"select": 3 }`
+	err := json.Unmarshal([]byte(data), &rule)
+	assert.Error(t, err, "Expected error but got none. Threshold rule is now: %+v\n", rule)
+
+	// JSON object has a field tooo many
+	rule = ThresholdRule{}
+	data = `{"select": 3, "out-of": [1, 2, 3, 4], "and-something": "more" }`
+	err = json.Unmarshal([]byte(data), &rule)
+	assert.Error(t, err, "Expected error but got none. Threshold rule is now: %+v\n", rule)
+
+	// Out-of set contains something which is neither a process identity nor a threshold selector
+	rule = ThresholdRule{}
+	data = `{"select": 1, "out-of":[2,3,4, {"this": "is not it"}]}`
+	err = json.Unmarshal([]byte(data), &rule)
+	assert.Error(t, err, "Expected error but got none. Threshold rule is now: %+v\n", rule)
 }
 
 func TestNestedThresholdRuleUnmarshal(t *testing.T) {
@@ -191,6 +241,20 @@ func TestExplicitRuleUnmarshal(t *testing.T) {
 
 }
 
+func TestExplicitRuleUnmarshalInvalidInput(t *testing.T) {
+	var rule ExplicitRule
+
+	// Not a set of sets of process identities
+	data := `[1, 2, 3]`
+	err := json.Unmarshal([]byte(data), &rule)
+	assert.Error(t, err)
+
+	// Not a pure explicit set
+	data = `[[1, 2], { "select": 1, "out-of": [3, 4, 5] }]`
+	err = json.Unmarshal([]byte(data), &rule)
+	assert.Error(t, err)
+}
+
 func TestIdentityUnmarshal(t *testing.T) {
 	var id Identity
 
@@ -210,6 +274,20 @@ func TestIdentityUnmarshal(t *testing.T) {
 	err = json.Unmarshal([]byte(data), &id)
 	assert.NoError(t, err)
 	assert.Equal(t, idFromInt(123), id)
+}
+
+func TestIdentityUnmarshalInvalidInput(t *testing.T) {
+	var id Identity
+
+	// Invalid JSON
+	data := `"123`
+	err := json.Unmarshal([]byte(data), &id)
+	assert.Error(t, err)
+
+	// Neither a string nor an integer
+	data = `[123]`
+	err = json.Unmarshal([]byte(data), &id)
+	assert.Error(t, err)
 }
 
 func idsFromInts(is []int) []Identity {
