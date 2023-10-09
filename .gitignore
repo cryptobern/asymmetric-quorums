@@ -1,3 +1,6 @@
 # Test coverage
 coverage.profile
 coverage.html
+
+# Compiled binary
+main
