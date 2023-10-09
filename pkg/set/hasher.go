@@ -20,12 +20,13 @@ type ItemHasher[T any] func(T, hash.Hash64) uint64
 
 // IntHasher hashes native `int` types.
 func IntHasher(item int, hashFn hash.Hash64) uint64 {
-	// 8 byte domain separation
-	hashFn.Write([]byte("integer!"))
+	buf := make([]byte, 16)
 
-	// Whatever int we have, it'll certainly fit into a 64-bit one.
-	buf := make([]byte, 8)
-	binary.LittleEndian.PutUint64(buf, uint64(item))
+	// Domain separation
+	copy(buf[0:8], "integer!")
+	// No matter which `int` we have, it'll definitely fit in 8 byte.
+	binary.LittleEndian.PutUint64(buf[8:16], uint64(item))
+
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()

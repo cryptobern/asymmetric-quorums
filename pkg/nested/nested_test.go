@@ -1,6 +1,7 @@
 package nested
 
 import (
+	"hash/fnv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -308,6 +309,23 @@ func TestString(t *testing.T) {
 	)
 	assert.Regexp(t, "^Nested\\[2\\]\\{.*\\}$", nested.String())
 
+}
+
+func BenchmarkHasher(b *testing.B) {
+	p := processes()
+	nested, err := New(2,
+		explicit.New(p[0], p[1], p[2]), // E1
+		explicit.New(p[2], p[3], p[4]), // E2
+		explicit.New(p[0], p[2], p[5]), // E3
+	)
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		Hasher(*nested, fnv.New64())
+	}
 }
 
 func processes() []*process.TestProcess {
