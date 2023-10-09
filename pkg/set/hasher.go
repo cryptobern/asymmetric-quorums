@@ -20,6 +20,9 @@ type ItemHasher[T any] func(T, hash.Hash64) uint64
 
 // IntHasher hashes native `int` types.
 func IntHasher(item int, hashFn hash.Hash64) uint64 {
+	// 8 byte domain separation
+	hashFn.Write([]byte("integer!"))
+
 	// Whatever int we have, it'll certainly fit into a 64-bit one.
 	buf := make([]byte, 8)
 	binary.LittleEndian.PutUint64(buf, uint64(item))
@@ -41,7 +44,7 @@ func Hasher[T any](item Set[T], hashFn hash.Hash64) uint64 {
 	// work with items which cannot be sorted by Go natively.
 	slices.Sort(innerHashValues)
 
-	// Allocate one sufficiently sized buffer to hold all hashes, rather 
+	// Allocate one sufficiently sized buffer to hold all hashes, rather
 	// than one buffer per iteration.
 	buf := make([]byte, 8*len(innerHashValues))
 	for idx, innerHashValue := range innerHashValues {
