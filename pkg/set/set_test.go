@@ -2,6 +2,7 @@ package set
 
 import (
 	"fmt"
+	"math/rand"
 	"strings"
 	"testing"
 
@@ -362,4 +363,63 @@ func TestStringNested(t *testing.T) {
 	}
 	assert.Equal(t, commaCount, strings.Count(out, ","), "Expected %d commas in output, got %d", commaCount, strings.Count(out, ","))
 
+}
+
+func BenchmarkAdd(b *testing.B) {
+	set := New[int](IntHasher)
+	for i := 0; i < b.N; i++ {
+		set.Add(i)
+	}
+}
+
+func BenchmarkUnion(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements.
+	items := 1000
+	s1 := setOfSize(items)
+	s2 := setOfSize(items)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.Union(s2)
+	}
+}
+
+func BenchmarkDifference(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements.
+	items := 1000
+	s1 := setOfSize(items)
+	s2 := setOfSize(items)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.Difference(s2)
+	}
+}
+
+func BenchmarkIntersection(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements.
+	items := 1000
+	s1 := setOfSize(items)
+	s2 := setOfSize(items)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.Intersection(s2)
+	}
+}
+
+func setOfSize(size int) *Set[int] {
+	set := New[int](IntHasher)
+
+	// Might result in a slightly smaller set due to collisions,
+	// but fairly unlikely on a 64 bit platform with 'normal' set
+	// sizes.
+	for i := 0; i < size; i++ {
+		set.Add(rand.Int())
+	}
+
+	return set
 }

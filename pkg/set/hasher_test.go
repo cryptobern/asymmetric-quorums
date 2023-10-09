@@ -64,3 +64,36 @@ func TestHasher(t *testing.T) {
 	assert.Equal(t, Hasher(set1, fnv.New64()), Hasher(set2, fnv.New64()))
 	assert.NotEqual(t, Hasher(set1, fnv.New64()), Hasher(*New(IntHasher, 22, 44, 66, 88), fnv.New64()))
 }
+
+func BenchmarkIntHasher(b *testing.B) {
+	// Rather than hashing the same integer b.N times,
+	// we'll hash b.N random integers once each.
+	// This should be more representative of its performance.
+	ints := randIntSlice(b.N)
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		IntHasher(ints[i], fnv.New64())
+	}
+}
+
+func BenchmarkSetHasher(b *testing.B) {
+	// We'll hash a set containing 1000 random integers.
+	set := *New(IntHasher, randIntSlice(1000)...)
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		Hasher(set, fnv.New64())
+	}
+}
+
+// randIntSlice generates a slice containing the requested amount of ranodm integer values.
+func randIntSlice(size int) []int {
+	out := make([]int, size)
+
+	for i := 0; i < size; i++ {
+		out[i] = rand.Int()
+	}
+
+	return out
+}

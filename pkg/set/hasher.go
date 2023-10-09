@@ -41,12 +41,13 @@ func Hasher[T any](item Set[T], hashFn hash.Hash64) uint64 {
 	// work with items which cannot be sorted by Go natively.
 	slices.Sort(innerHashValues)
 
-	for _, innerHashValue := range innerHashValues {
-		buf := make([]byte, 8)
-		binary.LittleEndian.PutUint64(buf, innerHashValue)
-
-		hashFn.Write(buf)
+	// Allocate one sufficiently sized buffer to hold all hashes, rather 
+	// than one buffer per iteration.
+	buf := make([]byte, 8*len(innerHashValues))
+	for idx, innerHashValue := range innerHashValues {
+		binary.LittleEndian.PutUint64(buf[idx*8:(idx+1)*8], innerHashValue)
 	}
+	hashFn.Write(buf)
 
 	return hashFn.Sum64()
 }
