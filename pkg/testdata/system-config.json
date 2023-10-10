@@ -1,0 +1,152 @@
+{   
+	"CT19Example1": [ 
+		{"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
+		{"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+		{"PubKey" : "3", "FailProneSystem": {"select": 2, "out-of":[{"select": 1, "out-of":[1,2]}, {"select": 1, "out-of":[4,5]}]}},
+		{"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
+		{"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
+	],
+
+	"CT19Example1Explicit": [ 
+		{"PubKey" : "1", "FailProneSystem": [[2],[3],[4],[5]]},
+		{"PubKey" : "2", "FailProneSystem": [[1],[3],[4],[5]]},
+		{"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
+		{"PubKey" : "4", "FailProneSystem": [[1],[2],[3],[5]]},
+		{"PubKey" : "5", "FailProneSystem": [[2,4]]}
+	],
+
+	"CT19Example1Mixed": [ 
+		{"PubKey" : "1", "FailProneSystem":  {"select": 1, "out-of":[2,3,4,5]}},
+		{"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+		{"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
+		{"PubKey" : "4", "FailProneSystem": [[1],[2],[3],[5]]},
+		{"PubKey" : "5", "FailProneSystem": [[2,4]]}
+	],
+
+	"CT19Example2":[
+		{"PubKey" : "1", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6]}},
+		{"PubKey" : "2", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6]}},
+		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
+		{"PubKey" : "4", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,5]}, 6]}},
+		{"PubKey" : "5", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,4]}, 6]}},
+		{"PubKey" : "6", "FailProneSystem": {"select" : 2, "out-of" : [1, {"select": 1, "out-of":[2,3,4,5]}]}}
+	],
+
+	"CT19Example2SBAdaptation":[
+		{"PubKey" : "1", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6]}},
+		{"PubKey" : "2", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6]}},
+		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
+		{"PubKey" : "4", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,5]}, 6]}},
+		{"PubKey" : "5", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,4]}, 6]}},
+		{"PubKey" : "6", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[2,3,4,5]}]}}
+	],
+
+	"CT19Example2Version2":[
+		{"PubKey" : "1", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6]}},
+		{"PubKey" : "2", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6]}},
+		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
+		{"PubKey" : "4", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,5]}, 6]}},
+		{"PubKey" : "5", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,4]}, 6]}},
+		{"PubKey" : "6", "FailProneSystem": {"select" : 2, "out-of" : [1,3]}}
+	],
+
+	"CT19Example2Version2Explicit":[
+		{"PubKey" : "1", "FailProneSystem": [[2,4,6],[2,5,6],[4,5,6]]},
+		{"PubKey" : "2", "FailProneSystem": [[3,4,6],[3,5,6],[4,5,6]]},
+		{"PubKey" : "3", "FailProneSystem": [[1,4,6],[1,5,6],[4,5,6]]},
+		{"PubKey" : "4", "FailProneSystem": [[1,6], [2,6], [3,6], [5,6]]},
+		{"PubKey" : "5", "FailProneSystem": [[1,6], [2,6], [3,6], [4,6]]},
+		{"PubKey" : "6", "FailProneSystem": [[1,3]]}
+	],
+
+	"SBExample1":[
+		{"PubKey" : "Process1", "FailProneSystem": {"select" : 3, "out-of" : ["Process2","Process3","Process4","Process5"]}},
+		{"PubKey" : "Process2", "FailProneSystem": {"select" : 3, "out-of" : ["Process3","Process4","Process5","Process6"]}},
+		{"PubKey" : "Process3", "FailProneSystem": {"select" : 3, "out-of" : ["Process4","Process5","Process6","Process7"]}},
+		{"PubKey" : "Process4", "FailProneSystem": {"select" : 3, "out-of" : ["Process1","Process2","Process3","Process5"]}},
+		{"PubKey" : "Process5", "FailProneSystem": {"select" : 3, "out-of" : ["Process1","Process2","Process3","Process4"]}},
+		{"PubKey" : "Process6", "FailProneSystem": {"select" : 3, "out-of" : ["Process2","Process3","Process4","Process5"]}},
+		{"PubKey" : "Process7", "FailProneSystem": {"select" : 3, "out-of" : ["Process3","Process4","Process5","Process6"]}}
+	],
+
+	"LcwExample2":[
+		{"PubKey":"XX1", "FailProneSystem": {"select": 2, "out-of": [ {"select": 2, "out-of":["A","B","C"]} , {"select": 2, "out-of":["D","E","F"]}  , {"select": 2, "out-of":["G","H", {"select": 3, "out-of":["I","J","K","L"]} ]} ]}},
+		{"PubKey":"XX2", "FailProneSystem": {"select": 2, "out-of": [ {"select": 2, "out-of":["A","B","C"]} , {"select": 2, "out-of":["D","E","F"]}  , {"select": 2, "out-of":["G","H", {"select": 3, "out-of":["I","J","K","L"]} ]} ]}}
+	],
+
+	"CT19PresentationExample":[
+		{"PubKey" : "p", "FailProneSystem": {"select" : 1, "out-of" : ["q", "r", {"select": 2, "out-of":["x", "y", "z"]}]}},
+		{"PubKey" : "r", "FailProneSystem": {"select" : 1, "out-of" : ["p", "z", {"select": 2, "out-of":["x", "y", "q"]}]}},
+		{"PubKey" : "z", "FailProneSystem": {"select" : 1, "out-of" : ["y", "r", {"select": 2, "out-of":["x", "q", "p"]}]}},
+		{"PubKey" : "y", "FailProneSystem": {"select" : 1, "out-of" : ["x", "z", {"select": 2, "out-of":["q", "p", "r"]}]}},
+		{"PubKey" : "x", "FailProneSystem": {"select" : 1, "out-of" : ["y", "q", {"select": 2, "out-of":["z", "r", "p"]}]}},
+		{"PubKey" : "q", "FailProneSystem": {"select" : 1, "out-of" : ["q", "x", {"select": 2, "out-of":["r", "y", "z"]}]}}
+	],
+
+	"CT19PresentationExampleV2":[
+		{"PubKey" : "p", "FailProneSystem": {"select": 1, "out-of": [{"select" : 2, "out-of" : ["q", {"select": 2, "out-of":["x", "y", "z"]}]}, {"select" : 2, "out-of" : ["r", {"select": 2, "out-of":["x", "y", "z"]}]}]  }},
+		{"PubKey" : "q", "FailProneSystem": {"select": 1, "out-of": [{"select" : 2, "out-of" : ["x", {"select": 2, "out-of":["r", "y", "z"]}]}, {"select" : 2, "out-of" : ["p", {"select": 2, "out-of":["r", "y", "z"]}]}]  }},
+		{"PubKey" : "r", "FailProneSystem": {"select": 1, "out-of": [{"select" : 2, "out-of" : ["p", {"select": 2, "out-of":["x", "y", "q"]}]}, {"select" : 2, "out-of" : ["z", {"select": 2, "out-of":["x", "y", "q"]}]}]  }},
+		{"PubKey" : "x", "FailProneSystem": {"select": 1, "out-of": [{"select" : 2, "out-of" : ["y", {"select": 2, "out-of":["r", "p", "z"]}]}, {"select" : 2, "out-of" : ["q", {"select": 2, "out-of":["r", "p", "z"]}]}]  }},
+		{"PubKey" : "y", "FailProneSystem": {"select": 1, "out-of": [{"select" : 2, "out-of" : ["z", {"select": 2, "out-of":["q", "p", "r"]}]}, {"select" : 2, "out-of" : ["x", {"select": 2, "out-of":["q", "p", "r"]}]}]  }},
+		{"PubKey" : "z", "FailProneSystem": {"select": 1, "out-of": [{"select" : 2, "out-of" : ["y", {"select": 2, "out-of":["x", "q", "p"]}]}, {"select" : 2, "out-of" : ["r", {"select": 2, "out-of":["x", "q", "p"]}]}]  }}
+	],
+
+	"ZanoliniPaperExample":[
+		{"PubKey" : "1", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6, 7]}},
+		{"PubKey" : "2", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6, 7]}},
+		{"PubKey" : "3", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6, 7]}},
+		{"PubKey" : "4", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 1, "out-of":[1,2,3,5]}, 6, 7]}},
+		{"PubKey" : "5", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 1, "out-of":[1,2,3,4]}, 6, 7]}},
+		{"PubKey" : "6", "FailProneSystem": {"select" : 3, "out-of" : [1,3,7]}},
+		{"PubKey" : "7", "FailProneSystem": {"select" : 3, "out-of" : [3, 4, 5]}}
+	],
+
+	"Zanolini":[
+		{"PubKey" : "1", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":["2","4","5"]}, "6", "7"]} },
+		{"PubKey" : "2", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":["3","4","5"]}, "6", "7"]} },
+		{"PubKey" : "3", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":["1","4","5"]}, "6", "7"]} },
+		{"PubKey" : "4", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 1, "out-of":["1","2","3","5"]}, "6", "7"]} },
+		{"PubKey" : "5", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 1, "out-of":["1","2","3","4"]}, "6", "7"]} },
+		{"PubKey" : "6", "FailProneSystem": [["1","3","7"]]  },
+		{"PubKey" : "7", "FailProneSystem": [["3","4","5"]]  }
+	],
+
+	"ZanoliniNew": [
+		{"PubKey": "p_1", "FailProneSystem": {"select": 1, "out-of": ["p_2", "p_4"] } },
+		{"PubKey": "p_2", "FailProneSystem": {"select": 1, "out-of": ["p_3", "p_4"] } },
+		{"PubKey": "p_3", "FailProneSystem": {"select": 1, "out-of": ["p_1", "p_4"] } },
+		{"PubKey": "p_4", "FailProneSystem": {"select": 1, "out-of": ["p_1", "p_2", "p_3"] } }
+	],
+
+	"ZanoliniWithN2andN3":[
+		{"PubKey" : "1", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":["2","4","5"]}, "6", "7"]} },
+		{"PubKey" : "2", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":["3","4","5"]}, "6", "7"]} },
+		{"PubKey" : "3", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 2, "out-of":["1","4","5"]}, "6", "7"]} },
+		{"PubKey" : "4", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 1, "out-of":["1","2","3","5"]}, "6", "7"]} },
+		{"PubKey" : "5", "FailProneSystem": {"select" : 3, "out-of" : [{"select": 1, "out-of":["1","2","3","4"]}, "6", "7"]} },
+		{"PubKey" : "6", "FailProneSystem": [["0","3","7"]]  },
+		{"PubKey" : "7", "FailProneSystem": [["3","4","5"]]  },
+		{"PubKey" : "8", "FailProneSystem": [["4","5","6"]]  }
+	],
+
+
+
+	"StrangersBlogAsym1": [ 
+		{"PubKey": "1", "FailProneSystem": {"select": 1, "out-of": [3, 4, 5] }},
+		{"PubKey": "2", "FailProneSystem": {"select": 1, "out-of": [3, 4, 5] }},
+		{"PubKey": "3", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[1,2]}, 4, 5] }},
+		{"PubKey": "4", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[1,2]}, 3, 5] }},
+		{"PubKey": "5", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[1,2]}, 3, 4] }},
+		{"PubKey": "T", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[1,2]}, 3, 4, 5] }}
+	],
+
+	"StrangersBlogAsym2": [ 
+		{"PubKey": "1", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[2,5]}, 3, 4] }},
+		{"PubKey": "2", "FailProneSystem": {"select": 1, "out-of": [1, 3, 4] }},
+		{"PubKey": "3", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[2,5]}, 1, 4] }},
+		{"PubKey": "4", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[2,5]}, 1, 3] }},
+		{"PubKey": "5", "FailProneSystem": {"select": 1, "out-of": [1, 3, 4] }},
+		{"PubKey": "T", "FailProneSystem": {"select": 1, "out-of": [{"select": 2, "out-of":[2,5]}, 1, 3, 4] }}
+	]
+}
