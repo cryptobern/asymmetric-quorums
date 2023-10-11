@@ -5,15 +5,15 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-// Symmetric is a failprone system, i.e. the collection of all of a process'
-// failprone sets.
-type Symmetric struct {
+// ExplicitSymmetric is a failprone system, i.e. the collection of all of a process'
+// failprone sets. It consists of solely explicit selectors.
+type ExplicitSymmetric struct {
 	FailproneSets []explicit.Explicit
 }
 
-// NewSymmetric initializes a new symmetric failprone system.
-func NewSymmetric(failproneSets ...explicit.Explicit) Symmetric {
-	return Symmetric{failproneSets}
+// NewExplicitSymmetric initializes a new symmetric failprone system.
+func NewExplicitSymmetric(failproneSets ...explicit.Explicit) ExplicitSymmetric {
+	return ExplicitSymmetric{failproneSets}
 }
 
 // CanHandle checks whether the failprone system can handle a set of
@@ -21,7 +21,7 @@ func NewSymmetric(failproneSets ...explicit.Explicit) Symmetric {
 //
 // A failprone system can handle a set of processes being faulty if the set of
 // faulty processes is a subset of any of its the failprone sets.
-func (system Symmetric) CanHandle(faulty *process.Set) bool {
+func (system ExplicitSymmetric) CanHandle(faulty *process.Set) bool {
 	for _, failproneSet := range system.FailproneSets {
 		if failproneSet.CanHandle(faulty) {
 			return true
@@ -31,7 +31,7 @@ func (system Symmetric) CanHandle(faulty *process.Set) bool {
 	return false
 }
 
-func (system Symmetric) String() string {
+func (system ExplicitSymmetric) String() string {
 	out := "Symmetric{"
 
 	for idx, set := range system.FailproneSets {

@@ -11,7 +11,7 @@ import (
 //
 // Every failprone set contained in the asymmetric failprone system must be a
 // subset of the universe.
-func Check(universe process.Set, asymmetricSystem system.Asymmetric) bool {
+func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) bool {
 	for _, systemA := range asymmetricSystem {
 		for _, systemB := range asymmetricSystem {
 			// Consider all possible unions of one failprone set of

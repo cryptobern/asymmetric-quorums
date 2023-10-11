@@ -46,7 +46,7 @@ func Hasher(item Guild, hashFn hash.Hash64) uint64 {
 // If either of these two conditions is violated, this function may panic.
 //
 // If the returned guild is empty then this indicates that no guild could be found.
-func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem system.Asymmetric) Guild {
+func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) Guild {
 	// Start with a candidate guild consisting only of correct processes
 	guildCandidate := universe.Difference(&faulty)
 	// And faulty processes are certainly not in the guild
@@ -83,7 +83,7 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 //
 // The asymmetric failprone system must contain a failprone system for every process
 // in the universe. If this condition is violated, this function may panic.
-func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.Asymmetric) *set.Set[process.Set] {
+func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Set[process.Set] {
 	toleratedSystem := set.New[process.Set](set.Hasher[process.Process])
 
 	for _, faultyProcesses := range *universe.Powerset() {

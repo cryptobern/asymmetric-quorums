@@ -28,7 +28,7 @@ func TestCanHandle(t *testing.T) {
 	assert.False(t, failproneSystem.CanHandle(failed), "System should not be able to handle failure of {P0, P6}")
 }
 
-func data() ([]process.Process, []explicit.Explicit, Symmetric) {
+func data() ([]process.Process, []explicit.Explicit, ExplicitSymmetric) {
 	procs := []process.Process{
 		&process.TestProcess{ManualID: 0},
 		&process.TestProcess{ManualID: 1},
@@ -44,7 +44,7 @@ func data() ([]process.Process, []explicit.Explicit, Symmetric) {
 		explicit.New(procs[3], procs[4], procs[5]),
 	}
 
-	system := NewSymmetric(sets...)
+	system := NewExplicitSymmetric(sets...)
 
 	return procs, sets, system
 }

@@ -23,7 +23,7 @@ func TestFind(t *testing.T) {
 		guildProcesses  []process.ID
 	}
 
-	verify := func(testCases []TestCase, processes []process.Process, universe process.Set, failproneSystem system.Asymmetric) {
+	verify := func(testCases []TestCase, processes []process.Process, universe process.Set, failproneSystem system.ExplicitAsymmetric) {
 		for _, testCase := range testCases {
 			faulty := process.NewSet()
 			for _, id := range testCase.faultyProcesses {
@@ -125,7 +125,7 @@ func TestFindToleratedSystem(t *testing.T) {
 }
 
 // Test data based on sample system in Luca's paper, p15
-func dataLuca() ([]process.Process, *process.Set, system.Asymmetric) {
+func dataLuca() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	// Sample system starts counting processes at 1. We inject a "fake" P0
 	// so that p[i] in the slice corresponds to P_i in the paper. The placeholder
 	// is then later thrown out.
@@ -176,10 +176,10 @@ func dataLuca() ([]process.Process, *process.Set, system.Asymmetric) {
 		),
 	}
 
-	failProneSystem := make(system.Asymmetric)
+	failProneSystem := make(system.ExplicitAsymmetric)
 	for processID, thresholdSystem := range thresholdFailproneSystem {
 		flat := thresholdSystem.Expand()
-		failProneSystem[processID] = system.NewSymmetric(flat.Items()...)
+		failProneSystem[processID] = system.NewExplicitSymmetric(flat.Items()...)
 	}
 
 	// Remove the placeholder P0 process
@@ -189,7 +189,7 @@ func dataLuca() ([]process.Process, *process.Set, system.Asymmetric) {
 }
 
 // Test data based on sample system in CT19 paper, p8
-func dataCT19() ([]process.Process, *process.Set, system.Asymmetric) {
+func dataCT19() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	// Sample system starts counting processes at 1. We inject a "fake" P0
 	// so that p[i] in the slice corresponds to P_i in the paper. The placeholder
 	// is then later thrown out.
@@ -222,10 +222,10 @@ func dataCT19() ([]process.Process, *process.Set, system.Asymmetric) {
 		),
 	}
 
-	failProneSystem := make(system.Asymmetric)
+	failProneSystem := make(system.ExplicitAsymmetric)
 	for processID, thresholdSystem := range thresholdFailproneSystem {
 		flat := thresholdSystem.Expand()
-		failProneSystem[processID] = system.NewSymmetric(flat.Items()...)
+		failProneSystem[processID] = system.NewExplicitSymmetric(flat.Items()...)
 	}
 
 	// Remove the placeholder P0 process
