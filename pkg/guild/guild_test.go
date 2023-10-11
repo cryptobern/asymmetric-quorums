@@ -1,6 +1,8 @@
 package guild
 
 import (
+	"encoding/binary"
+	"hash/fnv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -11,6 +13,32 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+func TestNewSet(t *testing.T) {
+	guilds := []Guild{
+		{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})},
+		{*process.NewSet(&process.TestProcess{ManualID: process.ID(2)})},
+	}
+	set := NewSet(guilds...)
+
+	assert.Equal(t, 2, set.Size())
+	assert.True(t, set.Contains(Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})}))
+	assert.False(t, set.Contains(Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(42)})}))
+}
+
+func TestHasherInternals(t *testing.T) {
+	guild := Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})}
+
+	hashFn := fnv.New64()
+	hashFn.Write([]byte("guildfor"))
+
+	processSetHash := set.Hasher(guild.processes, fnv.New64())
+	buf := make([]byte, 8)
+	binary.LittleEndian.PutUint64(buf, processSetHash)
+	hashFn.Write(buf)
+
+	assert.Equal(t, hashFn.Sum64(), Hasher(guild, fnv.New64()))
+}
 
 func TestFind(t *testing.T) {
 	// We'll test all possible subsets of faulty processes, albeit with

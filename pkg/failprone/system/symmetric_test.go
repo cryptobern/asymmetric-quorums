@@ -35,9 +35,9 @@ func TestGenericCanHandle(t *testing.T) {
 }
 
 func TestGenericString(t *testing.T) {
-	_, _, system := explicitData()
+	_, _, system := genericData()
 
-	assert.Regexp(t, "^ExplicitSymmetric\\{Explicit.*Explicit.*\\}$", system.String())
+	assert.Regexp(t, "^Symmetric\\{Explicit.*Threshold.*\\}$", system.String())
 }
 
 func genericData() ([]process.Process, []failprone.Failprone, Symmetric) {

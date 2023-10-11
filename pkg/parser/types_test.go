@@ -115,6 +115,15 @@ func TestProcessUnmarshal(t *testing.T) {
 
 }
 
+func TestSelectorUnmarshalError(t *testing.T) {
+	var selector FailproneSystem
+
+	// Neither a threshold nor an explicit selector.
+	data := `{ "oh no": 42, "out-of": 5 }`
+	err := json.Unmarshal([]byte(data), &selector)
+	assert.Error(t, err)
+}
+
 func TestThresholdSelectorUnmarshal(t *testing.T) {
 	var selector ThresholdSelector
 	data := `{"select": 1, "out-of":[2,3,4,5]}`
@@ -134,6 +143,16 @@ func TestThresholdSelectorUnmarshal(t *testing.T) {
 		assert.Nil(t, selector.OutOfThresholdSelectors)
 		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), selector.OutOfProcesses)
 	}
+}
+
+func TestThresholdSelectorUnmarshalError(t *testing.T) {
+	var selector ThresholdSelector
+
+	// One of the out-of elements is neither of type identity
+	// nor a threshold selector.
+	data := `{"select": 1, "out-of":[2,3,[5, 2],5]}`
+	err := json.Unmarshal([]byte(data), &selector)
+	assert.Error(t, err)
 }
 
 func TestNestedThresholdSelectorUnmarshal(t *testing.T) {

@@ -1,0 +1,113 @@
+package parser
+
+import (
+	"os"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestParseAsymmetricSystemDictionary(t *testing.T) {
+	data := `
+{
+	"Foo": [{"PubKey": "1", "FailProneSystem": [[1, 2]]}],
+	"Bar": [{"PubKey": "2", "FailProneSystem": [[1, 2]]}]
+}
+`
+	tmpfile := checkedCreateTempfile(t, "system_dict.json", []byte(data))
+	defer os.Remove(tmpfile)
+
+	systemDict, err := ParseAsymmetricSystemDictionary(tmpfile)
+	if assert.NoError(t, err) {
+		// Implicitly also  tests (parts) of the structure of the SystemConfiguration.
+		assert.Equal(t, Identity("1"), systemDict.Systems["Foo"].Processes[0].PubKey)
+		assert.Equal(t, Identity("2"), systemDict.Systems["Bar"].Processes[0].PubKey)
+	}
+
+}
+
+func TestParseAsymmetricSystemDictionaryError(t *testing.T) {
+	// File does not exist
+	_, err := ParseAsymmetricSystemDictionary("thisfileshouldnotexist.json")
+	assert.Error(t, err)
+
+	// File does not contain JSON conforming to schema
+	tmpfile := checkedCreateTempfile(t, "system_dict.json", []byte("{ \"foo\": \"bar\" }"))
+	_, err = ParseAsymmetricSystemDictionary(tmpfile)
+	assert.Error(t, err)
+}
+
+func TestParseAsymmetricSystem(t *testing.T) {
+	data := `
+[ 
+  {"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
+  {"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+  {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
+  {"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
+  {"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
+]
+	`
+	tmpfile := checkedCreateTempfile(t, "system.json", []byte(data))
+	defer os.Remove(tmpfile)
+
+	system, err := ParseAsymmetricSystem(tmpfile)
+	if assert.NoError(t, err) {
+		if assert.Len(t, system.Processes, 5) {
+			assert.Equal(t,
+				Process{
+					PubKey: "3",
+					FailproneSystem: FailproneSystem{
+						explicit: &ExplicitSelector{
+							ProcessSets: [][]Identity{
+								{idFromInt(1), idFromInt(4)}, {idFromInt(1), idFromInt(5)}, {idFromInt(2), idFromInt(4)}, {idFromInt(2), idFromInt(5)},
+							},
+						},
+					},
+				},
+				system.Processes[2],
+			)
+			assert.Equal(t,
+				Process{
+					PubKey: "4",
+					FailproneSystem: FailproneSystem{
+						threshold: &ThresholdSelector{
+							Select:         1,
+							OutOfProcesses: []Identity{idFromInt(1), idFromInt(2), idFromInt(3), idFromInt(5)},
+						},
+					},
+				},
+				system.Processes[3],
+			)
+		}
+	}
+}
+
+func TestParseAsymmetricSystemError(t *testing.T) {
+	// File does not exist
+	_, err := ParseAsymmetricSystem("thisfileshouldnotexist.json")
+	assert.Error(t, err)
+
+	// File does not contain JSON conforming to schema
+	tmpfile := checkedCreateTempfile(t, "system.json", []byte("{ \"foo\": \"bar\" }"))
+	_, err = ParseAsymmetricSystem(tmpfile)
+	assert.Error(t, err)
+}
+
+// checkedCreateTempfile creates a new temporary file with content.
+//
+// It is up to the user to ensure the file is deleted after use.
+//
+// If file creation fails, the test run fails immediately.
+func checkedCreateTempfile(t *testing.T, name string, content []byte) string {
+	tmpfile, err := os.CreateTemp(os.TempDir(), name)
+	if err != nil {
+		assert.FailNow(t, "Unable to create temp file: %v", err)
+	}
+
+	_, err = tmpfile.Write(content)
+	if err != nil {
+		assert.FailNow(t, "Unable to write to temp file: %v", err)
+	}
+
+	return tmpfile.Name()
+}
