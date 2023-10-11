@@ -8,8 +8,8 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-func TestCanHandle(t *testing.T) {
-	processes, failproneSets, failproneSystem := data()
+func TestExplicitCanHandle(t *testing.T) {
+	processes, failproneSets, failproneSystem := explicitData()
 	_ = failproneSets
 
 	// Subset of failproneSets[0]
@@ -28,7 +28,13 @@ func TestCanHandle(t *testing.T) {
 	assert.False(t, failproneSystem.CanHandle(failed), "System should not be able to handle failure of {P0, P6}")
 }
 
-func data() ([]process.Process, []explicit.Explicit, ExplicitSymmetric) {
+func TestExplicitString(t *testing.T) {
+	_, _, system := explicitData()
+
+	assert.Regexp(t, "^ExplicitSymmetric\\{Explicit.*Explicit.*\\}$", system.String())
+}
+
+func explicitData() ([]process.Process, []explicit.Explicit, ExplicitSymmetric) {
 	procs := []process.Process{
 		&process.TestProcess{ManualID: 0},
 		&process.TestProcess{ManualID: 1},

@@ -32,7 +32,7 @@ func (system ExplicitSymmetric) CanHandle(faulty *process.Set) bool {
 }
 
 func (system ExplicitSymmetric) String() string {
-	out := "Symmetric{"
+	out := "ExplicitSymmetric{"
 
 	for idx, set := range system.FailproneSets {
 		out += set.String()
