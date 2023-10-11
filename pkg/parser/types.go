@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
 // AsymmetricFailproneSystemDictionary is a collection of different asymmetric failprone systems.
@@ -32,7 +35,7 @@ type AsymmetricFailproneSystem struct {
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of AsymmetricFailproneSystem.
-func (system *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error {
+func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error {
 	// Inbound JSON documents have the form:
 	// [
 	//   { "select": 1, "out-of": [...] },
@@ -47,33 +50,16 @@ func (system *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error {
 		return err
 	}
 
-	system.Processes = processes
+	asymmetricSystem.Processes = processes
 
 	return nil
 }
 
-// Identity is the unique identity of a process.
-type Identity string
+// ToNative turns the parsed structure into a native asymmetric failprone system.
+func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() system.Asymmetric {
+	out := make(system.Asymmetric)
 
-// UnmarshalJSON deserializes a JSON string into an instance of `Identity`.
-func (id *Identity) UnmarshalJSON(b []byte) error {
-	// Try parsing as a string first.
-	var s string
-	err := json.Unmarshal(b, &s)
-	if err == nil {
-		*id = Identity(s)
-		return nil
-	}
-
-	// Otherwise as an integer
-	var i int
-	err = json.Unmarshal(b, &i)
-	if err == nil {
-		*id = Identity(strconv.FormatInt(int64(i), 10))
-		return nil
-	}
-
-	return fmt.Errorf("Could not parse process identity as either a string or integer")
+	return out
 }
 
 // Process is the specification of a single process in the system.
@@ -210,4 +196,40 @@ func (selector *ExplicitSelector) UnmarshalJSON(b []byte) error {
 
 	selector.ProcessSets = processSets
 	return nil
+}
+
+// Identity is the unique identity of a process.
+type Identity struct {
+	Identity string
+	id       process.ID
+}
+
+// UnmarshalJSON deserializes a JSON string into an instance of `Identity`.
+func (id *Identity) UnmarshalJSON(b []byte) error {
+	// Try parsing as a string first.
+	var s string
+	err := json.Unmarshal(b, &s)
+	if err == nil {
+		*id = Identity{Identity: s}
+		return nil
+	}
+
+	// Otherwise as an integer
+	var i int
+	err = json.Unmarshal(b, &i)
+	if err == nil {
+		*id = Identity{Identity: strconv.FormatInt(int64(i), 10)}
+		return nil
+	}
+
+	return fmt.Errorf("Could not parse process identity as either a string or integer")
+}
+
+// ID returns the identity's unique ID.
+func (id *Identity) ID() process.ID {
+	return id.id
+}
+
+func (id *Identity) String() string {
+	return fmt.Sprintf("%s (%d)", id.Identity, id.id)
 }

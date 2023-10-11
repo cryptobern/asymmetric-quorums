@@ -20,8 +20,8 @@ func TestParseAsymmetricSystemDictionary(t *testing.T) {
 	systemDict, err := ParseAsymmetricSystemDictionary(tmpfile)
 	if assert.NoError(t, err) {
 		// Implicitly also  tests (parts) of the structure of the SystemConfiguration.
-		assert.Equal(t, Identity("1"), systemDict.Systems["Foo"].Processes[0].PubKey)
-		assert.Equal(t, Identity("2"), systemDict.Systems["Bar"].Processes[0].PubKey)
+		assert.Equal(t, idFromString("1"), systemDict.Systems["Foo"].Processes[0].PubKey)
+		assert.Equal(t, idFromString("2"), systemDict.Systems["Bar"].Processes[0].PubKey)
 	}
 
 }
@@ -55,7 +55,7 @@ func TestParseAsymmetricSystem(t *testing.T) {
 		if assert.Len(t, system.Processes, 5) {
 			assert.Equal(t,
 				Process{
-					PubKey: "3",
+					PubKey: idFromString("3"),
 					FailproneSystem: Selector{
 						explicit: &ExplicitSelector{
 							ProcessSets: [][]Identity{
@@ -68,7 +68,7 @@ func TestParseAsymmetricSystem(t *testing.T) {
 			)
 			assert.Equal(t,
 				Process{
-					PubKey: "4",
+					PubKey: idFromString("4"),
 					FailproneSystem: Selector{
 						threshold: &ThresholdSelector{
 							Select:         1,

@@ -20,8 +20,8 @@ func TestSystemConfigurationUnmarshal(t *testing.T) {
 	err := json.Unmarshal([]byte(data), &config)
 	if assert.NoError(t, err) {
 		// Implicitly also  tests (parts) of the structure of the SystemConfiguration.
-		assert.Equal(t, Identity("1"), config.Systems["Foo"].Processes[0].PubKey)
-		assert.Equal(t, Identity("2"), config.Systems["Bar"].Processes[0].PubKey)
+		assert.Equal(t, idFromString("1"), config.Systems["Foo"].Processes[0].PubKey)
+		assert.Equal(t, idFromString("2"), config.Systems["Bar"].Processes[0].PubKey)
 	}
 }
 
@@ -42,7 +42,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 		if assert.Len(t, system.Processes, 5) {
 			assert.Equal(t,
 				Process{
-					PubKey: "3",
+					PubKey: idFromString("3"),
 					FailproneSystem: Selector{
 						explicit: &ExplicitSelector{
 							ProcessSets: [][]Identity{
@@ -55,7 +55,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 			)
 			assert.Equal(t,
 				Process{
-					PubKey: "4",
+					PubKey: idFromString("4"),
 					FailproneSystem: Selector{
 						threshold: &ThresholdSelector{
 							Select:         1,
@@ -78,7 +78,7 @@ func TestProcessUnmarshal(t *testing.T) {
 	if assert.NoError(t, err) {
 		assert.Nil(t, process.FailproneSystem.explicit)
 
-		assert.Equal(t, Identity("1"), process.PubKey)
+		assert.Equal(t, idFromString("1"), process.PubKey)
 		assert.Equal(t, 1, process.FailproneSystem.threshold.Select)
 		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.FailproneSystem.threshold.OutOfProcesses)
 	}
@@ -91,7 +91,7 @@ func TestProcessUnmarshal(t *testing.T) {
 	if assert.NoError(t, err) {
 		assert.Nil(t, process.FailproneSystem.threshold)
 
-		assert.Equal(t, Identity("2"), process.PubKey)
+		assert.Equal(t, idFromString("2"), process.PubKey)
 		assert.Equal(
 			t,
 			[][]Identity{
@@ -110,7 +110,7 @@ func TestProcessUnmarshal(t *testing.T) {
 	err = json.Unmarshal([]byte(data), &process)
 
 	if assert.NoError(t, err) {
-		assert.Equal(t, Identity("3"), process.PubKey)
+		assert.Equal(t, idFromString("3"), process.PubKey)
 	}
 
 }
@@ -241,12 +241,12 @@ func TestIdentityUnmarshal(t *testing.T) {
 	data := `"123"`
 	err := json.Unmarshal([]byte(data), &id)
 	assert.NoError(t, err)
-	assert.Equal(t, Identity("123"), id)
+	assert.Equal(t, idFromString("123"), id)
 
 	data = `"Hans Jakobli"`
 	err = json.Unmarshal([]byte(data), &id)
 	assert.NoError(t, err)
-	assert.Equal(t, Identity("Hans Jakobli"), id)
+	assert.Equal(t, idFromString("Hans Jakobli"), id)
 
 	// From int
 	data = `123`
@@ -281,5 +281,10 @@ func idsFromInts(is []int) []Identity {
 
 // idFromInt constructs an identity from an integer.
 func idFromInt(i int) Identity {
-	return Identity(strconv.FormatInt(int64(i), 10))
+	return Identity{Identity: strconv.FormatInt(int64(i), 10)}
+}
+
+// idFromString construts an identit yfrom a string.
+func idFromString(s string) Identity {
+	return Identity{Identity: s}
 }
