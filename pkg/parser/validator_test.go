@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -55,4 +56,46 @@ func TestNewAsymmetricSystemDictionaryValidator(t *testing.T) {
 		`
 		assert.Error(t, ValidateReader(validator, strings.NewReader(data)))
 	})
+}
+
+func TestValidateFile(t *testing.T) {
+	validator := NewAsymmetricSystemValidator()
+
+	tmpfile, err := os.CreateTemp(os.TempDir(), "system.json")
+	if err != nil {
+		assert.FailNow(t, "Unable to create temp file: %v", err)
+	}
+	defer os.Remove(tmpfile.Name())
+
+	data := `
+	[
+		{ "PubKey": 1, "FailProneSystem": { "select": 2, "out-of": [1, 2, 3] } }
+	]
+	`
+	_, err = tmpfile.Write([]byte(data))
+	if err != nil {
+		assert.FailNow(t, "Unable to write to temp file: %v", err)
+	}
+
+	assert.NoError(t, ValidateFile(validator, tmpfile.Name()))
+}
+
+func TestValidateFileError(t *testing.T) {
+	validator := NewAsymmetricSystemValidator()
+
+	// File does not exist
+	assert.Error(t, ValidateFile(validator, "this file should not exist.json"))
+}
+
+func TestValidateReaderError(t *testing.T) {
+	validator := NewAsymmetricSystemValidator()
+
+	// Invalid JSON
+	data := `{ "foo": "bar"`
+	assert.Error(t, ValidateReader(validator, strings.NewReader(data)))
+
+	// Different invalid JSON which should trigger the json.SyntaxError
+	// Invalid JSON
+	data = `[1, 2, 3 4]`
+	assert.Error(t, ValidateReader(validator, strings.NewReader(data)))
 }
