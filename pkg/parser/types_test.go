@@ -43,7 +43,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 			assert.Equal(t,
 				Process{
 					PubKey: "3",
-					FailproneSystem: FailproneSystem{
+					FailproneSystem: Selector{
 						explicit: &ExplicitSelector{
 							ProcessSets: [][]Identity{
 								{idFromInt(1), idFromInt(4)}, {idFromInt(1), idFromInt(5)}, {idFromInt(2), idFromInt(4)}, {idFromInt(2), idFromInt(5)},
@@ -56,7 +56,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 			assert.Equal(t,
 				Process{
 					PubKey: "4",
-					FailproneSystem: FailproneSystem{
+					FailproneSystem: Selector{
 						threshold: &ThresholdSelector{
 							Select:         1,
 							OutOfProcesses: []Identity{idFromInt(1), idFromInt(2), idFromInt(3), idFromInt(5)},
@@ -116,7 +116,7 @@ func TestProcessUnmarshal(t *testing.T) {
 }
 
 func TestSelectorUnmarshalError(t *testing.T) {
-	var selector FailproneSystem
+	var selector Selector
 
 	// Neither a threshold nor an explicit selector.
 	data := `{ "oh no": 42, "out-of": 5 }`

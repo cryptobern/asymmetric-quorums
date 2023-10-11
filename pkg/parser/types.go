@@ -79,7 +79,7 @@ func (id *Identity) UnmarshalJSON(b []byte) error {
 // Process is the specification of a single process in the system.
 type Process struct {
 	PubKey          Identity
-	FailproneSystem FailproneSystem
+	FailproneSystem Selector
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of Process.
@@ -97,18 +97,18 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// FailproneSystem is a single process' failprone system specification.
+// Selector is a selection of processes in the universe.
 //
 // After deserialization, one of `threshold` and `explicit` will be nil,
 // and the other one will contain the data.
 // Poor man's enums.
-type FailproneSystem struct {
+type Selector struct {
 	threshold *ThresholdSelector
 	explicit  *ExplicitSelector
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of FailproneSystem.
-func (system *FailproneSystem) UnmarshalJSON(b []byte) error {
+func (system *Selector) UnmarshalJSON(b []byte) error {
 	// Try parsing as a threshold selector
 	var threshold ThresholdSelector
 	err := json.Unmarshal(b, &threshold)
