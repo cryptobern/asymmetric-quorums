@@ -74,3 +74,8 @@ func (failprone Explicit) String() string {
 
 	return fmt.Sprintf("Explicit{%s}", strings.Join(processIDs, ", "))
 }
+
+// Equal compoares two explicit selectors for equality.
+func (failprone Explicit) Equal(other Explicit) bool {
+	return failprone.processes.IsEqual(other.processes)
+}

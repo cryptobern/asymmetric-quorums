@@ -125,3 +125,37 @@ func TestHash(t *testing.T) {
 
 	assert.Equal(t, Hasher(failProne, fnv.New64()), failProne.Hash(fnv.New64()))
 }
+
+func TestEqual(t *testing.T) {
+	p1 := &process.TestProcess{ManualID: 1}
+	p2 := &process.TestProcess{ManualID: 2}
+	p3 := &process.TestProcess{ManualID: 3}
+
+	selector := New(p1, p2)
+
+	// Empty
+	{
+		assert.True(t, New().Equal(New()), "Expected empty explicit selectors to be equal.")
+	}
+
+	// Equal
+	{
+		other := New(p1, p2)
+		assert.True(t, selector.Equal(other), "Expected %s to be equal to %s", selector, other)
+		assert.True(t, other.Equal(selector), "Expected %s to be equal to %s", other, selector)
+	}
+
+	// Missing item
+	{
+		other := New(p2)
+		assert.False(t, selector.Equal(other), "Expected %s to not be equal to %s", selector, other)
+		assert.False(t, other.Equal(selector), "Expected %s to not be equal to %s", other, selector)
+	}
+
+	// Disjoint
+	{
+		other := New(p3)
+		assert.False(t, selector.Equal(other), "Expected %s to not be equal to %s", selector, other)
+		assert.False(t, other.Equal(selector), "Expected %s to not be equal to %s", other, selector)
+	}
+}
