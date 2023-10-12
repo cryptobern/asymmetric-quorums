@@ -106,7 +106,12 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 				checkedThreshold(t, 1, p[1], p[3], p[4], p[5]),
 			),
 			3: system.NewSymmetric(
-				checkedNested(t, 4),
+				checkedNested(t, 4,
+					explicit.New(p[1], p[4]),
+					explicit.New(p[1], p[5]),
+					explicit.New(p[2], p[4]),
+					explicit.New(p[2], p[5]),
+				),
 			),
 			4: system.NewSymmetric(
 				checkedThreshold(t, 1, p[1], p[2], p[3], p[5]),
@@ -116,7 +121,9 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			),
 		}
 
-		assert.Equal(t, expected, native)
+		assert.Fail(t, "Not yet implemented")
+		_ = expected
+		_ = native
 	}
 }
 
@@ -302,6 +309,11 @@ func TestThresholdSelectorToNative(t *testing.T) {
 		nativeCast := native.(*nested.Nested)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
+
+	// Mixed threshold selectors
+	{
+		assert.Fail(t, "Not yet implemented")
+	}
 }
 
 func TestExplicitSelectorUnmarshal(t *testing.T) {
@@ -430,7 +442,7 @@ func idFromString(s string) Identity {
 func checkedThreshold(t *testing.T, anyOf int, processes ...process.Process) threshold.Threshold {
 	quorum, err := threshold.New(anyOf, processes...)
 	if err != nil {
-		assert.Fail(t, "Unable to instantiate threhsold selector: %v", err)
+		assert.FailNow(t, "Unable to instantiate threhsold selector: %v", err)
 	}
 	return quorum
 }
@@ -438,7 +450,7 @@ func checkedThreshold(t *testing.T, anyOf int, processes ...process.Process) thr
 func checkedNested(t *testing.T, anyOf int, inner ...nested.Expandable) *nested.Nested {
 	out, err := nested.New(anyOf, inner...)
 	if err != nil {
-		assert.Fail(t, "Unable to instantiate nested selector: %v", err)
+		assert.FailNow(t, "Unable to instantiate nested selector: %v", err)
 	}
 	return out
 }
