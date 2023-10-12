@@ -10,13 +10,6 @@ import (
 
 // Failprone is the interface implemented by any type of failprone set.
 type Failprone interface {
-	// CanHandle checks whether the failprone set can handle a set of
-	// processes being faulty.
-	//
-	// A failprone set can handle a set of processes being faulty if the set of
-	// faulty processes is a subset of the failprone set.
-	CanHandle(*process.Set) bool
-
 	// Expand expands a failprone set into a failprone system consisting of
 	// exclusively explicit sets.
 	//
@@ -30,4 +23,16 @@ type Failprone interface {
 	Expand() *explicit.Set
 
 	fmt.Stringer
+}
+
+// QueryableFailprone is the interface implemented by those types of failprone sets
+// which can be queried whether they are able to handle a set of faulty processes.
+type QueryableFailprone interface {
+	Failprone
+	// CanHandle checks whether the failprone set can handle a set of
+	// processes being faulty.
+	//
+	// A failprone set can handle a set of processes being faulty if the set of
+	// faulty processes is a subset of the failprone set.
+	CanHandle(*process.Set) bool
 }

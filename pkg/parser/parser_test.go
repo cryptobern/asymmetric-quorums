@@ -23,7 +23,6 @@ func TestParseAsymmetricSystemDictionary(t *testing.T) {
 		assert.Equal(t, idFromString("1"), systemDict.Systems["Foo"].Processes[0].PubKey)
 		assert.Equal(t, idFromString("2"), systemDict.Systems["Bar"].Processes[0].PubKey)
 	}
-
 }
 
 func TestParseAsymmetricSystemDictionaryError(t *testing.T) {

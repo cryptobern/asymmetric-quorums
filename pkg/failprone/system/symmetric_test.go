@@ -10,30 +10,6 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-func TestGenericCanHandle(t *testing.T) {
-	processes, failproneSets, failproneSystem := genericData()
-	_ = failproneSets
-
-	// Subset of failproneSets[0]
-	failed := process.NewSet(processes[0], processes[2])
-	assert.True(t, failproneSystem.CanHandle(failed), "System should be able to handle failure of {P0, P2}")
-
-	// Subset of failproneSets[1]
-	failed = process.NewSet(processes[4], processes[5])
-	assert.True(t, failproneSystem.CanHandle(failed), "System should be able to handle failure of {P3, P4, P5}")
-
-	// Equal to failproneSets[1]
-	failed = process.NewSet(processes[3], processes[4], processes[5])
-	assert.False(t, failproneSystem.CanHandle(failed), "System should be able to handle failure of {P3, P4, P5}")
-
-	// Combination of failproneSets[0] and failproneSets[1]
-	failed = process.NewSet(processes[0], processes[2], processes[3])
-	assert.False(t, failproneSystem.CanHandle(failed), "System should not be able to handle failure of {P0, P6}")
-	// Contains process not in any failprone set
-	failed = process.NewSet(processes[0], processes[6])
-	assert.False(t, failproneSystem.CanHandle(failed), "System should not be able to handle failure of {P0, P6}")
-}
-
 func TestGenericString(t *testing.T) {
 	_, _, system := genericData()
 
