@@ -129,3 +129,12 @@ func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
 func (nested Nested) String() string {
 	return fmt.Sprintf("Nested[%d]%s", nested.anyOf, nested.inner.String())
 }
+
+// Equal compares two instances of Nested for equality.
+func (nested Nested) Equal(other *Nested) bool {
+	if nested.anyOf != other.anyOf {
+		return false
+	}
+
+	return nested.inner.IsEqual(&other.inner)
+}

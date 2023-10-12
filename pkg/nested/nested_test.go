@@ -311,6 +311,56 @@ func TestString(t *testing.T) {
 
 }
 
+func TestEqual(t *testing.T) {
+	p := processes()
+	nested1 := checkedNew(t,
+		2,
+		explicit.New(p[0], p[1], p[2]), // E1
+		explicit.New(p[2], p[3], p[4]), // E2
+		explicit.New(p[0], p[2], p[5]), // E3
+	)
+
+	// Equal
+	{
+		nested2 := checkedNew(t,
+			2,
+			explicit.New(p[0], p[1], p[2]), // E1
+			explicit.New(p[2], p[3], p[4]), // E2
+			explicit.New(p[0], p[2], p[5]), // E3
+		)
+
+		assert.True(t, nested1.Equal(nested2), "Expected %s to be equal to %s", nested1, nested2)
+		assert.True(t, nested2.Equal(nested1), "Expected %s to be equal to %s", nested2, nested1)
+	}
+
+	// Different anyOf
+	{
+		nested2 := checkedNew(t,
+			1,
+			explicit.New(p[0], p[1], p[2]), // E1
+			explicit.New(p[2], p[3], p[4]), // E2
+			explicit.New(p[0], p[2], p[5]), // E3
+		)
+
+		assert.False(t, nested1.Equal(nested2), "Expected %s to not be equal to %s", nested1, nested2)
+		assert.False(t, nested2.Equal(nested1), "Expected %s to not be equal to %s", nested2, nested1)
+	}
+
+	// Different inner sets
+	{
+		nested2 := checkedNew(t,
+			2,
+			explicit.New(p[0], p[1], p[2]), // E1
+			explicit.New(p[2], p[3], p[4]), // E2
+			explicit.New(p[0], p[1], p[5]), // E3
+		)
+
+		assert.False(t, nested1.Equal(nested2), "Expected %s to not be equal to %s", nested1, nested2)
+		assert.False(t, nested2.Equal(nested1), "Expected %s to not be equal to %s", nested2, nested1)
+	}
+
+}
+
 func BenchmarkHasher(b *testing.B) {
 	p := processes()
 	nested, err := New(2,
