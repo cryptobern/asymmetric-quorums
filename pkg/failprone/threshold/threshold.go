@@ -113,3 +113,12 @@ func (failprone Threshold) String() string {
 
 	return fmt.Sprintf("Threshold[%d]{%s}", failprone.anyOf, strings.Join(processIDs, ", "))
 }
+
+// Equal compares two instances of Threshold for equality.
+func (failprone Threshold) Equal(other *Threshold) bool {
+	if failprone.anyOf != other.anyOf {
+		return false
+	}
+
+	return failprone.processes.IsEqual(other.processes)
+}

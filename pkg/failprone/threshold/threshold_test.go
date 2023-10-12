@@ -178,6 +178,48 @@ func TestHash(t *testing.T) {
 	assert.Equal(t, Hasher(failProne, fnv.New64()), failProne.Hash(fnv.New64()))
 }
 
+func TestEqual(t *testing.T) {
+	p := processes()
+	selector1 := checkedNew(t,
+		2,
+		p[0], p[1], p[2],
+	)
+
+	// Equal
+	{
+		selector2 := checkedNew(t,
+			2,
+			p[0], p[1], p[2],
+		)
+
+		assert.True(t, selector1.Equal(&selector2), "Expected %s to be equal to %s", selector1, selector2)
+		assert.True(t, selector2.Equal(&selector1), "Expected %s to be equal to %s", selector2, selector1)
+	}
+
+	// Different anyOf
+	{
+		selector2 := checkedNew(t,
+			1,
+			p[0], p[1], p[2],
+		)
+
+		assert.False(t, selector1.Equal(&selector2), "Expected %s to not be equal to %s", selector1, selector2)
+		assert.False(t, selector2.Equal(&selector1), "Expected %s to not be equal to %s", selector2, selector1)
+	}
+
+	// Different inner sets
+	{
+		selector2 := checkedNew(t,
+			2,
+			p[0], p[1], p[2], p[3],
+		)
+
+		assert.False(t, selector1.Equal(&selector2), "Expected %s to not be equal to %s", selector1, selector2)
+		assert.False(t, selector2.Equal(&selector1), "Expected %s to not be equal to %s", selector2, selector1)
+	}
+
+}
+
 func processes() []process.Process {
 	return []process.Process{
 		&process.TestProcess{ManualID: 0},
