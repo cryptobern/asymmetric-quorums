@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strconv"
 
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
@@ -66,7 +65,7 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() system.Asymmetric 
 	asymmetricSystem.AssignNumericalIDsToProcesses()
 
 	for _, process := range asymmetricSystem.Processes {
-		symmetricSystem := system.NewSymmetric(process.FailproneSystem.ToNative())
+		symmetricSystem := system.NewSymmetric()
 		out[process.PubKey.ID()] = symmetricSystem
 
 	}
@@ -125,7 +124,7 @@ type Selector struct {
 }
 
 // ToNative turns the parsed structure into a native selector type.
-func (selector *Selector) ToNative() failprone.Failprone {
+func (selector *Selector) ToNative() nested.Expandable {
 	if selector.explicit != nil {
 		return selector.explicit.ToNative()
 	} else if selector.threshold != nil {
@@ -226,9 +225,44 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 }
 
 // ToNative turns the parsed structure into a native threshold selector type.
-func (selector *ThresholdSelector) ToNative() threshold.Threshold {
-	sel, _ := threshold.New(1)
-	// TODO handle error
+func (selector *ThresholdSelector) ToNative() nested.Expandable {
+	if len(selector.OutOfThresholdSelectors) == 0 {
+		// If it's a threshold selector purely over processes, we'll return a single threshold selector.
+		processes := identitiesToProcesses(selector.OutOfProcesses)
+		sel, err := threshold.New(selector.Select, processes...)
+		if err != nil {
+			// threshold.New() returns an error only if anyOf exceeds the number of inner items.
+			// Due to the JSON schema we have at least one item, so this cannot happen.
+			panic(fmt.Sprintf(
+				"ThresholdSelector.ToNative(): In invalid state %+v, threshold.New() returned error. No inner items?",
+				selector,
+			))
+		}
+
+		return sel
+	}
+
+	// Otherwise we return a nested threshold selector.
+	innerCount := len(selector.OutOfThresholdSelectors) + len(selector.OutOfProcesses)
+	inner := make([]nested.Expandable, 0, innerCount)
+
+	// First add all threshold selectors
+	for _, thresholdSelector := range selector.OutOfThresholdSelectors {
+		nativeThresholdSelector := thresholdSelector.ToNative()
+		inner = append(inner, nativeThresholdSelector)
+	}
+
+	sel, err := nested.New(selector.Select, inner...)
+
+	if err != nil {
+		// nested.New() returns an error only if anyOf exceeds the number of inner items.
+		// Due to the JSON schema we have at least one item, so this cannot happen.
+		panic(fmt.Sprintf(
+			"ThresholdSelector.ToNative(): In invalid state %+v, nested.New() returned error. No inner items?",
+			selector,
+		))
+	}
+
 	return sel
 }
 
@@ -254,12 +288,14 @@ func (selector *ExplicitSelector) UnmarshalJSON(b []byte) error {
 //
 // May return either a single explicit.Explicit, or a 1-out-of-n nested.Nested
 // containing multiple explicit.Explicit depending on the number of sets.
-func (selector *ExplicitSelector) ToNative() failprone.Failprone {
+func (selector *ExplicitSelector) ToNative() nested.Expandable {
+	// If the selector contains a single process set only, we'll return an explicit selector.
 	if len(selector.ProcessSets) == 1 {
 		processes := identitiesToProcesses(selector.ProcessSets[0])
 		return explicit.New(processes...)
 	}
 
+	// Otherwise a 1-out-of-n nested selector containing explicit selectors.
 	explicits := make([]nested.Expandable, len(selector.ProcessSets))
 
 	for idx, identities := range selector.ProcessSets {
@@ -268,9 +304,9 @@ func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 	}
 
 	sel, err := nested.New(1, explicits...)
-	// nested.New() returns an error only if anyOf exceeds the number of inner items.
-	// Due to the JSON schema we have at least one item, so this cannot happen.
 	if err != nil {
+		// nested.New() returns an error only if anyOf exceeds the number of inner items.
+		// Due to the JSON schema we have at least one item, so this cannot happen.
 		panic(fmt.Sprintf(
 			"ExplicitSelector.ToNative(): In invalid state %+v, nested.New() returned error. No inner items?",
 			selector,

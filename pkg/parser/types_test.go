@@ -255,6 +255,55 @@ func TestNestedThresholdSelectorUnmarshal(t *testing.T) {
 	}
 }
 
+func TestThresholdSelectorToNative(t *testing.T) {
+	p := []Identity{
+		{Identity: "0", id: 0},
+		{Identity: "1", id: 1},
+		{Identity: "2", id: 2},
+		{Identity: "3", id: 3},
+		{Identity: "4", id: 4},
+		{Identity: "5", id: 5},
+		{Identity: "6", id: 6},
+		{Identity: "7", id: 7},
+	}
+
+	// Threshold selector over processes only
+	{
+		selector := ThresholdSelector{
+			Select:         3,
+			OutOfProcesses: []Identity{p[0], p[1], p[2], p[3], p[4]},
+		}
+		expected := checkedThreshold(t, 3, &p[0], &p[1], &p[2], &p[3], &p[4])
+
+		native := selector.ToNative()
+		assert.IsType(t, native, threshold.Threshold{})
+		nativeCast := native.(threshold.Threshold)
+		assert.True(t, expected.Equal(&nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
+	}
+
+	// Nested threshold selectors
+	{
+		selector := ThresholdSelector{
+			Select: 2,
+			OutOfThresholdSelectors: []ThresholdSelector{
+				{Select: 2, OutOfProcesses: []Identity{p[0], p[1], p[2]}},
+				{Select: 2, OutOfProcesses: []Identity{p[3], p[4], p[5]}},
+				{Select: 1, OutOfProcesses: []Identity{p[6], p[7]}},
+			},
+		}
+		expected := checkedNested(t, 2,
+			checkedThreshold(t, 2, &p[0], &p[1], &p[2]),
+			checkedThreshold(t, 2, &p[3], &p[4], &p[5]),
+			checkedThreshold(t, 1, &p[6], &p[7]),
+		)
+
+		native := selector.ToNative()
+		assert.IsType(t, native, &nested.Nested{})
+		nativeCast := native.(*nested.Nested)
+		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
+	}
+}
+
 func TestExplicitSelectorUnmarshal(t *testing.T) {
 	var selector ExplicitSelector
 	data := `[[1,4],[1,5],[2,4],[2,5]]`
@@ -301,7 +350,7 @@ func TestExplicitSelectorToNative(t *testing.T) {
 		native := selector.ToNative()
 		assert.IsType(t, native, explicit.Explicit{})
 		nativeCast := native.(explicit.Explicit)
-		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, selector)
+		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 
 	// Multiple process sets
