@@ -5,7 +5,11 @@ import (
 	"fmt"
 	"strconv"
 
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
@@ -59,7 +63,34 @@ func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error
 func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() system.Asymmetric {
 	out := make(system.Asymmetric)
 
+	asymmetricSystem.AssignNumericalIDsToProcesses()
+
+	for _, process := range asymmetricSystem.Processes {
+		symmetricSystem := system.NewSymmetric(process.FailproneSystem.ToNative())
+		out[process.PubKey.ID()] = symmetricSystem
+
+	}
+
 	return out
+}
+
+// AssignNumericalIDsToProcesses assigns a unique numerical ID to each process
+// based on its unique string ID.
+//
+// This modifies `AsymmetricFailproneSystem.Processes` in-place.
+func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses() {
+	processIDs := make(map[string]process.ID)
+	unusedID := 1
+	for idx, proc := range asymmetricSystem.Processes {
+		if _, ok := processIDs[proc.PubKey.Identity]; !ok {
+			processIDs[proc.PubKey.Identity] = process.ID(unusedID)
+			unusedID++
+		}
+
+		// Slice elements are /not/ pointers, so we have to overwrite them for changes to persist. Bah.
+		proc.PubKey.id = processIDs[proc.PubKey.Identity]
+		asymmetricSystem.Processes[idx] = proc
+	}
 }
 
 // Process is the specification of a single process in the system.
@@ -93,14 +124,28 @@ type Selector struct {
 	explicit  *ExplicitSelector
 }
 
+// ToNative turns the parsed structure into a native selector type.
+func (selector *Selector) ToNative() failprone.Failprone {
+	if selector.explicit != nil {
+		return selector.explicit.ToNative()
+	} else if selector.threshold != nil {
+		return selector.threshold.ToNative()
+	}
+
+	panic(fmt.Sprintf(
+		"Selector.ToNative(): In invalid state %+v, is neither explicit nor threshold system.",
+		selector,
+	))
+}
+
 // UnmarshalJSON deserializes a JSON string into an instance of FailproneSystem.
-func (system *Selector) UnmarshalJSON(b []byte) error {
+func (selector *Selector) UnmarshalJSON(b []byte) error {
 	// Try parsing as a threshold selector
 	var threshold ThresholdSelector
 	err := json.Unmarshal(b, &threshold)
 	if err == nil {
-		system.threshold = &threshold
-		system.explicit = nil
+		selector.threshold = &threshold
+		selector.explicit = nil
 		return nil
 	}
 
@@ -108,8 +153,8 @@ func (system *Selector) UnmarshalJSON(b []byte) error {
 	var explicit ExplicitSelector
 	err = json.Unmarshal(b, &explicit)
 	if err == nil {
-		system.explicit = &explicit
-		system.threshold = nil
+		selector.explicit = &explicit
+		selector.threshold = nil
 		return nil
 	}
 
@@ -180,6 +225,13 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// ToNative turns the parsed structure into a native threshold selector type.
+func (selector *ThresholdSelector) ToNative() threshold.Threshold {
+	sel, _ := threshold.New(1)
+	// TODO handle error
+	return sel
+}
+
 // ExplicitSelector is a failprone system defined as an explicit set of process sets.
 type ExplicitSelector struct {
 	ProcessSets [][]Identity
@@ -196,6 +248,36 @@ func (selector *ExplicitSelector) UnmarshalJSON(b []byte) error {
 
 	selector.ProcessSets = processSets
 	return nil
+}
+
+// ToNative turns the parsed structure into a native explicit selector type.
+//
+// May return either a single explicit.Explicit, or a 1-out-of-n nested.Nested
+// containing multiple explicit.Explicit depending on the number of sets.
+func (selector *ExplicitSelector) ToNative() failprone.Failprone {
+	if len(selector.ProcessSets) == 1 {
+		processes := identitiesToProcesses(selector.ProcessSets[0])
+		return explicit.New(processes...)
+	}
+
+	explicits := make([]nested.Expandable, len(selector.ProcessSets))
+
+	for idx, identities := range selector.ProcessSets {
+		processes := identitiesToProcesses(identities)
+		explicits[idx] = explicit.New(processes...)
+	}
+
+	sel, err := nested.New(1, explicits...)
+	// nested.New() returns an error only if anyOf exceeds the number of inner items.
+	// Due to the JSON schema we have at least one item, so this cannot happen.
+	if err != nil {
+		panic(fmt.Sprintf(
+			"ExplicitSelector.ToNative(): In invalid state %+v, nested.New() returned error. No inner items?",
+			selector,
+		))
+
+	}
+	return sel
 }
 
 // Identity is the unique identity of a process.
@@ -232,4 +314,19 @@ func (id *Identity) ID() process.ID {
 
 func (id *Identity) String() string {
 	return fmt.Sprintf("%s (%d)", id.Identity, id.id)
+}
+
+// identitiesToProcesses converts a slice of Identity to a slice of Process.
+//
+// Identity implements the Process interface, so this conversion is guaranteed to work.
+// However as structs and the interfaces they implement have different memory layouts,
+// this is an O(n) operation which copies elements.
+func identitiesToProcesses(input []Identity) []process.Process {
+	output := make([]process.Process, len(input))
+
+	for i := 0; i < len(input); i++ {
+		output[i] = &input[i]
+	}
+
+	return output
 }

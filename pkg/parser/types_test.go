@@ -6,6 +6,11 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
 func TestSystemConfigurationUnmarshal(t *testing.T) {
@@ -66,6 +71,52 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 				system.Processes[3],
 			)
 		}
+	}
+}
+
+func TestAsymmetricFailproneSystemToNative(t *testing.T) {
+	var asymSystem AsymmetricFailproneSystem
+	data := `
+[ 
+  {"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
+  {"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+  {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
+  {"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
+  {"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
+]
+	`
+	err := json.Unmarshal([]byte(data), &asymSystem)
+	if assert.NoError(t, err) {
+		native := asymSystem.ToNative()
+
+		p := []process.Process{
+			&Identity{Identity: "Placeholder", id: 0},
+			&Identity{Identity: "1", id: 1},
+			&Identity{Identity: "2", id: 2},
+			&Identity{Identity: "3", id: 4},
+			&Identity{Identity: "4", id: 4},
+			&Identity{Identity: "5", id: 5},
+		}
+
+		expected := system.Asymmetric{
+			1: system.NewSymmetric(
+				checkedThreshold(t, 1, p[2], p[3], p[4], p[5]),
+			),
+			2: system.NewSymmetric(
+				checkedThreshold(t, 1, p[1], p[3], p[4], p[5]),
+			),
+			3: system.NewSymmetric(
+				checkedNested(t, 4),
+			),
+			4: system.NewSymmetric(
+				checkedThreshold(t, 1, p[1], p[2], p[3], p[5]),
+			),
+			5: system.NewSymmetric(
+				checkedThreshold(t, 2, p[2], p[4]),
+			),
+		}
+
+		assert.Equal(t, expected, native)
 	}
 }
 
@@ -234,6 +285,44 @@ func TestExplicitSelectorUnmarshalInvalidInput(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestExplicitSelectorToNative(t *testing.T) {
+	p1 := Identity{Identity: "1", id: 1}
+	p2 := Identity{Identity: "2", id: 2}
+	p3 := Identity{Identity: "3", id: 3}
+	p4 := Identity{Identity: "4", id: 4}
+
+	// Single process sets
+	{
+		selector := ExplicitSelector{ProcessSets: [][]Identity{
+			{p1, p2},
+		}}
+		expected := explicit.New(&p1, &p2)
+
+		native := selector.ToNative()
+		assert.IsType(t, native, explicit.Explicit{})
+		nativeCast := native.(explicit.Explicit)
+		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, selector)
+	}
+
+	// Multiple process sets
+	{
+		selector := ExplicitSelector{ProcessSets: [][]Identity{
+			{p1, p2},
+			{p3, p4},
+		}}
+		expected := checkedNested(t,
+			1,
+			explicit.New(&p1, &p2),
+			explicit.New(&p3, &p4),
+		)
+
+		native := selector.ToNative()
+		assert.IsType(t, native, &nested.Nested{})
+		nativeCast := native.(*nested.Nested)
+		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
+	}
+}
+
 func TestIdentityUnmarshal(t *testing.T) {
 	var id Identity
 
@@ -287,4 +376,20 @@ func idFromInt(i int) Identity {
 // idFromString construts an identit yfrom a string.
 func idFromString(s string) Identity {
 	return Identity{Identity: s}
+}
+
+func checkedThreshold(t *testing.T, anyOf int, processes ...process.Process) threshold.Threshold {
+	quorum, err := threshold.New(anyOf, processes...)
+	if err != nil {
+		assert.Fail(t, "Unable to instantiate threhsold selector: %v", err)
+	}
+	return quorum
+}
+
+func checkedNested(t *testing.T, anyOf int, inner ...nested.Expandable) *nested.Nested {
+	out, err := nested.New(anyOf, inner...)
+	if err != nil {
+		assert.Fail(t, "Unable to instantiate nested selector: %v", err)
+	}
+	return out
 }
