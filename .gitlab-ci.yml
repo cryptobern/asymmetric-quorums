@@ -20,7 +20,7 @@ test:
     script:
     # Execute tests, testing for data races at the same time.
     # Will also generate a coverage profile as well as junit-style XML report
-    - gotestsum --junitfile junit.xml -- -race -coverprofile=coverage.profile $(go list ./... | grep -v /vendor/)
+    - gotestsum --junitfile junit.xml --junitfile-testcase-classname relative -- -race -coverprofile=coverage.profile $(go list ./... | grep -v /vendor/)
     - go tool cover -html coverage.profile -o coverage.html
     # Cobertura-style coverage report for coverage visualization in MRs
     - go run github.com/boumenot/gocover-cobertura < coverage.profile > coverage.xml
