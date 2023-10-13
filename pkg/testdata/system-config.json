@@ -38,7 +38,7 @@
 		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
 		{"PubKey" : "4", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,5]}, 6]}},
 		{"PubKey" : "5", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,4]}, 6]}},
-		{"PubKey" : "6", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[2,3,4,5]}]}}
+		{"PubKey" : "6", "FailProneSystem": {"select" : 1, "out-of" : [{"select": 1, "out-of":[2,3,4,5]}]}}
 	],
 
 	"CT19Example2Version2":[
