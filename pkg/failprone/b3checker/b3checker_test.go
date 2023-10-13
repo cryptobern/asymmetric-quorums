@@ -45,15 +45,21 @@ func TestCheckWithTestVectors(t *testing.T) {
 		assert.FailNow(t, "Unable to load test vectors")
 	}
 
-	for systemID, system := range systemDictionary.Systems {
+	for systemID, jsonSystem := range systemDictionary.Systems {
 		testVector, ok := testVectors[systemID]
 		if !ok {
 			assert.FailNowf(t, "Unable to find test vector for system %s", systemID)
 		}
 
-		_ = system
-		_ = testVector
-		// TODO implement
+		nativeSystem := jsonSystem.ToNative()
+		expandedSystem := make(system.ExplicitAsymmetric)
+		for id, symmetricSystem := range nativeSystem {
+			expandedSystem[id] = system.ExplicitSymmetricFromGeneric(symmetricSystem)
+		}
+
+		b3Result := Check(testVector.NativeUniverse(), expandedSystem)
+
+		assert.Equal(t, testVector.B3, b3Result, "Expected B3 results for system %s to match", systemID)
 	}
 }
 

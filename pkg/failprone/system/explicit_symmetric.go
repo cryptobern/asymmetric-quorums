@@ -16,6 +16,18 @@ func NewExplicitSymmetric(failproneSets ...explicit.Explicit) ExplicitSymmetric 
 	return ExplicitSymmetric{failproneSets}
 }
 
+// ExplicitSymmetricFromGeneric generates an explicit symmetric set from a
+// generic one by expanding all its failprone sets.
+func ExplicitSymmetricFromGeneric(generic Symmetric) ExplicitSymmetric {
+	explicitSets := explicit.NewSet()
+
+	for _, set := range generic.FailproneSets.Items() {
+		explicitSets = explicitSets.Union(set.Expand())
+	}
+
+	return NewExplicitSymmetric(explicitSets.Items()...)
+}
+
 // CanHandle checks whether the failprone system can handle a set of
 // processes being faulty.
 //
