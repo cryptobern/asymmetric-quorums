@@ -257,8 +257,8 @@ func (selector *ThresholdSelector) ToNative() failprone.Failprone {
 			// threshold.New() returns an error only if anyOf exceeds the number of inner items.
 			// Due to the JSON schema we have at least one item, so this cannot happen.
 			panic(fmt.Sprintf(
-				"ThresholdSelector.ToNative(): In invalid state %+v, threshold.New() returned error. No inner items?",
-				selector,
+				"ThresholdSelector.ToNative(): threshold.New() returned error %v. No inner items?\n\tInner state: %+v",
+				err, selector,
 			))
 		}
 
@@ -288,8 +288,8 @@ func (selector *ThresholdSelector) ToNative() failprone.Failprone {
 		// nested.New() returns an error only if anyOf exceeds the number of inner items.
 		// Due to the JSON schema we have at least one item, so this cannot happen.
 		panic(fmt.Sprintf(
-			"ThresholdSelector.ToNative(): In invalid state %+v, nested.New() returned error. No inner items?",
-			selector,
+			"ThresholdSelector.ToNative(): nested.New() returned error %v. No inner items?\n\tInner state: %+v",
+			err, selector,
 		))
 	}
 
@@ -351,8 +351,8 @@ func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 		// nested.New() returns an error only if anyOf exceeds the number of inner items.
 		// Due to the JSON schema we have at least one item, so this cannot happen.
 		panic(fmt.Sprintf(
-			"ExplicitSelector.ToNative(): In invalid state %+v, nested.New() returned error. No inner items?",
-			selector,
+			"ExplicitSelector.ToNative(): nested.New() returned error %v. No inner items?\n\tInner state: %+v",
+			err, selector,
 		))
 
 	}
