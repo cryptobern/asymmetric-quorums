@@ -2,6 +2,7 @@ package system
 
 import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // Symmetric is a failprone system, i.e. the collection of all of a process'
@@ -14,20 +15,21 @@ import (
 // For a specific type of symmetric system which does support this, see
 // [ExplicitSymmetric] instead.
 type Symmetric struct {
-	FailproneSets []failprone.Failprone
+	FailproneSets set.Set[failprone.Failprone]
 }
 
 // NewSymmetric initializes a new symmetric failprone system.
 func NewSymmetric(failproneSets ...failprone.Failprone) Symmetric {
-	return Symmetric{failproneSets}
+	sets := set.New(failprone.Hasher, failproneSets...)
+	return Symmetric{*sets}
 }
 
 func (system Symmetric) String() string {
 	out := "Symmetric{"
 
-	for idx, set := range system.FailproneSets {
+	for idx, set := range system.FailproneSets.Items() {
 		out += set.String()
-		if idx != len(system.FailproneSets)-1 {
+		if idx != system.FailproneSets.Size()-1 {
 			out += ", "
 		}
 	}

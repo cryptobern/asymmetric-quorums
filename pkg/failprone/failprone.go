@@ -3,6 +3,7 @@ package failprone
 
 import (
 	"fmt"
+	"hash"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -13,6 +14,11 @@ type Failprone interface {
 	nested.Expandable
 
 	fmt.Stringer
+}
+
+// Hasher hashes types implementing the `Failprone` interface
+func Hasher(item Failprone, hashFn hash.Hash64) uint64 {
+	return item.Hash(hashFn)
 }
 
 // QueryableFailprone is the interface implemented by those types of failprone sets

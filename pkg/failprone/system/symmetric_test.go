@@ -13,7 +13,7 @@ import (
 func TestGenericString(t *testing.T) {
 	_, _, system := genericData()
 
-	assert.Regexp(t, "^Symmetric\\{Explicit.*Threshold.*\\}$", system.String())
+	assert.Regexp(t, "^Symmetric\\{(Explicit.*|Threshold.*){2}\\}$", system.String())
 }
 
 func genericData() ([]process.Process, []failprone.Failprone, Symmetric) {
