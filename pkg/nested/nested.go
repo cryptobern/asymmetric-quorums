@@ -15,7 +15,11 @@ import (
 // Expandable is an interface for things which can be expanded into
 // a set of explicit failprone sets.
 type Expandable interface {
+	// Expand expands the expandable into a failprone system consisting of
+	// exclusively explicit sets.
 	Expand() *explicit.Set
+
+	// Hash hashes the expandable.
 	Hash(hashFn hash.Hash64) uint64
 }
 
