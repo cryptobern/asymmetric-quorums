@@ -38,3 +38,8 @@ func (system Symmetric) String() string {
 
 	return out
 }
+
+// Equal compares two symmetric systems for equality.
+func (system *Symmetric) Equal(other *Symmetric) bool {
+	return system.FailproneSets.IsEqual(&other.FailproneSets)
+}

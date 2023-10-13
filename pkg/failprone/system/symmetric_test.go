@@ -16,6 +16,30 @@ func TestGenericString(t *testing.T) {
 	assert.Regexp(t, "^Symmetric\\{(Explicit.*|Threshold.*){2}\\}$", system.String())
 }
 
+func TestEqual(t *testing.T) {
+	procs, failproneSets, sys := genericData()
+
+	// Empty
+	{
+		a, b := NewSymmetric(), NewSymmetric()
+		assert.True(t, a.Equal(&b), "Expected empty symmetric systems to be equal")
+	}
+
+	// Equal
+	{
+		other := NewSymmetric(failproneSets...)
+		assert.True(t, sys.Equal(&other), "Expected %s to be equal to %s", sys, other)
+		assert.True(t, other.Equal(&sys), "Expected %s to be equal to %s", other, sys)
+	}
+
+	// Different inner sets
+	{
+		other := NewSymmetric(explicit.New(procs[0], procs[1]))
+		assert.False(t, sys.Equal(&other), "Expected %s to not be equal to %s", sys, other)
+		assert.False(t, other.Equal(&sys), "Expected %s to not be equal to %s", other, sys)
+	}
+}
+
 func genericData() ([]process.Process, []failprone.Failprone, Symmetric) {
 	procs := []process.Process{
 		&process.TestProcess{ManualID: 0},
