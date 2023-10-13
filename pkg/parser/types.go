@@ -227,7 +227,8 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 // ToNative turns the parsed structure into a native threshold selector type.
 func (selector *ThresholdSelector) ToNative() nested.Expandable {
 	if len(selector.OutOfThresholdSelectors) == 0 {
-		// If it's a threshold selector purely over processes, we'll return a single threshold selector.
+		// If it's a threshold selector purely over processes, we'll return a single
+		// threshold selector, 'inlining' all the 1-out-of-1 explicit selectors.
 		processes := identitiesToProcesses(selector.OutOfProcesses)
 		sel, err := threshold.New(selector.Select, processes...)
 		if err != nil {
@@ -250,6 +251,13 @@ func (selector *ThresholdSelector) ToNative() nested.Expandable {
 	for _, thresholdSelector := range selector.OutOfThresholdSelectors {
 		nativeThresholdSelector := thresholdSelector.ToNative()
 		inner = append(inner, nativeThresholdSelector)
+	}
+
+	// And now all direct processes as single explicit selectors
+	for _, proc := range selector.OutOfProcesses {
+		// Mind loop variable scope as we use add a pointer to the slice.
+		procCopy := proc
+		inner = append(inner, explicit.New(&procCopy))
 	}
 
 	sel, err := nested.New(selector.Select, inner...)

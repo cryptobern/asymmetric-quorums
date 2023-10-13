@@ -310,9 +310,28 @@ func TestThresholdSelectorToNative(t *testing.T) {
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 
-	// Mixed threshold selectors
+	// Threshold selector over both nested and explicit processes
 	{
-		assert.Fail(t, "Not yet implemented")
+		selector := ThresholdSelector{
+			Select: 2,
+			OutOfThresholdSelectors: []ThresholdSelector{
+				{Select: 2, OutOfProcesses: []Identity{p[0], p[1], p[2]}},
+				{Select: 2, OutOfProcesses: []Identity{p[3], p[4], p[5]}},
+			},
+			OutOfProcesses: []Identity{p[2], p[3], p[5]},
+		}
+		expected := checkedNested(t, 2,
+			checkedThreshold(t, 2, &p[0], &p[1], &p[2]),
+			checkedThreshold(t, 2, &p[3], &p[4], &p[5]),
+			explicit.New(&p[2]),
+			explicit.New(&p[3]),
+			explicit.New(&p[5]),
+		)
+
+		native := selector.ToNative()
+		assert.IsType(t, native, &nested.Nested{})
+		nativeCast := native.(*nested.Nested)
+		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 }
 
