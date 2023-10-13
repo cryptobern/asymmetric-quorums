@@ -93,7 +93,7 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			&Identity{Identity: "Placeholder", id: 0},
 			&Identity{Identity: "1", id: 1},
 			&Identity{Identity: "2", id: 2},
-			&Identity{Identity: "3", id: 4},
+			&Identity{Identity: "3", id: 3},
 			&Identity{Identity: "4", id: 4},
 			&Identity{Identity: "5", id: 5},
 		}
@@ -106,7 +106,7 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 				checkedThreshold(t, 1, p[1], p[3], p[4], p[5]),
 			),
 			3: system.NewSymmetric(
-				checkedNested(t, 4,
+				checkedNested(t, 1,
 					explicit.New(p[1], p[4]),
 					explicit.New(p[1], p[5]),
 					explicit.New(p[2], p[4]),
@@ -121,9 +121,7 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			),
 		}
 
-		assert.Fail(t, "Not yet implemented")
-		_ = expected
-		_ = native
+		assert.True(t, expected.Equal(&native), "Expected asymmetric system\n%+v to be equal to\n%+v", native, expected)
 	}
 }
 
@@ -170,6 +168,62 @@ func TestProcessUnmarshal(t *testing.T) {
 	if assert.NoError(t, err) {
 		assert.Equal(t, idFromString("3"), process.PubKey)
 	}
+
+}
+
+func TestProcessToNative(t *testing.T) {
+	p := []Identity{
+		{Identity: "0", id: 0},
+		{Identity: "1", id: 0},
+		{Identity: "2", id: 0},
+		{Identity: "3", id: 0},
+		{Identity: "4", id: 0},
+		{Identity: "5", id: 0},
+	}
+
+	jsonProcess := Process{
+		PubKey: idFromInt(0),
+		FailproneSystem: Selector{
+			threshold: &ThresholdSelector{
+				Select:         2,
+				OutOfProcesses: []Identity{p[1], p[2], p[3]},
+				OutOfThresholdSelectors: []ThresholdSelector{
+					{Select: 1, OutOfProcesses: []Identity{p[4], p[5]}},
+				},
+			}},
+	}
+
+	lookup := processIdentityMap{
+		"0": 10,
+		"1": 20,
+		"2": 30,
+		"3": 40,
+		"4": 50,
+		"5": 60,
+	}
+	jsonProcess.AssignProcessIDs(lookup)
+
+	assert.Equal(t, process.ID(10), jsonProcess.PubKey.id)
+	assert.Equal(t,
+		process.ID(20),
+		jsonProcess.FailproneSystem.threshold.OutOfProcesses[0].id,
+	)
+	assert.Equal(t,
+		process.ID(30),
+		jsonProcess.FailproneSystem.threshold.OutOfProcesses[1].id,
+	)
+	assert.Equal(t,
+		process.ID(40),
+		jsonProcess.FailproneSystem.threshold.OutOfProcesses[2].id,
+	)
+	assert.Equal(t,
+		process.ID(50),
+		jsonProcess.FailproneSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[0].id,
+	)
+	assert.Equal(t,
+		process.ID(60),
+		jsonProcess.FailproneSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[1].id,
+	)
 
 }
 
@@ -335,6 +389,35 @@ func TestThresholdSelectorToNative(t *testing.T) {
 	}
 }
 
+func TestThresholdSelectorAssignProcessIDs(t *testing.T) {
+	p := []Identity{
+		{Identity: "0", id: 0},
+		{Identity: "1", id: 0},
+		{Identity: "2", id: 0},
+		{Identity: "3", id: 0},
+	}
+
+	selector := ThresholdSelector{
+		Select:         3,
+		OutOfProcesses: []Identity{p[0], p[1]},
+		OutOfThresholdSelectors: []ThresholdSelector{
+			{Select: 1, OutOfProcesses: []Identity{p[2], p[3]}},
+		},
+	}
+	lookup := processIdentityMap{
+		"0": 10,
+		"1": 20,
+		"2": 30,
+		"3": 40,
+	}
+	selector.AssignProcessIDs(lookup)
+
+	assert.Equal(t, process.ID(10), selector.OutOfProcesses[0].id)
+	assert.Equal(t, process.ID(20), selector.OutOfProcesses[1].id)
+	assert.Equal(t, process.ID(30), selector.OutOfThresholdSelectors[0].OutOfProcesses[0].id)
+	assert.Equal(t, process.ID(40), selector.OutOfThresholdSelectors[0].OutOfProcesses[1].id)
+}
+
 func TestExplicitSelectorUnmarshal(t *testing.T) {
 	var selector ExplicitSelector
 	data := `[[1,4],[1,5],[2,4],[2,5]]`
@@ -401,6 +484,23 @@ func TestExplicitSelectorToNative(t *testing.T) {
 		nativeCast := native.(*nested.Nested)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
+}
+
+func TestExplicitSelectorAssignProcessIDs(t *testing.T) {
+	p1 := Identity{Identity: "1", id: 0}
+	p2 := Identity{Identity: "2", id: 0}
+
+	selector := ExplicitSelector{ProcessSets: [][]Identity{
+		{p1, p2},
+	}}
+	lookup := processIdentityMap{
+		"1": 10,
+		"2": 20,
+	}
+	selector.AssignProcessIDs(lookup)
+
+	assert.Equal(t, process.ID(10), selector.ProcessSets[0][0].id)
+	assert.Equal(t, process.ID(20), selector.ProcessSets[0][1].id)
 }
 
 func TestIdentityUnmarshal(t *testing.T) {

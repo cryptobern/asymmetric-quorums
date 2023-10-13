@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
@@ -65,7 +66,8 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() system.Asymmetric 
 	asymmetricSystem.AssignNumericalIDsToProcesses()
 
 	for _, process := range asymmetricSystem.Processes {
-		symmetricSystem := system.NewSymmetric()
+		native := process.FailproneSystem.ToNative()
+		symmetricSystem := system.NewSymmetric(native)
 		out[process.PubKey.ID()] = symmetricSystem
 
 	}
@@ -78,17 +80,20 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() system.Asymmetric 
 //
 // This modifies `AsymmetricFailproneSystem.Processes` in-place.
 func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses() {
-	processIDs := make(map[string]process.ID)
+	lookup := make(processIdentityMap)
 	unusedID := 1
 	for idx, proc := range asymmetricSystem.Processes {
-		if _, ok := processIDs[proc.PubKey.Identity]; !ok {
-			processIDs[proc.PubKey.Identity] = process.ID(unusedID)
+		if _, ok := lookup[proc.PubKey.Identity]; !ok {
+			lookup[proc.PubKey.Identity] = process.ID(unusedID)
 			unusedID++
 		}
 
-		// Slice elements are /not/ pointers, so we have to overwrite them for changes to persist. Bah.
-		proc.PubKey.id = processIDs[proc.PubKey.Identity]
-		asymmetricSystem.Processes[idx] = proc
+		asymmetricSystem.Processes[idx].PubKey.id = lookup[proc.PubKey.Identity]
+	}
+
+	// Propagate changed process IDs downwards
+	for _, proc := range asymmetricSystem.Processes {
+		proc.AssignProcessIDs(lookup)
 	}
 }
 
@@ -113,6 +118,13 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
+func (process *Process) AssignProcessIDs(lookup processIdentityMap) {
+	process.PubKey.id = lookup[process.PubKey.Identity]
+
+	process.FailproneSystem.AssignProcessIDs(lookup)
+}
+
 // Selector is a selection of processes in the universe.
 //
 // After deserialization, one of `threshold` and `explicit` will be nil,
@@ -124,7 +136,7 @@ type Selector struct {
 }
 
 // ToNative turns the parsed structure into a native selector type.
-func (selector *Selector) ToNative() nested.Expandable {
+func (selector *Selector) ToNative() failprone.Failprone {
 	if selector.explicit != nil {
 		return selector.explicit.ToNative()
 	} else if selector.threshold != nil {
@@ -158,6 +170,16 @@ func (selector *Selector) UnmarshalJSON(b []byte) error {
 	}
 
 	return err
+}
+
+// AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
+func (selector *Selector) AssignProcessIDs(lookup processIdentityMap) {
+	if selector.explicit != nil {
+		selector.explicit.AssignProcessIDs(lookup)
+	}
+	if selector.threshold != nil {
+		selector.threshold.AssignProcessIDs(lookup)
+	}
 }
 
 // ThresholdSelector is a k-out-of-n threshold selector.
@@ -225,7 +247,7 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 }
 
 // ToNative turns the parsed structure into a native threshold selector type.
-func (selector *ThresholdSelector) ToNative() nested.Expandable {
+func (selector *ThresholdSelector) ToNative() failprone.Failprone {
 	if len(selector.OutOfThresholdSelectors) == 0 {
 		// If it's a threshold selector purely over processes, we'll return a single
 		// threshold selector, 'inlining' all the 1-out-of-1 explicit selectors.
@@ -274,6 +296,19 @@ func (selector *ThresholdSelector) ToNative() nested.Expandable {
 	return sel
 }
 
+// AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
+func (selector *ThresholdSelector) AssignProcessIDs(lookup processIdentityMap) {
+	// Assign process IDs of direct processes
+	for i := 0; i < len(selector.OutOfProcesses); i++ {
+		selector.OutOfProcesses[i].id = lookup[selector.OutOfProcesses[i].Identity]
+	}
+
+	// And delegate to each nested threshold selector
+	for i := 0; i < len(selector.OutOfThresholdSelectors); i++ {
+		selector.OutOfThresholdSelectors[i].AssignProcessIDs(lookup)
+	}
+}
+
 // ExplicitSelector is a failprone system defined as an explicit set of process sets.
 type ExplicitSelector struct {
 	ProcessSets [][]Identity
@@ -296,7 +331,7 @@ func (selector *ExplicitSelector) UnmarshalJSON(b []byte) error {
 //
 // May return either a single explicit.Explicit, or a 1-out-of-n nested.Nested
 // containing multiple explicit.Explicit depending on the number of sets.
-func (selector *ExplicitSelector) ToNative() nested.Expandable {
+func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 	// If the selector contains a single process set only, we'll return an explicit selector.
 	if len(selector.ProcessSets) == 1 {
 		processes := identitiesToProcesses(selector.ProcessSets[0])
@@ -323,6 +358,20 @@ func (selector *ExplicitSelector) ToNative() nested.Expandable {
 	}
 	return sel
 }
+
+// AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
+func (selector *ExplicitSelector) AssignProcessIDs(lookup processIdentityMap) {
+	for _, processSet := range selector.ProcessSets {
+		for i := 0; i < len(processSet); i++ {
+			processSet[i].id = lookup[processSet[i].Identity]
+		}
+	}
+}
+
+// processIdentityMap is a map between the unique string identifiers
+// supported by the JSON format and the numerical identifiers required
+// by the native data types.
+type processIdentityMap map[string]process.ID
 
 // Identity is the unique identity of a process.
 type Identity struct {
