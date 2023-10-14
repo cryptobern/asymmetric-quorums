@@ -134,6 +134,18 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 	return out
 }
 
+// SymmetricDifference returns the symmetric difference of `set` and `other`.
+//
+// The symmetric difference of two sets consists of all elements contained in one,
+// but not both, of the sets.
+func (set *Set[T]) SymmetricDifference(other *Set[T]) *Set[T] {
+	// (A \cup B) \setminus (A \cap B)
+	union := set.Union(other)
+	intersection := set.Intersection(other)
+
+	return union.Difference(intersection)
+}
+
 // IsSubsetOf returns whether `set` is a subset of `other`.
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.

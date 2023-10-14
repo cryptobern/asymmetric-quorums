@@ -103,6 +103,17 @@ func TestDifference(t *testing.T) {
 	assert.ElementsMatch(t, []int{}, a.Difference(a).Items())
 }
 
+func TestSymmetricDifference(t *testing.T) {
+	a := New[int](IntHasher, 1, 2, 3)
+	b := New[int](IntHasher, 2, 3, 4)
+
+	assert.ElementsMatch(t, []int{1, 4}, a.SymmetricDifference(b).Items())
+	assert.ElementsMatch(t, []int{1, 4}, b.SymmetricDifference(a).Items())
+
+	assert.ElementsMatch(t, []int{}, a.SymmetricDifference(a).Items())
+
+}
+
 func TestIsSubset(t *testing.T) {
 	a := New[int](IntHasher, 1, 2, 3, 4, 5, 6)
 
