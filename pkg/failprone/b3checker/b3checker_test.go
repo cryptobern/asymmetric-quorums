@@ -59,7 +59,7 @@ func TestCheckWithTestVectors(t *testing.T) {
 
 		b3Result := Check(testVector.NativeUniverse(), expandedSystem)
 
-		assert.Equal(t, testVector.B3, b3Result, "Expected B3 results for system %s to match", systemID)
+		assert.Equal(t, testVector.B3, b3Result, "Expected B3 results for system %s to match. Own result: %v, test vector: %v", systemID, b3Result, testVector.B3)
 	}
 }
 
