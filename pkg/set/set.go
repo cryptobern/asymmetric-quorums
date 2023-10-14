@@ -91,7 +91,7 @@ func (set *Set[T]) Contains(items ...T) bool {
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.
 func (set *Set[T]) Union(other *Set[T]) *Set[T] {
-	out := New[T](set.hasher)
+	out := New(set.hasher)
 
 	for _, item := range set.items {
 		out.Add(item)
@@ -108,7 +108,7 @@ func (set *Set[T]) Union(other *Set[T]) *Set[T] {
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.
 func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
-	out := New[T](set.hasher)
+	out := New(set.hasher)
 
 	for _, item := range set.items {
 		if other.Contains(item) {
@@ -123,7 +123,7 @@ func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
 //
 // An element is in the difference of sets `A` and `B` if it is present in `A`, but not in `B`.
 func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
-	out := New[T](set.hasher)
+	out := New(set.hasher)
 
 	for _, item := range set.items {
 		if !other.Contains(item) {
@@ -222,7 +222,7 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 			continue
 		}
 
-		subset := New[T](set.hasher)
+		subset := New(set.hasher)
 
 		for keyIdx, key := range keys {
 			if isIthBitSet(subsetIdx, keyIdx) {
