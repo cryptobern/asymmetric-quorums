@@ -60,27 +60,29 @@ func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error
 }
 
 // ToNative turns the parsed structure into a native asymmetric failprone system.
-func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() system.Asymmetric {
+//
+// In addition to the native asymmetric system this will also retun the map used to map the
+// potentially arbitrary unique process IDs to numerical ones.
+func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() (system.Asymmetric, ProcessIdentityMap) {
 	out := make(system.Asymmetric)
 
-	asymmetricSystem.AssignNumericalIDsToProcesses()
+	lookup := asymmetricSystem.AssignNumericalIDsToProcesses()
 
 	for _, process := range asymmetricSystem.Processes {
 		native := process.FailproneSystem.ToNative()
 		symmetricSystem := system.NewSymmetric(native)
 		out[process.PubKey.ID()] = symmetricSystem
-
 	}
 
-	return out
+	return out, lookup
 }
 
 // AssignNumericalIDsToProcesses assigns a unique numerical ID to each process
 // based on its unique string ID.
 //
 // This modifies `AsymmetricFailproneSystem.Processes` in-place.
-func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses() {
-	lookup := make(processIdentityMap)
+func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses() ProcessIdentityMap {
+	lookup := make(ProcessIdentityMap)
 	unusedID := 1
 	for idx, proc := range asymmetricSystem.Processes {
 		if _, ok := lookup[proc.PubKey.Identity]; !ok {
@@ -95,6 +97,8 @@ func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses
 	for _, proc := range asymmetricSystem.Processes {
 		proc.AssignProcessIDs(lookup)
 	}
+
+	return lookup
 }
 
 // Process is the specification of a single process in the system.
@@ -119,7 +123,7 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 }
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
-func (process *Process) AssignProcessIDs(lookup processIdentityMap) {
+func (process *Process) AssignProcessIDs(lookup ProcessIdentityMap) {
 	process.PubKey.id = lookup[process.PubKey.Identity]
 
 	process.FailproneSystem.AssignProcessIDs(lookup)
@@ -173,7 +177,7 @@ func (selector *Selector) UnmarshalJSON(b []byte) error {
 }
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
-func (selector *Selector) AssignProcessIDs(lookup processIdentityMap) {
+func (selector *Selector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	if selector.explicit != nil {
 		selector.explicit.AssignProcessIDs(lookup)
 	}
@@ -297,7 +301,7 @@ func (selector *ThresholdSelector) ToNative() failprone.Failprone {
 }
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
-func (selector *ThresholdSelector) AssignProcessIDs(lookup processIdentityMap) {
+func (selector *ThresholdSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	// Assign process IDs of direct processes
 	for i := 0; i < len(selector.OutOfProcesses); i++ {
 		selector.OutOfProcesses[i].id = lookup[selector.OutOfProcesses[i].Identity]
@@ -360,7 +364,7 @@ func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 }
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
-func (selector *ExplicitSelector) AssignProcessIDs(lookup processIdentityMap) {
+func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	for _, processSet := range selector.ProcessSets {
 		for i := 0; i < len(processSet); i++ {
 			processSet[i].id = lookup[processSet[i].Identity]
@@ -368,10 +372,10 @@ func (selector *ExplicitSelector) AssignProcessIDs(lookup processIdentityMap) {
 	}
 }
 
-// processIdentityMap is a map between the unique string identifiers
+// ProcessIdentityMap is a map between the unique string identifiers
 // supported by the JSON format and the numerical identifiers required
 // by the native data types.
-type processIdentityMap map[string]process.ID
+type ProcessIdentityMap map[string]process.ID
 
 // Identity is the unique identity of a process.
 type Identity struct {

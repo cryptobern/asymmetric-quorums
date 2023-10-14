@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
@@ -14,7 +15,8 @@ type Data map[string]Vector
 // Vector is a single test vector.
 type Vector struct {
 	B3              bool
-	ToleratedSystem [][]int `json:"tolerated_system"`
+	FailproneSystem [][]parser.Identity `json:"failprone_system"`
+	ToleratedSystem [][]int             `json:"tolerated_system"`
 	Universe        []int
 }
 

@@ -87,7 +87,7 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 	`
 	err := json.Unmarshal([]byte(data), &asymSystem)
 	if assert.NoError(t, err) {
-		native := asymSystem.ToNative()
+		native, _ := asymSystem.ToNative()
 
 		p := []process.Process{
 			&Identity{Identity: "Placeholder", id: 0},
@@ -193,7 +193,7 @@ func TestProcessToNative(t *testing.T) {
 			}},
 	}
 
-	lookup := processIdentityMap{
+	lookup := ProcessIdentityMap{
 		"0": 10,
 		"1": 20,
 		"2": 30,
@@ -404,7 +404,7 @@ func TestThresholdSelectorAssignProcessIDs(t *testing.T) {
 			{Select: 1, OutOfProcesses: []Identity{p[2], p[3]}},
 		},
 	}
-	lookup := processIdentityMap{
+	lookup := ProcessIdentityMap{
 		"0": 10,
 		"1": 20,
 		"2": 30,
@@ -493,7 +493,7 @@ func TestExplicitSelectorAssignProcessIDs(t *testing.T) {
 	selector := ExplicitSelector{ProcessSets: [][]Identity{
 		{p1, p2},
 	}}
-	lookup := processIdentityMap{
+	lookup := ProcessIdentityMap{
 		"1": 10,
 		"2": 20,
 	}
