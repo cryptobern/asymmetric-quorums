@@ -10,8 +10,10 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/testdata"
 )
 
 func TestNewSet(t *testing.T) {
@@ -150,6 +152,39 @@ func TestFindToleratedSystem(t *testing.T) {
 	)
 
 	assert.True(t, expected.IsEqual(system), "Expected %s == %s", expected.String(), system.String())
+}
+
+func TestFindToleratedSystemWithTestVectors(t *testing.T) {
+	systemDictionary, err := parser.ParseAsymmetricSystemDictionary("../testdata/system-config.json")
+	if !assert.NoError(t, err) {
+		assert.FailNow(t, "Unable to load test data")
+	}
+
+	testVectors, err := testdata.Parse("../testdata/test-vectors.json")
+	if !assert.NoError(t, err) {
+		assert.FailNow(t, "Unable to load test vectors")
+	}
+
+	for systemID, jsonSystem := range systemDictionary.Systems {
+		testVector, ok := testVectors[systemID]
+		if !ok {
+			assert.FailNowf(t, "Unable to find test vector for system %s", systemID)
+		}
+
+		nativeSystem := jsonSystem.ToNative()
+		expandedSystem := make(system.ExplicitAsymmetric)
+		for id, symmetricSystem := range nativeSystem {
+			expandedSystem[id] = system.ExplicitSymmetricFromGeneric(symmetricSystem)
+		}
+
+		ownToleratedSystem := FindToleratedSystem(testVector.NativeUniverse(), expandedSystem)
+		testVectorToleratedSystem := testVector.NativeToleratedSystem()
+
+		assert.True(t,
+			ownToleratedSystem.IsEqual(&testVectorToleratedSystem),
+			"Expected tolerated systems for system %s to match.\nOwn system: %s\nTest vector system: %s\nDiffering elements: %s", systemID, ownToleratedSystem, testVectorToleratedSystem, ownToleratedSystem.SymmetricDifference(&testVectorToleratedSystem),
+		)
+	}
 }
 
 // Test data based on sample system in Luca's paper, p15

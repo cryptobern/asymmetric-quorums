@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // Data is a collection of named test vectors.
@@ -26,6 +27,23 @@ func (vector *Vector) NativeUniverse() process.Set {
 	}
 
 	return *process.NewSet(out...)
+}
+
+func (vector *Vector) NativeToleratedSystem() set.Set[process.Set] {
+	out := set.New[process.Set](set.Hasher[process.Process])
+
+	for _, processes := range vector.ToleratedSystem {
+		processSet := process.NewSet()
+
+		for _, processID := range processes {
+			process := process.TestProcess{ManualID: process.ID(processID)}
+			processSet.Add(&process)
+		}
+
+		out.Add(*processSet)
+	}
+
+	return *out
 }
 
 // Parse parses a JSON file containing test vectors.
