@@ -94,5 +94,9 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 		}
 	}
 
+	if toleratedSystem.IsEmpty() {
+		toleratedSystem.Add(*process.NewSet())
+	}
+
 	return toleratedSystem
 }
