@@ -20,6 +20,7 @@ type Vector struct {
 	FailproneSystem map[string][][]parser.Identity `json:"asymmetric_failprone_system"`
 	ToleratedSystem [][]int                        `json:"tolerated_system"`
 	Universe        []int
+	ProcessIDMap    parser.ProcessIdentityMap `json:"process_id_map"`
 }
 
 func (vector *Vector) NativeUniverse() process.Set {

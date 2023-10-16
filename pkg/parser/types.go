@@ -32,6 +32,23 @@ func (config *AsymmetricFailproneSystemDictionary) UnmarshalJSON(b []byte) error
 	return nil
 }
 
+// GenerateProcessIdentityMap generates a unique mapping between the string
+// identities of processes and the numerical IDs required by internal data types.
+func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricFailproneSystem) ProcessIdentityMap {
+	lookup := make(ProcessIdentityMap)
+	unusedID := 1
+	for idx, proc := range asymmetricSystem.Processes {
+		if _, ok := lookup[proc.PubKey.Identity]; !ok {
+			lookup[proc.PubKey.Identity] = process.ID(unusedID)
+			unusedID++
+		}
+
+		asymmetricSystem.Processes[idx].PubKey.id = lookup[proc.PubKey.Identity]
+	}
+
+	return lookup
+}
+
 // AsymmetricFailproneSystem is the specification of the global
 // asymmetric failprone system.
 type AsymmetricFailproneSystem struct {
@@ -63,10 +80,17 @@ func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error
 //
 // In addition to the native asymmetric system this will also retun the map used to map the
 // potentially arbitrary unique process IDs to numerical ones.
-func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() (system.Asymmetric, ProcessIdentityMap) {
+//
+// If no process identity map is supplied (i.e. `lookup` is left as `nil`), one is generated
+// by [GenerateProcessIdentityMap].
+func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdentityMap) (system.Asymmetric, ProcessIdentityMap) {
 	out := make(system.Asymmetric)
 
-	lookup := asymmetricSystem.AssignNumericalIDsToProcesses()
+	if lookup == nil {
+		tmp := GenerateProcessIdentityMap(asymmetricSystem)
+		lookup = &tmp
+	}
+	asymmetricSystem.AssignNumericalIDsToProcesses(*lookup)
 
 	for _, process := range asymmetricSystem.Processes {
 		native := process.FailproneSystem.ToNative()
@@ -74,31 +98,18 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative() (system.Asymmetric
 		out[process.PubKey.ID()] = symmetricSystem
 	}
 
-	return out, lookup
+	return out, *lookup
 }
 
 // AssignNumericalIDsToProcesses assigns a unique numerical ID to each process
 // based on its unique string ID.
 //
 // This modifies `AsymmetricFailproneSystem.Processes` in-place.
-func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses() ProcessIdentityMap {
-	lookup := make(ProcessIdentityMap)
-	unusedID := 1
-	for idx, proc := range asymmetricSystem.Processes {
-		if _, ok := lookup[proc.PubKey.Identity]; !ok {
-			lookup[proc.PubKey.Identity] = process.ID(unusedID)
-			unusedID++
-		}
-
-		asymmetricSystem.Processes[idx].PubKey.id = lookup[proc.PubKey.Identity]
-	}
-
+func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses(lookup ProcessIdentityMap) {
 	// Propagate changed process IDs downwards
 	for _, proc := range asymmetricSystem.Processes {
 		proc.AssignProcessIDs(lookup)
 	}
-
-	return lookup
 }
 
 // Process is the specification of a single process in the system.
