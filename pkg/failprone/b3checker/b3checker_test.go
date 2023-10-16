@@ -35,7 +35,6 @@ func TestCheck(t *testing.T) {
 }
 
 func TestCheckWithTestVectors(t *testing.T) {
-	t.Skip("Skipping test as correctness of failprone set expansion not guaranteed yet.")
 	systemDictionary, err := parser.ParseAsymmetricSystemDictionary("../../testdata/system-config.json")
 	if !assert.NoError(t, err) {
 		assert.FailNow(t, "Unable to load test data")
