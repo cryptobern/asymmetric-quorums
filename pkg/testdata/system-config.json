@@ -69,11 +69,6 @@
 		{"PubKey" : "Process7", "FailProneSystem": {"select" : 3, "out-of" : ["Process3","Process4","Process5","Process6"]}}
 	],
 
-	"LcwExample2":[
-		{"PubKey":"XX1", "FailProneSystem": {"select": 2, "out-of": [ {"select": 2, "out-of":["A","B","C"]} , {"select": 2, "out-of":["D","E","F"]}  , {"select": 2, "out-of":["G","H", {"select": 3, "out-of":["I","J","K","L"]} ]} ]}},
-		{"PubKey":"XX2", "FailProneSystem": {"select": 2, "out-of": [ {"select": 2, "out-of":["A","B","C"]} , {"select": 2, "out-of":["D","E","F"]}  , {"select": 2, "out-of":["G","H", {"select": 3, "out-of":["I","J","K","L"]} ]} ]}}
-	],
-
 	"CT19PresentationExample":[
 		{"PubKey" : "p", "FailProneSystem": {"select" : 1, "out-of" : ["q", "r", {"select": 2, "out-of":["x", "y", "z"]}]}},
 		{"PubKey" : "r", "FailProneSystem": {"select" : 1, "out-of" : ["p", "z", {"select": 2, "out-of":["x", "y", "q"]}]}},

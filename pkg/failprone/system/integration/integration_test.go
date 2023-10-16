@@ -25,12 +25,6 @@ func TestAsymmetricSystemExpandWithTestVectors(t *testing.T) {
 	}
 
 	for systemID, jsonSystem := range systemDictionary.Systems {
-		if systemID == "LcwExample2" {
-			// For this one the Python parser seems unable to handle it.
-			// E.g. the process identity map is incomplete.
-			continue
-		}
-
 		testVector, ok := testVectors[systemID]
 		if !ok {
 			assert.FailNowf(t, "Unable to find test vector for system %s", systemID)
