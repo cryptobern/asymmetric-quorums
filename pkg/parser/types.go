@@ -337,6 +337,7 @@ func (selector *ExplicitSelector) UnmarshalJSON(b []byte) error {
 	}
 
 	selector.ProcessSets = processSets
+
 	return nil
 }
 
@@ -385,6 +386,19 @@ func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 // supported by the JSON format and the numerical identifiers required
 // by the native data types.
 type ProcessIdentityMap map[string]process.ID
+
+// GetFromString returns the mapped ID given a string-based identity.
+//
+// Will panic if the map has no entry for the entry.
+func (pidMap ProcessIdentityMap) GetFromString(id string) process.ID {
+	numericalID, ok := pidMap[id]
+
+	if !ok {
+		panic(fmt.Sprintf("Process identity map has no entry for identity \"%s\"", id))
+	}
+
+	return numericalID
+}
 
 // GetFromIdentity returns the mapped ID given a [Identity].
 //

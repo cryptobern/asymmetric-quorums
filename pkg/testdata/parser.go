@@ -2,8 +2,11 @@ package testdata
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
+	"strconv"
 
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -35,6 +38,37 @@ func (vector *Vector) NativeUniverse() process.Set {
 
 func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) system.ExplicitAsymmetric {
 	out := make(system.ExplicitAsymmetric)
+
+	for processIDString, jsonSymmetricSystem := range vector.FailproneSystem {
+		// Importantly, the top-level keys (identifying the processes whose symmetric failprone systems
+		// are to follow) are string representation of the already-mapped-to-integer process pubkeys...
+		processID, err := strconv.ParseInt(processIDString, 10, 64)
+		if err != nil {
+			panic(fmt.Sprintf("Invalid process ID on top level of failprone system of test vectors: %s", processIDString))
+		}
+
+		failproneSets := make([]explicit.Explicit, 0)
+		for _, jsonFailproneSet := range jsonSymmetricSystem {
+			processes := make([]process.Process, 0)
+
+			for _, jsonProcess := range jsonFailproneSet {
+				// The inner process keys are either already-mapped integers, or
+				// string representations thereof in the JSON. In either case they're
+				// strings due to our JSON parsing.
+				jsonProcessID, err := strconv.ParseInt(jsonProcess.Identity, 10, 64)
+				if err != nil {
+					panic(fmt.Sprintf("Invalid process ID in inner level of failprone system of test vectors: %s", processIDString))
+				}
+
+				proc := process.TestProcess{ManualID: process.ID(jsonProcessID)}
+				processes = append(processes, &proc)
+			}
+
+			failproneSets = append(failproneSets, explicit.New(processes...))
+		}
+
+		out[process.ID(processID)] = system.NewExplicitSymmetric(failproneSets...)
+	}
 
 	return out
 }
