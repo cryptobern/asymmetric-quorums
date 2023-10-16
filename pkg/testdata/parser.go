@@ -2,7 +2,6 @@ package testdata
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
@@ -34,15 +33,10 @@ func (vector *Vector) NativeUniverse() process.Set {
 	return *process.NewSet(out...)
 }
 
-func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) {
+func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) system.ExplicitAsymmetric {
 	out := make(system.ExplicitAsymmetric)
 
-	for processID, parsedAsymSystem := range vector.FailproneSystem {
-		fmt.Printf("Process ID %s => System %+v\n", processID, parsedAsymSystem)
-		_ = parsedAsymSystem
-	}
-
-	_ = out
+	return out
 }
 
 func (vector *Vector) NativeToleratedSystem() set.Set[process.Set] {

@@ -135,7 +135,7 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
 func (process *Process) AssignProcessIDs(lookup ProcessIdentityMap) {
-	process.PubKey.id = lookup[process.PubKey.Identity]
+	process.PubKey.id = lookup.GetFromIdentity(process.PubKey)
 
 	process.FailproneSystem.AssignProcessIDs(lookup)
 }
@@ -315,7 +315,7 @@ func (selector *ThresholdSelector) ToNative() failprone.Failprone {
 func (selector *ThresholdSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	// Assign process IDs of direct processes
 	for i := 0; i < len(selector.OutOfProcesses); i++ {
-		selector.OutOfProcesses[i].id = lookup[selector.OutOfProcesses[i].Identity]
+		selector.OutOfProcesses[i].id = lookup.GetFromIdentity(selector.OutOfProcesses[i])
 	}
 
 	// And delegate to each nested threshold selector
@@ -378,7 +378,7 @@ func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	for _, processSet := range selector.ProcessSets {
 		for i := 0; i < len(processSet); i++ {
-			processSet[i].id = lookup[processSet[i].Identity]
+			processSet[i].id = lookup.GetFromIdentity(processSet[i])
 		}
 	}
 }
@@ -387,6 +387,19 @@ func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 // supported by the JSON format and the numerical identifiers required
 // by the native data types.
 type ProcessIdentityMap map[string]process.ID
+
+// GetFromIdentity returns the mapped ID given a [Identity].
+//
+// Will panic if the map has no entry for the entry.
+func (pidMap ProcessIdentityMap) GetFromIdentity(id Identity) process.ID {
+	numericalID, ok := pidMap[id.Identity]
+
+	if !ok {
+		panic(fmt.Sprintf("Process identity map has no entry for identity \"%s\"", id.Identity))
+	}
+
+	return numericalID
+}
 
 // Identity is the unique identity of a process.
 type Identity struct {
