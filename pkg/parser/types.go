@@ -37,13 +37,11 @@ func (config *AsymmetricFailproneSystemDictionary) UnmarshalJSON(b []byte) error
 func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricFailproneSystem) ProcessIdentityMap {
 	lookup := make(ProcessIdentityMap)
 	unusedID := 1
-	for idx, proc := range asymmetricSystem.Processes {
+	for _, proc := range asymmetricSystem.Processes {
 		if _, ok := lookup[proc.PubKey.Identity]; !ok {
 			lookup[proc.PubKey.Identity] = process.ID(unusedID)
 			unusedID++
 		}
-
-		asymmetricSystem.Processes[idx].PubKey.id = lookup[proc.PubKey.Identity]
 	}
 
 	return lookup
@@ -107,8 +105,8 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 // This modifies `AsymmetricFailproneSystem.Processes` in-place.
 func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses(lookup ProcessIdentityMap) {
 	// Propagate changed process IDs downwards
-	for _, proc := range asymmetricSystem.Processes {
-		proc.AssignProcessIDs(lookup)
+	for idx := 0; idx < len(asymmetricSystem.Processes); idx++ {
+		asymmetricSystem.Processes[idx].AssignProcessIDs(lookup)
 	}
 }
 
