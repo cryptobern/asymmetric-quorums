@@ -8,12 +8,12 @@ import (
 // ExplicitSymmetric is a failprone system, i.e. the collection of all of a process'
 // failprone sets. It consists of solely explicit selectors.
 type ExplicitSymmetric struct {
-	FailproneSets []explicit.Explicit
+	FailproneSets explicit.Set
 }
 
 // NewExplicitSymmetric initializes a new symmetric failprone system.
 func NewExplicitSymmetric(failproneSets ...explicit.Explicit) ExplicitSymmetric {
-	return ExplicitSymmetric{failproneSets}
+	return ExplicitSymmetric{*explicit.NewSet(failproneSets...)}
 }
 
 // CanHandle checks whether the failprone system can handle a set of
@@ -21,8 +21,8 @@ func NewExplicitSymmetric(failproneSets ...explicit.Explicit) ExplicitSymmetric 
 //
 // A failprone system can handle a set of processes being faulty if the set of
 // faulty processes is a subset of any of its the failprone sets.
-func (system ExplicitSymmetric) CanHandle(faulty *process.Set) bool {
-	for _, failproneSet := range system.FailproneSets {
+func (system *ExplicitSymmetric) CanHandle(faulty *process.Set) bool {
+	for _, failproneSet := range system.FailproneSets.Items() {
 		if failproneSet.CanHandle(faulty) {
 			return true
 		}
@@ -31,12 +31,17 @@ func (system ExplicitSymmetric) CanHandle(faulty *process.Set) bool {
 	return false
 }
 
-func (system ExplicitSymmetric) String() string {
+// Equal compares two explicit symmetric systems for equality.
+func (system *ExplicitSymmetric) Equal(other *ExplicitSymmetric) bool {
+	return system.FailproneSets.IsEqual(&other.FailproneSets)
+}
+
+func (system *ExplicitSymmetric) String() string {
 	out := "ExplicitSymmetric{"
 
-	for idx, set := range system.FailproneSets {
+	for idx, set := range system.FailproneSets.Items() {
 		out += set.String()
-		if idx != len(system.FailproneSets)-1 {
+		if idx != system.FailproneSets.Size()-1 {
 			out += ", "
 		}
 	}

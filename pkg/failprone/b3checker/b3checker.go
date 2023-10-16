@@ -17,9 +17,9 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 			// Consider all possible unions of one failprone set of
 			// systemA and one set of systemB
 			allTwoUnions := make([]process.Set, 0)
-			for _, explicitA := range systemA.FailproneSets {
+			for _, explicitA := range systemA.FailproneSets.Items() {
 				setA := explicitA.ProcessSet()
-				for _, explicitB := range systemB.FailproneSets {
+				for _, explicitB := range systemB.FailproneSets.Items() {
 					setB := explicitB.ProcessSet()
 					allTwoUnions = append(allTwoUnions, *setA.Union(&setB))
 				}
@@ -31,7 +31,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 
 				// See if there is a set in both symmetric systems which covers
 				// the difference.
-				for _, explicitA := range systemA.FailproneSets {
+				for _, explicitA := range systemA.FailproneSets.Items() {
 					setA := explicitA.ProcessSet()
 					if !difference.IsSubsetOf(&setA) {
 						// If setA already doesn't cover the difference then
@@ -39,7 +39,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 						continue
 					}
 
-					for _, explicitB := range systemB.FailproneSets {
+					for _, explicitB := range systemB.FailproneSets.Items() {
 						setB := explicitB.ProcessSet()
 						if difference.IsSubsetOf(&setB) {
 							// Intersection of setA and setB covers the difference
