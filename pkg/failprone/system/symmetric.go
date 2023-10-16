@@ -2,6 +2,7 @@ package system
 
 import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
@@ -42,4 +43,15 @@ func (system Symmetric) String() string {
 // Equal compares two symmetric systems for equality.
 func (system *Symmetric) Equal(other *Symmetric) bool {
 	return system.FailproneSets.IsEqual(&other.FailproneSets)
+}
+
+// ToExplicit returns an equivalent explicit asymmetric failprone system.
+func (system *Symmetric) ToExplicit() ExplicitSymmetric {
+	explicitSets := explicit.NewSet()
+
+	for _, set := range system.FailproneSets.Items() {
+		explicitSets = explicitSets.Union(set.Expand())
+	}
+
+	return NewExplicitSymmetric(explicitSets.Items()...)
 }

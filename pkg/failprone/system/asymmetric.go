@@ -28,3 +28,14 @@ func (asymmetric *Asymmetric) Equal(other *Asymmetric) bool {
 
 	return true
 }
+
+// ToExplicit returns an equivalent explicit asymmetric failprone system.
+func (asymmetric *Asymmetric) ToExplicit() ExplicitAsymmetric {
+	asymSystem := make(ExplicitAsymmetric)
+
+	for id, symSystem := range *asymmetric {
+		asymSystem[id] = symSystem.ToExplicit()
+	}
+
+	return asymSystem
+}

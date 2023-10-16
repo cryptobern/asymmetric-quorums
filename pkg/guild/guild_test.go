@@ -175,7 +175,7 @@ func TestFindToleratedSystemWithTestVectors(t *testing.T) {
 		nativeSystem, _ := jsonSystem.ToNative()
 		expandedSystem := make(system.ExplicitAsymmetric)
 		for id, symmetricSystem := range nativeSystem {
-			expandedSystem[id] = system.ExplicitSymmetricFromGeneric(symmetricSystem)
+			expandedSystem[id] = symmetricSystem.ToExplicit()
 		}
 
 		ownToleratedSystem := FindToleratedSystem(testVector.NativeUniverse(), expandedSystem)

@@ -54,7 +54,7 @@ func TestCheckWithTestVectors(t *testing.T) {
 		nativeSystem, _ := jsonSystem.ToNative()
 		expandedSystem := make(system.ExplicitAsymmetric)
 		for id, symmetricSystem := range nativeSystem {
-			expandedSystem[id] = system.ExplicitSymmetricFromGeneric(symmetricSystem)
+			expandedSystem[id] = symmetricSystem.ToExplicit()
 		}
 
 		b3Result := Check(testVector.NativeUniverse(), expandedSystem)
