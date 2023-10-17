@@ -22,12 +22,12 @@ func NewSet(quorums ...Explicit) *Set {
 
 // Hasher hashes explicit quorum sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
-	// 8 byte domain separation
-	hashFn.Write([]byte("quorexpl"))
+	buf := make([]byte, 9)
+	buf[0] = set.QuorumExplicitDomainSeparation
 
-	buf := make([]byte, 8)
 	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())
-	binary.LittleEndian.PutUint64(buf, processesHash)
+	binary.LittleEndian.PutUint64(buf[1:9], processesHash)
+
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()

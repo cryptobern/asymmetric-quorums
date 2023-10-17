@@ -32,12 +32,10 @@ func NewSet(processes ...Process) *Set {
 
 // Hasher hashes processes.
 func Hasher(item Process, hashFn hash.Hash64) uint64 {
-	buf := make([]byte, 8)
+	buf := make([]byte, 9)
+	buf[0] = set.ProcessDomainSeparation
 
-	// 8 byte domain separation
-	hashFn.Write([]byte("process."))
-
-	binary.LittleEndian.PutUint64(buf, uint64(item.ID()))
+	binary.LittleEndian.PutUint64(buf[1:9], uint64(item.ID()))
 
 	hashFn.Write(buf)
 

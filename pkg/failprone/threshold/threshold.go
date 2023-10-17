@@ -25,16 +25,14 @@ func NewSet(sets ...Threshold) *Set {
 
 // Hasher hashes threshold failprone sets.
 func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
-	buf := make([]byte, 8)
+	buf := make([]byte, 17)
+	buf[0] = set.FailproneThresholdDomainSeparation
 
-	// 8 byte domain separation
-	hashFn.Write([]byte("failthre"))
-
-	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
-	hashFn.Write(buf)
+	binary.LittleEndian.PutUint64(buf[1:9], uint64(item.anyOf))
 
 	processesHash := set.Hasher(*item.processes, fnv.New64())
-	binary.LittleEndian.PutUint64(buf, processesHash)
+	binary.LittleEndian.PutUint64(buf[9:17], processesHash)
+
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()

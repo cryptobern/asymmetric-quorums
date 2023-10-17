@@ -42,16 +42,14 @@ type Nested struct {
 
 // Hasher hashes `Nested` instances.
 func Hasher(item Nested, hashFn hash.Hash64) uint64 {
-	buf := make([]byte, 8)
+	buf := make([]byte, 17)
+	buf[0] = set.NestedDomainSeparation
 
-	// 8 byte domain separation
-	hashFn.Write([]byte("nestedof"))
-
-	binary.LittleEndian.PutUint64(buf, uint64(item.anyOf))
-	hashFn.Write(buf)
+	binary.LittleEndian.PutUint64(buf[1:9], uint64(item.anyOf))
 
 	innerHash := set.Hasher(item.inner, fnv.New64())
-	binary.LittleEndian.PutUint64(buf, innerHash)
+	binary.LittleEndian.PutUint64(buf[9:17], innerHash)
+
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()

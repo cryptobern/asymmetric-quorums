@@ -24,13 +24,19 @@ func TestHasherInternals(t *testing.T) {
 
 	proc := &TestProcess{ManualID: 10}
 	hashFn.Reset()
-	buf := []byte{'p', 'r', 'o', 'c', 'e', 's', 's', '.', 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
+	buf := []byte{
+		0x06,
+		0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	}
 	hashFn.Write(buf)
 	assert.Equal(t, hashFn.Sum64(), Hasher(proc, fnv.New64()))
 
 	proc = &TestProcess{ManualID: 65534}
 	hashFn.Reset()
-	buf = []byte{'p', 'r', 'o', 'c', 'e', 's', 's', '.', 0xFE, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}
+	buf = []byte{
+		0x06,
+		0xFE, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	}
 	hashFn.Write(buf)
 	assert.Equal(t, hashFn.Sum64(), Hasher(proc, fnv.New64()))
 }

@@ -27,12 +27,12 @@ func NewSet(guilds ...Guild) *Set {
 
 // Hasher hashes guilds.
 func Hasher(item Guild, hashFn hash.Hash64) uint64 {
-	// 8 byte domain separation
-	hashFn.Write([]byte("guildfor"))
+	buf := make([]byte, 9)
+	buf[0] = set.GuildDomainSeparation
 
-	buf := make([]byte, 8)
 	processesHash := set.Hasher[process.Process](item.processes, fnv.New64())
-	binary.LittleEndian.PutUint64(buf, processesHash)
+	binary.LittleEndian.PutUint64(buf[1:9], processesHash)
+
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()

@@ -32,7 +32,7 @@ func TestHasherInternals(t *testing.T) {
 	guild := Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})}
 
 	hashFn := fnv.New64()
-	hashFn.Write([]byte("guildfor"))
+	hashFn.Write([]byte{0x07})
 
 	processSetHash := set.Hasher(guild.processes, fnv.New64())
 	buf := make([]byte, 8)

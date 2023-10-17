@@ -32,7 +32,7 @@ func TestHasherInternals(t *testing.T) {
 
 	hashFn := fnv.New64()
 
-	hashFn.Write([]byte("quorexpl"))
+	hashFn.Write([]byte{0x03})
 
 	buf := make([]byte, 8)
 	binary.LittleEndian.PutUint64(buf, set.Hasher[process.Process](*quo.processes, fnv.New64()))
