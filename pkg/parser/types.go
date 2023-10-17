@@ -224,6 +224,14 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 	}
 	*selector = ThresholdSelector(selectorCopy)
 
+	if selector.Select > len(selector.OutOf) {
+		return fmt.Errorf(
+			"cannot select %d elements out of array of %d elements",
+			selector.Select,
+			len(selector.OutOf),
+		)
+	}
+
 	// Before returning we want to unset the OutOf field so we don't carry
 	// that garbage with us forever.
 	// And yes, the lambda is the best way I have found to do this.

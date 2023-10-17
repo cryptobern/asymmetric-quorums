@@ -237,23 +237,39 @@ func TestSelectorUnmarshalError(t *testing.T) {
 }
 
 func TestThresholdSelectorUnmarshal(t *testing.T) {
-	var selector ThresholdSelector
-	data := `{"select": 1, "out-of":[2,3,4,5]}`
-	err := json.Unmarshal([]byte(data), &selector)
-	if assert.NoError(t, err) {
-		assert.Equal(t, 1, selector.Select)
-		assert.Nil(t, selector.OutOfThresholdSelectors)
-		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), selector.OutOfProcesses)
+	{
+		var selector ThresholdSelector
+		data := `{"select": 1, "out-of":[2,3,4,5]}`
+		err := json.Unmarshal([]byte(data), &selector)
+		if assert.NoError(t, err) {
+			assert.Equal(t, 1, selector.Select)
+			assert.Nil(t, selector.OutOfThresholdSelectors)
+			assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), selector.OutOfProcesses)
+		}
 	}
 
 	// String process identifiers
-	selector = ThresholdSelector{}
-	data = `{"select": 2, "out-of":["1","6","9","0"]}`
-	err = json.Unmarshal([]byte(data), &selector)
-	if assert.NoError(t, err) {
-		assert.Equal(t, 2, selector.Select)
-		assert.Nil(t, selector.OutOfThresholdSelectors)
-		assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), selector.OutOfProcesses)
+	{
+		var selector ThresholdSelector
+		data := `{"select": 2, "out-of":["1","6","9","0"]}`
+		err := json.Unmarshal([]byte(data), &selector)
+		if assert.NoError(t, err) {
+			assert.Equal(t, 2, selector.Select)
+			assert.Nil(t, selector.OutOfThresholdSelectors)
+			assert.Equal(t, idsFromInts([]int{1, 6, 9, 0}), selector.OutOfProcesses)
+		}
+	}
+
+	// Select k out of k elements
+	{
+		var selector ThresholdSelector
+		data := `{"select": 3, "out-of": [1, 2, 3]}`
+		err := json.Unmarshal([]byte(data), &selector)
+		if assert.NoError(t, err) {
+			assert.Equal(t, 3, selector.Select)
+			assert.Nil(t, selector.OutOfThresholdSelectors)
+			assert.Equal(t, idsFromInts([]int{1, 2, 3}), selector.OutOfProcesses)
+		}
 	}
 }
 
@@ -262,9 +278,18 @@ func TestThresholdSelectorUnmarshalError(t *testing.T) {
 
 	// One of the out-of elements is neither of type identity
 	// nor a threshold selector.
-	data := `{"select": 1, "out-of":[2,3,[5, 2],5]}`
-	err := json.Unmarshal([]byte(data), &selector)
-	assert.Error(t, err)
+	{
+		data := `{"select": 1, "out-of":[2,3,[5, 2],5]}`
+		err := json.Unmarshal([]byte(data), &selector)
+		assert.Error(t, err)
+	}
+
+	// The `select` value exceeds the number of elements
+	{
+		data := `{"select": 3, "out-of": [1, { "select": 1, "out-of": [4, 5, 6]}]}`
+		err := json.Unmarshal([]byte(data), &selector)
+		assert.Error(t, err)
+	}
 }
 
 func TestNestedThresholdSelectorUnmarshal(t *testing.T) {
