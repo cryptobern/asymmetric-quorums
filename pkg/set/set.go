@@ -73,8 +73,13 @@ func (set *Set[T]) Size() int {
 func (set *Set[T]) Add(items ...T) {
 	for _, item := range items {
 		hashValue := set.hashItem(item)
-		set.items[hashValue] = item
+		set.directAdd(item, hashValue)
 	}
+}
+
+// directAdd adds an element if its hash value is known already.
+func (set *Set[T]) directAdd(item T, hashValue uint64) {
+	set.items[hashValue] = item
 }
 
 // Remove removes elements from the set.
@@ -98,6 +103,19 @@ func (set *Set[T]) Contains(items ...T) bool {
 	return true
 }
 
+// containsWithHash checks whether items for all the given hash values are present in the set.
+func (set *Set[T]) containsWithHash(hashValues ...uint64) bool {
+	for _, hashValue := range hashValues {
+		_, ok := set.items[hashValue]
+
+		if !ok {
+			return false
+		}
+	}
+
+	return true
+}
+
 // Union returns a new set which is the union of `set` and `other`.
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.
@@ -111,12 +129,12 @@ func (set *Set[T]) Union(other *Set[T]) *Set[T] {
 
 	out := NewWithCapacity(set.hasher, capacity)
 
-	for _, item := range set.items {
-		out.Add(item)
+	for hashValue, item := range set.items {
+		out.directAdd(item, hashValue)
 	}
 
-	for _, item := range other.items {
-		out.Add(item)
+	for hashValue, item := range other.items {
+		out.directAdd(item, hashValue)
 	}
 
 	return out
@@ -136,9 +154,9 @@ func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
 
 	out := NewWithCapacity(set.hasher, capacity)
 
-	for _, item := range set.items {
-		if other.Contains(item) {
-			out.Add(item)
+	for hashValue, item := range set.items {
+		if other.containsWithHash(hashValue) {
+			out.directAdd(item, hashValue)
 		}
 	}
 
@@ -158,9 +176,9 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 
 	out := NewWithCapacity(set.hasher, capacity)
 
-	for _, item := range set.items {
-		if !other.Contains(item) {
-			out.Add(item)
+	for hashValue, item := range set.items {
+		if !other.containsWithHash(hashValue) {
+			out.directAdd(item, hashValue)
 		}
 	}
 
@@ -183,8 +201,8 @@ func (set *Set[T]) SymmetricDifference(other *Set[T]) *Set[T] {
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
 func (set *Set[T]) IsSubsetOf(other *Set[T]) bool {
-	for _, item := range set.items {
-		if !other.Contains(item) {
+	for hashValue := range set.items {
+		if !other.containsWithHash(hashValue) {
 			return false
 		}
 	}
@@ -201,8 +219,8 @@ func (set *Set[T]) IsEqual(other *Set[T]) bool {
 	}
 
 	// At this point lengths are equal, so we can just compare one's items with the other's.
-	for _, item := range set.items {
-		if !other.Contains(item) {
+	for hashValue := range set.items {
+		if !other.containsWithHash(hashValue) {
 			return false
 		}
 	}

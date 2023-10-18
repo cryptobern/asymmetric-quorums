@@ -35,14 +35,13 @@ const NestedDomainSeparation = 0x08
 
 // ItemHasher hashes an item of type `T` using the provided hash function.
 //
+// It is essential that hash functions are deterministic. That is the output of the hash function
+// must depend only on the item which is input, and not on any other state. This must even hold
+// across different sets containing the same type of items.
+//
 // It should use the passed-in hash instance as-is, writing additional bytes to it.
 //
-// Implementations should (nigh-certainly) not call `.Reset()` on the hash function,
-// especially as they might be only one of many called ItemHasher implementations in
-// the case of e.g. nested sets.
-//
-// Implementations should return the result of calling `.Sum64()` on the hash instance,
-// but should ensure that the state of the hash instance is not reset to allow chaining.
+// Implementations must return the result of calling `.Sum64()`.
 type ItemHasher[T any] func(T, hash.Hash64) uint64
 
 // IntHasher hashes native `int` types.
