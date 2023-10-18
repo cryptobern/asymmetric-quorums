@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestNew(t *testing.T) {
+func TestGenericNew(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3)
 
 	expected := map[uint64]int{
@@ -20,7 +20,7 @@ func TestNew(t *testing.T) {
 	assert.Equal(t, expected, set.items)
 }
 
-func TestSize(t *testing.T) {
+func TestGenericSize(t *testing.T) {
 	set := NewGeneric[int](IntHasher)
 	assert.Equal(t, 0, set.Size())
 
@@ -31,12 +31,12 @@ func TestSize(t *testing.T) {
 	assert.Equal(t, 3, set.Size())
 }
 
-func TestItems(t *testing.T) {
+func TestGenericItems(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
 	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.Items())
 }
 
-func TestAdd(t *testing.T) {
+func TestGenericAdd(t *testing.T) {
 	set := NewGeneric[int](IntHasher)
 
 	set.Add(1)
@@ -46,7 +46,7 @@ func TestAdd(t *testing.T) {
 	assert.ElementsMatch(t, []int{1, 2, 3}, set.Items())
 }
 
-func TestDelete(t *testing.T) {
+func TestGenericDelete(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
 
 	set.Remove(1)
@@ -60,7 +60,7 @@ func TestDelete(t *testing.T) {
 	assert.ElementsMatch(t, []int{}, set.Items())
 }
 
-func TestContains(t *testing.T) {
+func TestGenericContains(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2)
 
 	assert.True(t, set.Contains(1), "Set should contain item 1")
@@ -71,7 +71,7 @@ func TestContains(t *testing.T) {
 	assert.False(t, set.Contains(1, 2, 3), "Set should not contain all of items 1, 2 and 3")
 }
 
-func TestUnion(t *testing.T) {
+func TestGenericUnion(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
@@ -81,7 +81,7 @@ func TestUnion(t *testing.T) {
 	assert.ElementsMatch(t, expected, b.Union(a).Items())
 }
 
-func TestIntersection(t *testing.T) {
+func TestGenericIntersection(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
@@ -92,7 +92,7 @@ func TestIntersection(t *testing.T) {
 	assert.ElementsMatch(t, expected, b.Intersection(a).Items())
 }
 
-func TestDifference(t *testing.T) {
+func TestGenericDifference(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
@@ -103,7 +103,7 @@ func TestDifference(t *testing.T) {
 	assert.ElementsMatch(t, []int{}, a.Difference(a).Items())
 }
 
-func TestSymmetricDifference(t *testing.T) {
+func TestGenericSymmetricDifference(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
@@ -114,7 +114,7 @@ func TestSymmetricDifference(t *testing.T) {
 
 }
 
-func TestIsSubset(t *testing.T) {
+func TestGenericIsSubset(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
 
 	// Proper subset
@@ -134,7 +134,7 @@ func TestIsSubset(t *testing.T) {
 	assert.False(t, d.IsSubsetOf(a), "D should not be subset of A")
 }
 
-func TestIsEmpty(t *testing.T) {
+func TestGenericIsEmpty(t *testing.T) {
 	set := NewGeneric[int](IntHasher)
 	assert.True(t, set.IsEmpty(), "Set should be empty")
 
@@ -172,7 +172,7 @@ func checkSlicesOfSetsAreEqual[T any](t *testing.T, expected []Generic[T], power
 	}
 }
 
-func TestPowerset(t *testing.T) {
+func TestGenericPowerset(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
 
 	// We use sets' items rather than sets themselves as the later
@@ -203,7 +203,7 @@ func TestPowerset(t *testing.T) {
 	checkSlicesOfSetsAreEqual(t, expected, *set.Powerset())
 }
 
-func TestPowersetIterator(t *testing.T) {
+func TestGenericPowersetIterator(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
 
 	expected := []Generic[int]{
@@ -242,7 +242,7 @@ func TestPowersetIterator(t *testing.T) {
 	checkSlicesOfSetsAreEqual(t, expected, out)
 }
 
-func TestPowersetIteratorEarlyExit(t *testing.T) {
+func TestGenericPowersetIteratorEarlyExit(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
 
 	out := make([]*Generic[int], 0, 6)
@@ -259,7 +259,7 @@ func TestPowersetIteratorEarlyExit(t *testing.T) {
 	// 0000, 0001, 0010, 0011, 0100, 0101, but we don't know which elements these are.
 }
 
-func TestPowersetSubsetOfSizeIterator(t *testing.T) {
+func TestGenericPowersetSubsetOfSizeIterator(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
 
 	expected := []Generic[int]{
@@ -281,7 +281,7 @@ func TestPowersetSubsetOfSizeIterator(t *testing.T) {
 	checkSlicesOfSetsAreEqual(t, expected, out)
 }
 
-func TestIsIthBitSet(t *testing.T) {
+func TestGenericIsIthBitSet(t *testing.T) {
 	assert.True(t, isIthBitSet(1, 0))
 	assert.False(t, isIthBitSet(1, 2))
 
@@ -305,7 +305,7 @@ func TestIsIthBitSet(t *testing.T) {
 	assert.True(t, isIthBitSet(255, 7))
 }
 
-func TestIsEqual(t *testing.T) {
+func TestGenericIsEqual(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6, 7)
 	b := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6, 7)
 	assert.True(t, a.IsEqual(b), "A should be equal to B")
@@ -328,7 +328,7 @@ func TestIsEqual(t *testing.T) {
 	assert.False(t, b.IsEqual(a), "B should not be equal to A")
 }
 
-func TestString(t *testing.T) {
+func TestGenericString(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6, 7)
 	out := a.String()
 	// We don't know the order in which items will be printed, so...
@@ -346,7 +346,7 @@ func TestString(t *testing.T) {
 	assert.Equal(t, "{42}", b.String())
 }
 
-func TestStringNested(t *testing.T) {
+func TestGenericStringNested(t *testing.T) {
 	// Only one item each so order is guaranteed.
 	set := NewGeneric[Generic[int]](Hasher[int],
 		*NewGeneric[int](IntHasher, 1),
