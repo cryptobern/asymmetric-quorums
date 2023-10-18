@@ -427,6 +427,21 @@ func BenchmarkIntersection(b *testing.B) {
 	}
 }
 
+func BenchmarkIsSubsetOf(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
+	items := 1000
+	outOf := 10000
+	s1 := setOfSize(items, outOf)
+	s2 := setOfSize(items, outOf)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.IsSubsetOf(s2)
+	}
+}
+
 func setOfSize(size int, upper int) *Set[int] {
 	set := New[int](IntHasher)
 
