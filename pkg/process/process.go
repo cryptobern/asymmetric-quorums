@@ -30,6 +30,11 @@ func NewSet(processes ...Process) *Set {
 	return set.New(Hasher, processes...)
 }
 
+// NewSetWithCapacity intializes a new `Set` with a capacity hint.
+func NewSetWithCapacity(capacity int, processes ...Process) *Set {
+	return set.NewWithCapacity(Hasher, capacity, processes...)
+}
+
 // Hasher hashes processes.
 func Hasher(item Process, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)

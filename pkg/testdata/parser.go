@@ -77,7 +77,7 @@ func (vector *Vector) NativeToleratedSystem() set.Set[process.Set] {
 	out := set.New[process.Set](set.Hasher[process.Process])
 
 	for _, processes := range vector.ToleratedSystem {
-		processSet := process.NewSet()
+		processSet := process.NewSetWithCapacity(len(processes))
 
 		for _, processID := range processes {
 			process := process.TestProcess{ManualID: process.ID(processID)}
