@@ -16,11 +16,11 @@ import (
 )
 
 // Set is a set of threshold failprone sets.
-type Set = set.Set[Threshold]
+type Set = set.Generic[Threshold]
 
 // NewSet initializes a new `Set`.
 func NewSet(sets ...Threshold) *Set {
-	return set.New(Hasher, sets...)
+	return set.NewGeneric(Hasher, sets...)
 }
 
 // Hasher hashes threshold failprone sets.
@@ -52,7 +52,7 @@ func New(anyOf int, processes ...process.Process) (Threshold, error) {
 		return Threshold{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner processes (%d)", anyOf, len(processes))
 	}
 
-	return Threshold{set.New(process.Hasher, processes...), anyOf}, nil
+	return Threshold{set.NewGeneric(process.Hasher, processes...), anyOf}, nil
 }
 
 // CanHandle checks whether the failprone set can handle a set of

@@ -64,8 +64,8 @@ func BenchmarkMapIsSubsetOf(b *testing.B) {
 	}
 }
 
-func mapSetOfSize(size int, upper int) *MapSet[int] {
-	set := NewMapSet[int]()
+func mapSetOfSize(size int, upper int) *Map[int] {
+	set := NewMap[int]()
 
 	// Might result in a slightly smaller set due to collisions,
 	// but fairly unlikely on a 64 bit platform with 'normal' set

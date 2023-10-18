@@ -127,7 +127,7 @@ func TestFindToleratedSystem(t *testing.T) {
 	p, universe, failproneSystem := dataLuca()
 
 	system := FindToleratedSystem(*universe, failproneSystem)
-	expected := set.New[process.Set](
+	expected := set.NewGeneric[process.Set](
 		set.Hasher[process.Process],
 		*process.NewSet(),
 		*process.NewSet(p[4], p[5], p[6], p[7]),
@@ -143,7 +143,7 @@ func TestFindToleratedSystem(t *testing.T) {
 	p, universe, failproneSystem = dataCT19()
 
 	system = FindToleratedSystem(*universe, failproneSystem)
-	expected = set.New[process.Set](
+	expected = set.NewGeneric[process.Set](
 		set.Hasher[process.Process],
 		*process.NewSet(),
 		*process.NewSet(p[2]),

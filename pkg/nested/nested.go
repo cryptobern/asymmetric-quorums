@@ -36,7 +36,7 @@ func ExpandableHasher(item Expandable, hashFn hash.Hash64) uint64 {
 // - Threshold failprone sets (i.e. a k-out-of-n threshold selector over a set of processes)
 // - Other instances of `Nested`
 type Nested struct {
-	inner set.Set[Expandable]
+	inner set.Generic[Expandable]
 	anyOf int
 }
 
@@ -64,22 +64,22 @@ func New(anyOf int, inner ...Expandable) (*Nested, error) {
 		return &Nested{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner elements (%d)", anyOf, len(inner))
 	}
 
-	return &Nested{*set.New(ExpandableHasher, inner...), anyOf}, nil
+	return &Nested{*set.NewGeneric(ExpandableHasher, inner...), anyOf}, nil
 }
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
 func (nested *Nested) Expand() *explicit.Set {
-	out := set.New[process.Set](set.Hasher[process.Process])
+	out := set.NewGeneric[process.Set](set.Hasher[process.Process])
 
 	// First expand all our inner (potentially nested) sets, producing one flat
 	// Set[Set[Explicit]].
 	// As we require a Set[Set[Set[Process]]] for the cartesian union below, we
 	// extract the `.processes` from each explicit set.
-	flattendedInner := set.New[set.Set[process.Set]](set.Hasher[process.Set])
+	flattendedInner := set.NewGeneric[set.Generic[process.Set]](set.Hasher[process.Set])
 	for _, inner := range nested.inner.Items() {
 		explicits := inner.Expand()
 
-		explicitsProcesses := *set.New[process.Set](set.Hasher[process.Process])
+		explicitsProcesses := *set.NewGeneric[process.Set](set.Hasher[process.Process])
 		for _, explicit := range explicits.Items() {
 			tmp := explicit.ProcessSet()
 			explicitsProcesses.Add(tmp)
@@ -90,9 +90,9 @@ func (nested *Nested) Expand() *explicit.Set {
 
 	// Now iterate over all subsets of cardinality `nested.anyOf` of `flattendedInner`:
 	flattendedInner.PowersetSubsetOfSizeIterator(
-		func(subset *set.Set[set.Set[process.Set]]) bool {
+		func(subset *set.Generic[set.Generic[process.Set]]) bool {
 			// CartesianUnion wants (and returns) pointers to its operands.
-			subsets := make([]*set.Set[process.Set], 0)
+			subsets := make([]*set.Generic[process.Set], 0)
 			items := subset.Items()
 			for idx := 0; idx < len(items); idx++ {
 				// We /must/ allocate item /in/ the loop

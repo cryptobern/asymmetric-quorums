@@ -13,11 +13,11 @@ import (
 )
 
 // Set is a set of explicit failprone sets.
-type Set = set.Set[Explicit]
+type Set = set.Generic[Explicit]
 
 // NewSet initializes a new `Set`.
 func NewSet(sets ...Explicit) *Set {
-	return set.New(Hasher, sets...)
+	return set.NewGeneric(Hasher, sets...)
 }
 
 // Hasher hashes explicit failprone sets.
@@ -40,7 +40,7 @@ type Explicit struct {
 
 // New creates a new explicit failprone set.
 func New(processes ...process.Process) Explicit {
-	return Explicit{set.New(process.Hasher, processes...)}
+	return Explicit{set.NewGeneric(process.Hasher, processes...)}
 }
 
 // CanHandle checks whether the failprone set can handle a set of

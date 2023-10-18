@@ -10,34 +10,34 @@ import (
 	"strings"
 )
 
-// Set is an implementation of a mathematical set atop a hash map.
+// Generic is an implementation of a mathematical set atop a hash map.
+//
+// It supports any type of items, but requires the user to provide a method by
+// which those items can be hashed.
 //
 // A set ensures uniqueness of its contents, and does not provide any ordering guarantees.
-//
-// TODO mention limitation that this does not provide proper hash functionality in that collisions
-// are not handled, but lead to data loss.
-type Set[T any] struct {
+type Generic[T any] struct {
 	items  map[uint64]T
 	hash   hash.Hash64
 	hasher ItemHasher[T]
 }
 
-// New initializes a new set.
+// NewGeneric initializes a new set.
 //
 // If any items are passed as arguments, they are added to the constructed set.
-func New[T any](hasher ItemHasher[T], items ...T) *Set[T] {
-	return NewWithCapacity(hasher, len(items), items...)
+func NewGeneric[T any](hasher ItemHasher[T], items ...T) *Generic[T] {
+	return NewGenericWithCapacity(hasher, len(items), items...)
 }
 
-// NewWithCapacity initializes a new set while providing a hint as to the
+// NewGenericWithCapacity initializes a new set while providing a hint as to the
 // expected number of items which will be contained.
 //
 // Importantly the provided capacity serves only as a capacity hint to the underlying
 // map. There is no guarantee that this will avoid any susbequent resizing.
 //
 // See [New] for more details.
-func NewWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...T) *Set[T] {
-	set := Set[T]{
+func NewGenericWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...T) *Generic[T] {
+	set := Generic[T]{
 		items:  make(map[uint64]T, capacity),
 		hash:   fnv.New64(),
 		hasher: hasher,
@@ -54,7 +54,7 @@ func NewWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...T) *Set
 }
 
 // Items returns a slice of all items contained in the set.
-func (set *Set[T]) Items() []T {
+func (set *Generic[T]) Items() []T {
 	items := make([]T, 0, len(set.items))
 
 	for _, item := range set.items {
@@ -65,12 +65,12 @@ func (set *Set[T]) Items() []T {
 }
 
 // Size returns the number of items contained in the set.
-func (set *Set[T]) Size() int {
+func (set *Generic[T]) Size() int {
 	return len(set.items)
 }
 
 // Add adds elements to the set.
-func (set *Set[T]) Add(items ...T) {
+func (set *Generic[T]) Add(items ...T) {
 	for _, item := range items {
 		hashValue := set.hashItem(item)
 		set.directAdd(item, hashValue)
@@ -78,12 +78,12 @@ func (set *Set[T]) Add(items ...T) {
 }
 
 // directAdd adds an element if its hash value is known already.
-func (set *Set[T]) directAdd(item T, hashValue uint64) {
+func (set *Generic[T]) directAdd(item T, hashValue uint64) {
 	set.items[hashValue] = item
 }
 
 // Remove removes elements from the set.
-func (set *Set[T]) Remove(items ...T) {
+func (set *Generic[T]) Remove(items ...T) {
 	for _, item := range items {
 		hashValue := set.hashItem(item)
 		delete(set.items, hashValue)
@@ -91,7 +91,7 @@ func (set *Set[T]) Remove(items ...T) {
 }
 
 // Contains checks whether all elements are present in the set.
-func (set *Set[T]) Contains(items ...T) bool {
+func (set *Generic[T]) Contains(items ...T) bool {
 	for _, item := range items {
 		hashValue := set.hashItem(item)
 		_, ok := set.items[hashValue]
@@ -104,7 +104,7 @@ func (set *Set[T]) Contains(items ...T) bool {
 }
 
 // containsWithHash checks whether items for all the given hash values are present in the set.
-func (set *Set[T]) containsWithHash(hashValues ...uint64) bool {
+func (set *Generic[T]) containsWithHash(hashValues ...uint64) bool {
 	for _, hashValue := range hashValues {
 		_, ok := set.items[hashValue]
 
@@ -119,7 +119,7 @@ func (set *Set[T]) containsWithHash(hashValues ...uint64) bool {
 // Union returns a new set which is the union of `set` and `other`.
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.
-func (set *Set[T]) Union(other *Set[T]) *Set[T] {
+func (set *Generic[T]) Union(other *Generic[T]) *Generic[T] {
 	// As an initial guess for the capacity we'll use the larger of the two.
 	// This is a lower bound.
 	capacity := set.Size()
@@ -127,7 +127,7 @@ func (set *Set[T]) Union(other *Set[T]) *Set[T] {
 		capacity = other.Size()
 	}
 
-	out := NewWithCapacity(set.hasher, capacity)
+	out := NewGenericWithCapacity(set.hasher, capacity)
 
 	for hashValue, item := range set.items {
 		out.directAdd(item, hashValue)
@@ -143,7 +143,7 @@ func (set *Set[T]) Union(other *Set[T]) *Set[T] {
 // Intersection returns a new set which is the intersection of `set` and `other`.
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.
-func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
+func (set *Generic[T]) Intersection(other *Generic[T]) *Generic[T] {
 	// As an initial guess for the capacity we'll use the smaller of the two.
 	// This is an approximation, the accuracy of which will depend on how much
 	// the two sets overlap.
@@ -152,7 +152,7 @@ func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
 		capacity = other.Size()
 	}
 
-	out := NewWithCapacity(set.hasher, capacity)
+	out := NewGenericWithCapacity(set.hasher, capacity)
 
 	for hashValue, item := range set.items {
 		if other.containsWithHash(hashValue) {
@@ -166,7 +166,7 @@ func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
 // Difference returns a new set which is the difference of `set` and `other`.
 //
 // An element is in the difference of sets `A` and `B` if it is present in `A`, but not in `B`.
-func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
+func (set *Generic[T]) Difference(other *Generic[T]) *Generic[T] {
 	// As an initial guess for the capacity we'll use the larger of the two.
 	// This is an upper bound at the chance of wasting some memory.
 	capacity := set.Size()
@@ -174,7 +174,7 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 		capacity = other.Size()
 	}
 
-	out := NewWithCapacity(set.hasher, capacity)
+	out := NewGenericWithCapacity(set.hasher, capacity)
 
 	for hashValue, item := range set.items {
 		if !other.containsWithHash(hashValue) {
@@ -189,7 +189,7 @@ func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
 //
 // The symmetric difference of two sets consists of all elements contained in one,
 // but not both, of the sets.
-func (set *Set[T]) SymmetricDifference(other *Set[T]) *Set[T] {
+func (set *Generic[T]) SymmetricDifference(other *Generic[T]) *Generic[T] {
 	// (A \cup B) \setminus (A \cap B)
 	union := set.Union(other)
 	intersection := set.Intersection(other)
@@ -200,7 +200,7 @@ func (set *Set[T]) SymmetricDifference(other *Set[T]) *Set[T] {
 // IsSubsetOf returns whether `set` is a subset of `other`.
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
-func (set *Set[T]) IsSubsetOf(other *Set[T]) bool {
+func (set *Generic[T]) IsSubsetOf(other *Generic[T]) bool {
 	for hashValue := range set.items {
 		if !other.containsWithHash(hashValue) {
 			return false
@@ -213,7 +213,7 @@ func (set *Set[T]) IsSubsetOf(other *Set[T]) bool {
 // IsEqual returns whether `set` is equal to `other`.
 //
 // Set `A` is equal to set `B` if all items of `A` are contained in `B`, and all items of `B` are contained in `A`.
-func (set *Set[T]) IsEqual(other *Set[T]) bool {
+func (set *Generic[T]) IsEqual(other *Generic[T]) bool {
 	if len(set.items) != len(other.items) {
 		return false
 	}
@@ -229,23 +229,23 @@ func (set *Set[T]) IsEqual(other *Set[T]) bool {
 }
 
 // IsEmpty returns true if the set is empty.
-func (set *Set[T]) IsEmpty() bool {
+func (set *Generic[T]) IsEmpty() bool {
 	return len(set.items) == 0
 }
 
 // Powerset generates the powerset of `set`.
 //
 // The powerset of a set `A` is the set of all subsets of `A`.
-func (set *Set[T]) Powerset() *[]Set[T] {
+func (set *Generic[T]) Powerset() *[]Generic[T] {
 	// The returned value is a slice of sets, rather than the set of sets one might expect.
 	// Reason is that one otherwise runs into an 'instantiation cycle' due to generics.
 	// *Set[*Set[int]] is a legitmate type, but *Set[*Set[T]] is not.
 
 	powersetLength := int(math.Pow(2, float64(len(set.items))))
-	out := make([]Set[T], 0, powersetLength)
+	out := make([]Generic[T], 0, powersetLength)
 
 	// We simply collect all elements. Mind that a closure captures its variables from scope.
-	collector := func(subset *Set[T]) bool {
+	collector := func(subset *Generic[T]) bool {
 		out = append(out, *subset)
 		return true
 	}
@@ -264,7 +264,7 @@ func (set *Set[T]) Powerset() *[]Set[T] {
 // each element has the given cardinality is generated.
 //
 // See [Powerset] for more details.
-func (set *Set[T]) PowersetIterator(process func(subset *Set[T]) bool) {
+func (set *Generic[T]) PowersetIterator(process func(subset *Generic[T]) bool) {
 	set.PowersetSubsetOfSizeIterator(process, nil)
 }
 
@@ -272,7 +272,7 @@ func (set *Set[T]) PowersetIterator(process func(subset *Set[T]) bool) {
 // such that each element has the requested cardinality.
 //
 // See [PowersetIterator] for more details.
-func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) bool, sizeFilter *int) {
+func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic[T]) bool, sizeFilter *int) {
 	powersetLength := uint(math.Pow(2, float64(len(set.items))))
 
 	keys := make([]T, 0, len(set.items))
@@ -285,7 +285,7 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 			continue
 		}
 
-		subset := NewWithCapacity(set.hasher, bits.OnesCount(subsetIdx))
+		subset := NewGenericWithCapacity(set.hasher, bits.OnesCount(subsetIdx))
 
 		for keyIdx, key := range keys {
 			if isIthBitSet(subsetIdx, keyIdx) {
@@ -300,7 +300,7 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 	}
 }
 
-func (set Set[T]) String() string {
+func (set Generic[T]) String() string {
 	values := make([]string, set.Size())
 	for idx, item := range set.Items() {
 		// If our item happens to implement Stringer we'll use its .String()
@@ -319,7 +319,7 @@ func (set Set[T]) String() string {
 // hashItem hashes one of the set's items.
 //
 // It ensures that the set's hash function is reset after usage.
-func (set *Set[T]) hashItem(item T) uint64 {
+func (set *Generic[T]) hashItem(item T) uint64 {
 	defer set.hash.Reset()
 
 	return set.hasher(item, set.hash)

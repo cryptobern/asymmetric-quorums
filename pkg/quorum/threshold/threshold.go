@@ -15,11 +15,11 @@ import (
 )
 
 // Set is a set of threshold quorums.
-type Set = set.Set[Threshold]
+type Set = set.Generic[Threshold]
 
 // NewSet initializes a new `Set`.
 func NewSet(quorums ...Threshold) *Set {
-	return set.New(Hasher, quorums...)
+	return set.NewGeneric(Hasher, quorums...)
 }
 
 // Hasher hashes threshold quorums.

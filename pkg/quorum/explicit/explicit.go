@@ -13,11 +13,11 @@ import (
 )
 
 // Set is a set of explicit quorums.
-type Set = set.Set[Explicit]
+type Set = set.Generic[Explicit]
 
 // NewSet initializes a new `Set`.
 func NewSet(quorums ...Explicit) *Set {
-	return set.New(Hasher, quorums...)
+	return set.NewGeneric(Hasher, quorums...)
 }
 
 // Hasher hashes explicit quorum sets.
@@ -40,7 +40,7 @@ type Explicit struct {
 
 // New creates a new explicit quorum.
 func New(processes ...process.Process) Explicit {
-	return Explicit{set.New(process.Hasher, processes...)}
+	return Explicit{set.NewGeneric(process.Hasher, processes...)}
 }
 
 // IsFulfilled checks whether a quorum is fulfilled by a set of processes.

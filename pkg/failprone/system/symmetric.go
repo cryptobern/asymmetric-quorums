@@ -16,12 +16,12 @@ import (
 // For a specific type of symmetric system which does support this, see
 // [ExplicitSymmetric] instead.
 type Symmetric struct {
-	FailproneSets set.Set[failprone.Failprone]
+	FailproneSets set.Generic[failprone.Failprone]
 }
 
 // NewSymmetric initializes a new symmetric failprone system.
 func NewSymmetric(failproneSets ...failprone.Failprone) Symmetric {
-	sets := set.New(failprone.Hasher, failproneSets...)
+	sets := set.NewGeneric(failprone.Hasher, failproneSets...)
 	return Symmetric{*sets}
 }
 

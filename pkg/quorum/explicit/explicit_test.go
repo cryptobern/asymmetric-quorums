@@ -83,16 +83,16 @@ func TestIsFulfilled(t *testing.T) {
 	quo := New(&proc1, &proc2, &proc3)
 
 	// Subset of quorum
-	assert.False(t, quo.IsFulfilled(set.New[process.Process](process.Hasher, &proc1, &proc2)))
+	assert.False(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2)))
 
 	// Subset of quorum with added unrelated processes
-	assert.False(t, quo.IsFulfilled(set.New[process.Process](process.Hasher, &proc1, &proc2, &proc4)))
+	assert.False(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2, &proc4)))
 
 	// Equal to quorum
-	assert.True(t, quo.IsFulfilled(set.New[process.Process](process.Hasher, &proc1, &proc2, &proc3)))
+	assert.True(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2, &proc3)))
 
 	// Superset of quorum
-	assert.True(t, quo.IsFulfilled(set.New[process.Process](process.Hasher, &proc1, &proc2, &proc3, &proc4)))
+	assert.True(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2, &proc3, &proc4)))
 }
 
 func TestContains(t *testing.T) {

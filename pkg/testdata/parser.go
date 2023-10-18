@@ -73,8 +73,8 @@ func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) sy
 	return out
 }
 
-func (vector *Vector) NativeToleratedSystem() set.Set[process.Set] {
-	out := set.New[process.Set](set.Hasher[process.Process])
+func (vector *Vector) NativeToleratedSystem() set.Generic[process.Set] {
+	out := set.NewGeneric[process.Set](set.Hasher[process.Process])
 
 	for _, processes := range vector.ToleratedSystem {
 		processSet := process.NewSetWithCapacity(len(processes))

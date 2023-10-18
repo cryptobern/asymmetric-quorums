@@ -58,7 +58,7 @@ func IntHasher(item int, hashFn hash.Hash64) uint64 {
 }
 
 // Hasher hashes sets of any type.
-func Hasher[T any](item Set[T], hashFn hash.Hash64) uint64 {
+func Hasher[T any](item Generic[T], hashFn hash.Hash64) uint64 {
 	innerHashValues := make([]uint64, item.Size())
 	for idx, inner := range item.Items() {
 		innerHashValues[idx] = item.hashItem(inner)

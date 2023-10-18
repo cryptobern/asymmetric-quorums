@@ -20,7 +20,7 @@ func mockHasher(item int, _ hash.Hash64) uint64 {
 func TestHasherInternals(t *testing.T) {
 	hashFn := fnv.New64()
 
-	set := New[int](mockHasher, 1, 0xFF, 0xFFAA, 0xDEADBEEF, 0x0DEADBEEF2)
+	set := NewGeneric[int](mockHasher, 1, 0xFF, 0xFFAA, 0xDEADBEEF, 0x0DEADBEEF2)
 	// Sorted hash values of its items will thus be in the order as above.
 	hashFn.Write([]byte{
 		0x01,
@@ -40,8 +40,8 @@ func TestHasher(t *testing.T) {
 	// The below is not guaranteed to show this, but the chance should be
 	// fairly good.
 
-	set1 := *New[int](IntHasher)
-	set2 := *New[int](IntHasher)
+	set1 := *NewGeneric[int](IntHasher)
+	set2 := *NewGeneric[int](IntHasher)
 
 	values := make([]int, 1000)
 	for i := 0; i < len(values); i++ {
@@ -62,7 +62,7 @@ func TestHasher(t *testing.T) {
 	assert.ElementsMatch(t, set1.Items(), set2.Items())
 
 	assert.Equal(t, Hasher(set1, fnv.New64()), Hasher(set2, fnv.New64()))
-	assert.NotEqual(t, Hasher(set1, fnv.New64()), Hasher(*New(IntHasher, 22, 44, 66, 88), fnv.New64()))
+	assert.NotEqual(t, Hasher(set1, fnv.New64()), Hasher(*NewGeneric(IntHasher, 22, 44, 66, 88), fnv.New64()))
 }
 
 func BenchmarkIntHasher(b *testing.B) {
@@ -79,7 +79,7 @@ func BenchmarkIntHasher(b *testing.B) {
 
 func BenchmarkSetHasher(b *testing.B) {
 	// We'll hash a set containing 1000 random integers.
-	set := *New(IntHasher, randIntSlice(1000)...)
+	set := *NewGeneric(IntHasher, randIntSlice(1000)...)
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
