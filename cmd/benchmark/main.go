@@ -19,11 +19,11 @@ const systemFile = "system-sb.json"
 func main() {
 	// Evaluate time it takes to B3-check the various systems in SB's system config.
 	// Mirrors what is done by `src/plot_time_graph.py` in her repo.
-	// timeB3CheckOfSBSystems()
+	timeB3CheckOfSBSystems()
 
 	// This one serves to evaluate a sytem which takes a reasonable time to B3-check,
 	// i.e. a few seconds, to take a look at e.g. its flame graph.
-	evaluateOneSystem()
+	// evaluateOneSystem()
 }
 
 func evaluateOneSystem() {
