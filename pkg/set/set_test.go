@@ -386,8 +386,9 @@ func BenchmarkAdd(b *testing.B) {
 func BenchmarkUnion(b *testing.B) {
 	// Fairly arbitrary choice of using 1000 elements.
 	items := 1000
-	s1 := setOfSize(items)
-	s2 := setOfSize(items)
+	outOf := 10000
+	s1 := setOfSize(items, outOf)
+	s2 := setOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -397,10 +398,12 @@ func BenchmarkUnion(b *testing.B) {
 }
 
 func BenchmarkDifference(b *testing.B) {
-	// Fairly arbitrary choice of using 1000 elements.
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
 	items := 1000
-	s1 := setOfSize(items)
-	s2 := setOfSize(items)
+	outOf := 10000
+	s1 := setOfSize(items, outOf)
+	s2 := setOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -410,10 +413,12 @@ func BenchmarkDifference(b *testing.B) {
 }
 
 func BenchmarkIntersection(b *testing.B) {
-	// Fairly arbitrary choice of using 1000 elements.
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
 	items := 1000
-	s1 := setOfSize(items)
-	s2 := setOfSize(items)
+	outOf := 10000
+	s1 := setOfSize(items, outOf)
+	s2 := setOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -422,14 +427,14 @@ func BenchmarkIntersection(b *testing.B) {
 	}
 }
 
-func setOfSize(size int) *Set[int] {
+func setOfSize(size int, upper int) *Set[int] {
 	set := New[int](IntHasher)
 
 	// Might result in a slightly smaller set due to collisions,
 	// but fairly unlikely on a 64 bit platform with 'normal' set
 	// sizes.
 	for i := 0; i < size; i++ {
-		set.Add(rand.Int())
+		set.Add(rand.Intn(upper))
 	}
 
 	return set

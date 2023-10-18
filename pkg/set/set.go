@@ -26,8 +26,19 @@ type Set[T any] struct {
 //
 // If any items are passed as arguments, they are added to the constructed set.
 func New[T any](hasher ItemHasher[T], items ...T) *Set[T] {
+	return NewWithCapacity(hasher, len(items), items...)
+}
+
+// NewWithCapacity initializes a new set while providing a hint as to the
+// expected number of items which will be contained.
+//
+// Importantly the provided capacity serves only as a capacity hint to the underlying
+// map. There is no guarantee that this will avoid any susbequent resizing.
+//
+// See [New] for more details.
+func NewWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...T) *Set[T] {
 	set := Set[T]{
-		items:  make(map[uint64]T),
+		items:  make(map[uint64]T, capacity),
 		hash:   fnv.New64(),
 		hasher: hasher,
 	}
@@ -91,7 +102,14 @@ func (set *Set[T]) Contains(items ...T) bool {
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.
 func (set *Set[T]) Union(other *Set[T]) *Set[T] {
-	out := New(set.hasher)
+	// As an initial guess for the capacity we'll use the larger of the two.
+	// This is a lower bound.
+	capacity := set.Size()
+	if other.Size() > capacity {
+		capacity = other.Size()
+	}
+
+	out := NewWithCapacity(set.hasher, capacity)
 
 	for _, item := range set.items {
 		out.Add(item)
@@ -108,7 +126,15 @@ func (set *Set[T]) Union(other *Set[T]) *Set[T] {
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.
 func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
-	out := New(set.hasher)
+	// As an initial guess for the capacity we'll use the smaller of the two.
+	// This is an approximation, the accuracy of which will depend on how much
+	// the two sets overlap.
+	capacity := set.Size()
+	if other.Size() < capacity {
+		capacity = other.Size()
+	}
+
+	out := NewWithCapacity(set.hasher, capacity)
 
 	for _, item := range set.items {
 		if other.Contains(item) {
@@ -123,7 +149,14 @@ func (set *Set[T]) Intersection(other *Set[T]) *Set[T] {
 //
 // An element is in the difference of sets `A` and `B` if it is present in `A`, but not in `B`.
 func (set *Set[T]) Difference(other *Set[T]) *Set[T] {
-	out := New(set.hasher)
+	// As an initial guess for the capacity we'll use the larger of the two.
+	// This is an upper bound at the chance of wasting some memory.
+	capacity := set.Size()
+	if other.Size() > capacity {
+		capacity = other.Size()
+	}
+
+	out := NewWithCapacity(set.hasher, capacity)
 
 	for _, item := range set.items {
 		if !other.Contains(item) {
@@ -234,7 +267,7 @@ func (set *Set[T]) PowersetSubsetOfSizeIterator(process func(subset *Set[T]) boo
 			continue
 		}
 
-		subset := New(set.hasher)
+		subset := NewWithCapacity(set.hasher, bits.OnesCount(subsetIdx))
 
 		for keyIdx, key := range keys {
 			if isIthBitSet(subsetIdx, keyIdx) {

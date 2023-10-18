@@ -1,6 +1,7 @@
 package b3checker
 
 import (
+	_ "embed"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -60,6 +61,29 @@ func TestCheckWithTestVectors(t *testing.T) {
 		b3Result := Check(testVector.NativeUniverse(), expandedSystem)
 
 		assert.Equal(t, testVector.B3, b3Result, "Expected B3 results for system %s to match. Own result: %v, test vector: %v", systemID, b3Result, testVector.B3)
+	}
+}
+
+func BenchmarkCheck(b *testing.B) {
+	// We use one of Sabine Brunner's systems as a source of a 'reasonably complex' system.
+	jsonSystem, err := parser.ParseAsymmetricSystem("benchmark.json")
+	if !assert.NoError(b, err) {
+		assert.FailNow(b, "Unable to load benchmark JSON")
+	}
+
+	// Expand system
+	nativeSystem, _ := jsonSystem.ToNative(nil)
+	expandedSystem := make(system.ExplicitAsymmetric)
+	universe := process.NewSet()
+	for id, symmetricSystem := range nativeSystem {
+		expandedSystem[id] = symmetricSystem.ToExplicit()
+		// Populate universe while we're at it
+		universe.Add(&process.TestProcess{ManualID: id})
+	}
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = Check(*universe, expandedSystem)
 	}
 }
 
