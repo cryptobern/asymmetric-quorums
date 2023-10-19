@@ -25,7 +25,7 @@ func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)
 	buf[0] = set.FailproneExplicitDomainSeparation
 
-	processesHash := set.Hasher[process.Process](*item.processes, fnv.New64())
+	processesHash := set.GenericHasher[process.Process](*item.processes, fnv.New64())
 	binary.LittleEndian.PutUint64(buf[1:9], processesHash)
 
 	hashFn.Write(buf)

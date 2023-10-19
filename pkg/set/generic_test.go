@@ -351,14 +351,14 @@ func TestGenericString(t *testing.T) {
 
 func TestGenericStringNested(t *testing.T) {
 	// Only one item each so order is guaranteed.
-	set := NewGeneric[Generic[int]](Hasher[int],
+	set := NewGeneric[Generic[int]](GenericHasher[int],
 		*NewGeneric[int](IntHasher, 1),
 	)
 	expected := "{{1}}"
 	assert.Equal(t, expected, set.String())
 
 	// No guarantees here, sir.
-	set = NewGeneric[Generic[int]](Hasher[int],
+	set = NewGeneric[Generic[int]](GenericHasher[int],
 		*NewGeneric[int](IntHasher, 1, 2, 3),
 		*NewGeneric[int](IntHasher, 4, 5, 6),
 		*NewGeneric[int](IntHasher, 7, 8),

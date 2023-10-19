@@ -30,7 +30,7 @@ func Hasher(item Guild, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)
 	buf[0] = set.GuildDomainSeparation
 
-	processesHash := set.Hasher[process.Process](item.processes, fnv.New64())
+	processesHash := set.GenericHasher[process.Process](item.processes, fnv.New64())
 	binary.LittleEndian.PutUint64(buf[1:9], processesHash)
 
 	hashFn.Write(buf)
@@ -84,7 +84,7 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 // The asymmetric failprone system must contain a failprone system for every process
 // in the universe. If this condition is violated, this function may panic.
 func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Generic[process.Set] {
-	toleratedSystem := set.NewGeneric[process.Set](set.Hasher[process.Process])
+	toleratedSystem := set.NewGeneric[process.Set](set.GenericHasher[process.Process])
 
 	for _, faultyProcesses := range *universe.Powerset() {
 		guild := Find(universe, faultyProcesses, asymmetricFailproneSystem)

@@ -30,7 +30,7 @@ func TestHasherInternals(t *testing.T) {
 		0xEF, 0xBE, 0xAD, 0xDE, 0x00, 0x00, 0x00, 0x00,
 		0xF2, 0xEE, 0xDB, 0xEA, 0x0D, 0x00, 0x00, 0x00,
 	})
-	assert.Equal(t, hashFn.Sum64(), Hasher(*set, fnv.New64()))
+	assert.Equal(t, hashFn.Sum64(), GenericHasher(*set, fnv.New64()))
 
 }
 
@@ -61,8 +61,8 @@ func TestHasher(t *testing.T) {
 	// Sanity check that they actually contain the same items
 	assert.ElementsMatch(t, set1.Items(), set2.Items())
 
-	assert.Equal(t, Hasher(set1, fnv.New64()), Hasher(set2, fnv.New64()))
-	assert.NotEqual(t, Hasher(set1, fnv.New64()), Hasher(*NewGeneric(IntHasher, 22, 44, 66, 88), fnv.New64()))
+	assert.Equal(t, GenericHasher(set1, fnv.New64()), GenericHasher(set2, fnv.New64()))
+	assert.NotEqual(t, GenericHasher(set1, fnv.New64()), GenericHasher(*NewGeneric(IntHasher, 22, 44, 66, 88), fnv.New64()))
 }
 
 func BenchmarkIntHasher(b *testing.B) {
@@ -83,7 +83,7 @@ func BenchmarkSetHasher(b *testing.B) {
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
-		Hasher(set, fnv.New64())
+		GenericHasher(set, fnv.New64())
 	}
 }
 

@@ -47,7 +47,7 @@ func Hasher(item Nested, hashFn hash.Hash64) uint64 {
 
 	binary.LittleEndian.PutUint64(buf[1:9], uint64(item.anyOf))
 
-	innerHash := set.Hasher(item.inner, fnv.New64())
+	innerHash := set.GenericHasher(item.inner, fnv.New64())
 	binary.LittleEndian.PutUint64(buf[9:17], innerHash)
 
 	hashFn.Write(buf)
@@ -69,17 +69,17 @@ func New(anyOf int, inner ...Expandable) (*Nested, error) {
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
 func (nested *Nested) Expand() *explicit.Set {
-	out := set.NewGeneric[process.Set](set.Hasher[process.Process])
+	out := set.NewGeneric[process.Set](set.GenericHasher[process.Process])
 
 	// First expand all our inner (potentially nested) sets, producing one flat
 	// Set[Set[Explicit]].
 	// As we require a Set[Set[Set[Process]]] for the cartesian union below, we
 	// extract the `.processes` from each explicit set.
-	flattendedInner := set.NewGeneric[set.Generic[process.Set]](set.Hasher[process.Set])
+	flattendedInner := set.NewGeneric[set.Generic[process.Set]](set.GenericHasher[process.Set])
 	for _, inner := range nested.inner.Items() {
 		explicits := inner.Expand()
 
-		explicitsProcesses := *set.NewGeneric[process.Set](set.Hasher[process.Process])
+		explicitsProcesses := *set.NewGeneric[process.Set](set.GenericHasher[process.Process])
 		for _, explicit := range explicits.Items() {
 			tmp := explicit.ProcessSet()
 			explicitsProcesses.Add(tmp)
