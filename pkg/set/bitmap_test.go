@@ -334,7 +334,15 @@ func TestBitmapPowersetIterator(t *testing.T) {
 }
 
 func TestBitmapPowersetIteratorEarlyExit(t *testing.T) {
-	t.Skip("TODO")
+	set := NewBitmap(1, 2, 64, 1024)
+
+	out := make([]Bitmap, 0)
+	// Collect up to six values.
+	collector := func(subset *Bitmap) bool {
+		out = append(out, *subset)
+		return len(out) < 6
+	}
+	set.PowersetIterator(collector)
 }
 
 func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
