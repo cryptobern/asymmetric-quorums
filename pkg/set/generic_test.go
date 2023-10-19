@@ -376,19 +376,19 @@ func TestGenericStringNested(t *testing.T) {
 
 }
 
-func BenchmarkAdd(b *testing.B) {
+func BenchmarkGenericAdd(b *testing.B) {
 	set := NewGeneric[int](IntHasher)
 	for i := 0; i < b.N; i++ {
 		set.Add(i)
 	}
 }
 
-func BenchmarkUnion(b *testing.B) {
+func BenchmarkGenericUnion(b *testing.B) {
 	// Fairly arbitrary choice of using 1000 elements.
 	items := 1000
 	outOf := 10000
-	s1 := setOfSize(items, outOf)
-	s2 := setOfSize(items, outOf)
+	s1 := genericSetOfSize(items, outOf)
+	s2 := genericSetOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -397,13 +397,13 @@ func BenchmarkUnion(b *testing.B) {
 	}
 }
 
-func BenchmarkDifference(b *testing.B) {
+func BenchmarkGenericDifference(b *testing.B) {
 	// Fairly arbitrary choice of using 1000 elements out of 10000,
 	// so there will be some overlap but not a lot.
 	items := 1000
 	outOf := 10000
-	s1 := setOfSize(items, outOf)
-	s2 := setOfSize(items, outOf)
+	s1 := genericSetOfSize(items, outOf)
+	s2 := genericSetOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -412,13 +412,13 @@ func BenchmarkDifference(b *testing.B) {
 	}
 }
 
-func BenchmarkIntersection(b *testing.B) {
+func BenchmarkGenericIntersection(b *testing.B) {
 	// Fairly arbitrary choice of using 1000 elements out of 10000,
 	// so there will be some overlap but not a lot.
 	items := 1000
 	outOf := 10000
-	s1 := setOfSize(items, outOf)
-	s2 := setOfSize(items, outOf)
+	s1 := genericSetOfSize(items, outOf)
+	s2 := genericSetOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -427,13 +427,13 @@ func BenchmarkIntersection(b *testing.B) {
 	}
 }
 
-func BenchmarkIsSubsetOf(b *testing.B) {
+func BenchmarkGenericIsSubsetOf(b *testing.B) {
 	// Fairly arbitrary choice of using 1000 elements out of 10000,
 	// so there will be some overlap but not a lot.
 	items := 1000
 	outOf := 10000
-	s1 := setOfSize(items, outOf)
-	s2 := setOfSize(items, outOf)
+	s1 := genericSetOfSize(items, outOf)
+	s2 := genericSetOfSize(items, outOf)
 	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
@@ -442,7 +442,7 @@ func BenchmarkIsSubsetOf(b *testing.B) {
 	}
 }
 
-func setOfSize(size int, upper int) *Generic[int] {
+func genericSetOfSize(size int, upper int) *Generic[int] {
 	set := NewGeneric[int](IntHasher)
 
 	// Might result in a slightly smaller set due to collisions,

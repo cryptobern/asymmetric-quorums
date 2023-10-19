@@ -1,6 +1,7 @@
 package set
 
 import (
+	"math/rand"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -301,4 +302,83 @@ func TestBitmapCapacity(t *testing.T) {
 		set.Add(128)
 		assert.Equal(t, uint64(191), set.Capacity())
 	}
+}
+
+func BenchmarkBitmapAdd(b *testing.B) {
+	set := NewBitmap()
+	for i := 0; i < b.N; i++ {
+		set.Add(uint64(i))
+	}
+}
+
+func BenchmarkBitmapUnion(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.Union(s2)
+	}
+}
+
+func BenchmarkBitmapDifference(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.Difference(s2)
+	}
+}
+
+func BenchmarkBitmapIntersection(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.Intersection(s2)
+	}
+}
+
+func BenchmarkBitmapIsSubsetOf(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+	b.ReportMetric(float64(items), "items/op")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.IsSubsetOf(s2)
+	}
+}
+
+func bitmapSetOfSize(size uint64, upper uint64) *Bitmap {
+	set := NewBitmapWithCapacity(upper)
+
+	// Might result in a slightly smaller set due to collisions,
+	// but fairly unlikely on a 64 bit platform with 'normal' set
+	// sizes.
+	for i := uint64(0); i < size; i++ {
+		set.Add(uint64(rand.Intn(int(upper))))
+	}
+
+	return set
 }
