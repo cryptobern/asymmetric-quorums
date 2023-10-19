@@ -188,13 +188,16 @@ func TestGenericPowerset(t *testing.T) {
 		*NewGeneric[int](IntHasher, 1, 2),
 		*NewGeneric[int](IntHasher, 1, 3),
 		*NewGeneric[int](IntHasher, 1, 4),
+
 		*NewGeneric[int](IntHasher, 2, 3),
 		*NewGeneric[int](IntHasher, 2, 4),
+
 		*NewGeneric[int](IntHasher, 3, 4),
 
 		*NewGeneric[int](IntHasher, 1, 2, 3),
 		*NewGeneric[int](IntHasher, 1, 2, 4),
 		*NewGeneric[int](IntHasher, 1, 3, 4),
+
 		*NewGeneric[int](IntHasher, 2, 3, 4),
 
 		*NewGeneric[int](IntHasher, 1, 2, 3, 4),

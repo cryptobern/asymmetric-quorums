@@ -1,6 +1,7 @@
 package set
 
 import (
+	"math"
 	"math/bits"
 )
 
@@ -269,7 +270,16 @@ func (set *Bitmap) IsEmpty() bool {
 //
 // The powerset of a set `A` is the set of all subsets of `A`.
 func (set *Bitmap) Powerset() []Bitmap {
-	return make([]Bitmap, 0)
+	powersetLength := uint(math.Pow(2, float64(set.Size())))
+	out := make([]Bitmap, 0, powersetLength)
+
+	collector := func(subset *Bitmap) bool {
+		out = append(out, *subset)
+		return true
+	}
+	set.PowersetIterator(collector)
+
+	return out
 }
 
 // PowersetIterator generates the powerset of `set`.
@@ -283,6 +293,7 @@ func (set *Bitmap) Powerset() []Bitmap {
 //
 // See [Powerset] for more details.
 func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
+	set.PowersetSubsetOfSizeIterator(process, nil)
 }
 
 // PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
@@ -290,6 +301,30 @@ func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 //
 // See [PowersetIterator] for more details.
 func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter *int) {
+	powersetLength := uint(math.Pow(2, float64(set.Size())))
+
+	items := set.Items()
+
+	for selector := uint(0); selector < powersetLength; selector++ {
+		if sizeFilter != nil && bits.OnesCount(selector) != *sizeFilter {
+			continue
+		}
+
+		// Could save some bytes by using a lower capacity if the rightmost
+		// element we will select (based on `selector`) is small enough, but... eh.
+		subset := NewBitmapWithCapacity(set.Capacity())
+
+		for itemIdx, item := range items {
+			if isIthBitSet(selector, itemIdx) {
+				subset.Add(item)
+			}
+		}
+
+		cont := process(subset)
+		if !cont {
+			return
+		}
+	}
 }
 
 // Capacity returns the largest integer the bitmap can accommodate.

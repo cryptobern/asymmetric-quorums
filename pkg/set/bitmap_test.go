@@ -262,6 +262,102 @@ func TestBitmapIsEmpty(t *testing.T) {
 	}
 }
 
+func TestBitmapPowerset(t *testing.T) {
+	set := NewBitmap(1, 2, 64, 1024)
+	expected := []Bitmap{
+		*NewBitmap(),
+
+		*NewBitmap(1),
+		*NewBitmap(2),
+		*NewBitmap(64),
+		*NewBitmap(1024),
+
+		*NewBitmap(1, 2),
+		*NewBitmap(1, 64),
+		*NewBitmap(1, 1024),
+
+		*NewBitmap(2, 64),
+		*NewBitmap(2, 1024),
+
+		*NewBitmap(64, 1024),
+
+		*NewBitmap(1, 2, 64),
+		*NewBitmap(1, 2, 1024),
+		*NewBitmap(1, 64, 1024),
+
+		*NewBitmap(2, 64, 1024),
+
+		*NewBitmap(1, 2, 64, 1024),
+	}
+
+	out := set.Powerset()
+	checkSlicesOfBitmapsAreEqual(t, expected, out)
+}
+
+func TestBitmapPowersetIterator(t *testing.T) {
+	set := NewBitmap(1, 2, 64, 1024)
+	expected := []Bitmap{
+		*NewBitmap(),
+
+		*NewBitmap(1),
+		*NewBitmap(2),
+		*NewBitmap(64),
+		*NewBitmap(1024),
+
+		*NewBitmap(1, 2),
+		*NewBitmap(1, 64),
+		*NewBitmap(1, 1024),
+
+		*NewBitmap(2, 64),
+		*NewBitmap(2, 1024),
+
+		*NewBitmap(64, 1024),
+
+		*NewBitmap(1, 2, 64),
+		*NewBitmap(1, 2, 1024),
+		*NewBitmap(1, 64, 1024),
+
+		*NewBitmap(2, 64, 1024),
+
+		*NewBitmap(1, 2, 64, 1024),
+	}
+
+	out := make([]Bitmap, 0)
+	// Collect all values
+	collector := func(subset *Bitmap) bool {
+		out = append(out, *subset)
+		return true
+	}
+	set.PowersetIterator(collector)
+
+	checkSlicesOfBitmapsAreEqual(t, expected, out)
+}
+
+func TestBitmapPowersetIteratorEarlyExit(t *testing.T) {
+	t.Skip("TODO")
+}
+
+func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
+	set := NewBitmap(1, 2, 64, 1024)
+	sizeFilter := 3
+	expected := []Bitmap{
+		*NewBitmap(1, 2, 64),
+		*NewBitmap(1, 2, 1024),
+		*NewBitmap(1, 64, 1024),
+		*NewBitmap(2, 64, 1024),
+	}
+
+	out := make([]Bitmap, 0)
+	// Collect all values
+	collector := func(subset *Bitmap) bool {
+		out = append(out, *subset)
+		return true
+	}
+	set.PowersetSubsetOfSizeIterator(collector, &sizeFilter)
+
+	checkSlicesOfBitmapsAreEqual(t, expected, out)
+}
+
 func TestBitmapGrow(t *testing.T) {
 	set := NewBitmap()
 	assert.Len(t, set.bitmaps, 1)
@@ -381,4 +477,26 @@ func bitmapSetOfSize(size uint64, upper uint64) *Bitmap {
 	}
 
 	return set
+}
+
+// checkSlicesOfBitmapsAreEqual checks whether the two slices contain the same bitmap sets.
+//
+// It is similar to assert.ElementsMatch, except it uses `Bitmap.IsEqual()` to check equality
+// rather than the `==` operator.
+// Bitmap sets cannot be compared via `==` as two 'equal' sets may differ in the number
+// of underlying uint64s, as long as the extra ones are 0.
+func checkSlicesOfBitmapsAreEqual(t *testing.T, expected []Bitmap, other []Bitmap) {
+	assert.Len(t, expected, len(other))
+
+	for _, expectedSet := range expected {
+		foudMatchingSet := false
+		for _, subset := range other {
+			if expectedSet.IsEqual(&subset) {
+				foudMatchingSet = true
+				break
+			}
+		}
+
+		assert.True(t, foudMatchingSet, "Expected to find set matching %s in powerset", expectedSet)
+	}
 }
