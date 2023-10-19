@@ -1,46 +1,110 @@
 package set
 
+import (
+	"math/bits"
+)
+
 // Bitmap is an implementation of a mathematical set atop a bitmap.
 //
 // Its operations are orders of magnitude faster than hash-based sets.
-// However it only supports storing 64-bit integers.
+// However it only supports storing 64-bit unsinged integers.
 //
 // Its memory usage will be proportional to the largest integer stored.
 // As such it will be memory-efficient when the domain of integers is
 // small and the set of values is compact.
 type Bitmap struct {
+	bitmaps []uint64
 }
 
 // NewBitmap initializes a new set.
-func NewBitmap(items ...int64) *Bitmap {
-	return &Bitmap{}
+func NewBitmap(items ...uint64) *Bitmap {
+	// Allocate at least a single uint64
+	return NewBitmapWithCapacity(63, items...)
 }
 
-// NewBitmapWithCapacity initializes a new set with given capacity.
-func NewBitmapWithCapacity(capacity int, items ...int64) *Bitmap {
-	return &Bitmap{}
+// NewBitmapWithCapacity initializes a new set able to store integers up to `upper`.
+//
+// `Upper` is the largest number the bitmap should be able to store. The actually allocated capacity
+// can be slightly larger, as it will be rounded up to the nearest multiple of 64.
+func NewBitmapWithCapacity(upper uint64, items ...uint64) *Bitmap {
+	size := (upper + 1) / 64
+	if (upper+1)%64 != 0 {
+		size++
+	}
+
+	set := &Bitmap{
+		bitmaps: make([]uint64, size),
+	}
+
+	set.Add(items...)
+
+	return set
 }
 
 // Items returns a slice of all items contained in the set.
-func (set *Bitmap) Items() []int64 {
-	return []int64{}
+func (set *Bitmap) Items() []uint64 {
+	out := make([]uint64, 0, set.Size())
+
+	for bitmapIdx, bitmap := range set.bitmaps {
+		mask := uint64(1)
+		for i := 0; i < 64; i++ {
+			if (bitmap & mask) != 0 {
+				out = append(out, uint64(bitmapIdx*64+i))
+			}
+
+			mask = mask << 1
+		}
+	}
+
+	return out
 }
 
 // Size returns the number of items contained in the set.
+//
+// Mind that this operation is O(n) in set.Capacity()
 func (set *Bitmap) Size() int {
-	return 0
+	out := 0
+
+	for _, bitmap := range set.bitmaps {
+		out += bits.OnesCount64(bitmap)
+	}
+
+	return out
 }
 
 // Add adds elements to the set.
-func (set *Bitmap) Add(items ...int64) {
+func (set *Bitmap) Add(items ...uint64) {
+	for _, item := range items {
+		idx, offset := position(item)
+
+		if len(set.bitmaps) <= idx {
+			set.grow(item)
+		}
+
+		mask := (uint64(1) << offset)
+		set.bitmaps[idx] = set.bitmaps[idx] | mask
+	}
 }
 
 // Remove removes elements from the set.
-func (set *Bitmap) Remove(items ...int64) {
+func (set *Bitmap) Remove(items ...uint64) {
+	for _, item := range items {
+		idx, offset := position(item)
+
+		if len(set.bitmaps) <= idx {
+			// Nothing to remove
+			continue
+		}
+
+		// 2^64 - 2, i.e. a uint64 of all 1s except for a zero in the LSB
+		mask := uint64(18446744073709551614)
+		mask = bits.RotateLeft64(mask, offset)
+		set.bitmaps[idx] = set.bitmaps[idx] & mask
+	}
 }
 
 // Contains checks whether all elements are present in the set.
-func (set *Bitmap) Contains(items ...int64) bool {
+func (set *Bitmap) Contains(items ...uint64) bool {
 	return false
 }
 
@@ -119,6 +183,41 @@ func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter *int) {
 }
 
+// Capacity returns the largest integer the bitmap can accommodate.
+func (set *Bitmap) Capacity() uint64 {
+	return uint64(len(set.bitmaps))*64 - 1
+}
+
 func (set Bitmap) String() string {
 	return ""
+}
+
+// grow grows the bitmap so it can accomodate numbers up to `upper`.
+//
+// The actually allocated capacity can be slightly larger as it will be
+// rounded up to the nearest multiple of 64.
+//
+// If the current size is already larger than requested, nothing happens.
+func (set *Bitmap) grow(upper uint64) {
+	if set.Capacity() >= upper {
+		return
+	}
+
+	upper++
+	newSize := upper / 64
+	if upper%64 != 0 {
+		newSize++
+	}
+
+	newBitmaps := make([]uint64, int(newSize)-len(set.bitmaps))
+	set.bitmaps = append(set.bitmaps, newBitmaps...)
+}
+
+// Position returns the index of the int64 in the slice, as well as offset
+// in the int64, where the item is stored.
+func position(item uint64) (int, int) {
+	index := item / 64
+	offset := item % 64
+
+	return int(index), int(offset)
 }
