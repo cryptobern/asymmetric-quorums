@@ -97,6 +97,89 @@ func TestBitmapRemove(t *testing.T) {
 	assert.ElementsMatch(t, set.Items(), []uint64{1, 63})
 }
 
+func TestBitmapContains(t *testing.T) {
+	set := NewBitmap(1, 2, 63, 64, 1024)
+
+	// Existing elements
+	assert.True(t, set.Contains(1))
+	assert.True(t, set.Contains(2))
+	assert.True(t, set.Contains(63, 64, 1024))
+
+	// Missing elements
+	assert.False(t, set.Contains(3))
+	assert.False(t, set.Contains(3, 15, 111))
+
+	// Element outside of allocated range
+	assert.False(t, set.Contains(65535))
+
+	// Mixture of existing and missing elements
+	assert.False(t, set.Contains(1, 2, 3))
+}
+
+func TestBitmapIsEqual(t *testing.T) {
+	// Equal to itself
+	{
+		set := NewBitmap(1, 2, 64)
+		assert.True(t, set.IsEqual(set))
+	}
+
+	// Equal
+	{
+		setA := NewBitmap(1, 2, 64)
+		setB := NewBitmap(1, 2, 64)
+		assert.True(t, setA.IsEqual(setB))
+		assert.True(t, setB.IsEqual(setA))
+	}
+
+	// Not equal, same length
+	{
+		setA := NewBitmap(1, 2, 64, 129, 142, 255, 256)
+		setB := NewBitmap(1, 2, 64, 128, 142, 255, 256)
+		assert.False(t, setA.IsEqual(setB))
+		assert.False(t, setB.IsEqual(setA))
+	}
+
+	// Not equal, setA shorter than setB
+	{
+		setA := NewBitmap(1, 2, 64)
+		setB := NewBitmap(1, 2, 64, 128)
+		assert.False(t, setA.IsEqual(setB))
+		assert.False(t, setB.IsEqual(setA))
+	}
+
+	// Not equal, setA longer than setB
+	{
+		setA := NewBitmap(1, 2, 64, 128)
+		setB := NewBitmap(1, 2, 64)
+		assert.False(t, setA.IsEqual(setB))
+		assert.False(t, setB.IsEqual(setA))
+	}
+}
+
+func TestBitmapUnion(t *testing.T) {
+	setA := NewBitmap(1, 2, 63, 64, 1024)
+	setB := NewBitmap(1, 3, 64, 65, 65535)
+	expected := NewBitmap(1, 2, 3, 63, 64, 65, 1024, 65535)
+
+	union := setA.Union(setB)
+	assert.True(t, union.IsEqual(expected))
+
+	union = setB.Union(setA)
+	assert.True(t, union.IsEqual(expected))
+}
+
+func TestBitmapIntersection(t *testing.T) {
+	setA := NewBitmap(1, 2, 63, 64, 1024)
+	setB := NewBitmap(1, 3, 64, 65, 65535)
+	expected := NewBitmap(1, 64)
+
+	intersection := setA.Intersection(setB)
+	assert.True(t, intersection.IsEqual(expected))
+
+	intersection = setB.Intersection(setA)
+	assert.True(t, intersection.IsEqual(expected))
+}
+
 func TestBitmapGrow(t *testing.T) {
 	set := NewBitmap()
 	assert.Len(t, set.bitmaps, 1)

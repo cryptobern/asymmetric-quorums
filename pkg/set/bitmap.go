@@ -105,21 +105,88 @@ func (set *Bitmap) Remove(items ...uint64) {
 
 // Contains checks whether all elements are present in the set.
 func (set *Bitmap) Contains(items ...uint64) bool {
-	return false
+	for _, item := range items {
+		idx, offset := position(item)
+
+		if len(set.bitmaps) <= idx {
+			return false
+		}
+
+		mask := (uint64(1) << offset)
+		if set.bitmaps[idx]&mask == 0 {
+			return false
+		}
+	}
+
+	return true
+}
+
+// IsEqual returns whether `set` is equal to `other`.
+//
+// Set `A` is equal to set `B` if all items of `A` are contained in `B`, and all items of `B` are contained in `A`.
+func (set *Bitmap) IsEqual(other *Bitmap) bool {
+	longer := set
+	shorter := other
+	if len(set.bitmaps) < len(other.bitmaps) {
+		longer, shorter = shorter, longer
+	}
+
+	// For those uint64 they have in common, any difference implies the sets differ.
+	for i := 0; i < len(shorter.bitmaps); i++ {
+		if longer.bitmaps[i] != shorter.bitmaps[i] {
+			return false
+		}
+	}
+
+	// For those uint64 the longer one has in addition, any '1' bit implies the sets differ.
+	for i := len(shorter.bitmaps); i < len(longer.bitmaps); i++ {
+		if bits.OnesCount64(longer.bitmaps[i]) != 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // Union returns a new set which is the union of `set` and `other`.
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.
 func (set *Bitmap) Union(other *Bitmap) *Bitmap {
-	return NewBitmap()
+	longer := set
+	shorter := other
+	if len(set.bitmaps) < len(other.bitmaps) {
+		longer, shorter = shorter, longer
+	}
+
+	out := NewBitmapWithCapacity(longer.Capacity())
+
+	for i := 0; i < len(shorter.bitmaps); i++ {
+		out.bitmaps[i] = shorter.bitmaps[i] | longer.bitmaps[i]
+	}
+
+	for i := len(shorter.bitmaps); i < len(longer.bitmaps); i++ {
+		out.bitmaps[i] = longer.bitmaps[i]
+	}
+
+	return out
 }
 
 // Intersection returns a new set which is the intersection of `set` and `other`.
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.
 func (set *Bitmap) Intersection(other *Bitmap) *Bitmap {
-	return NewBitmap()
+	longer := set
+	shorter := other
+	if len(set.bitmaps) < len(other.bitmaps) {
+		longer, shorter = shorter, longer
+	}
+
+	out := NewBitmapWithCapacity(shorter.Capacity())
+
+	for i := 0; i < len(shorter.bitmaps); i++ {
+		out.bitmaps[i] = shorter.bitmaps[i] & longer.bitmaps[i]
+	}
+
+	return out
 }
 
 // Difference returns a new set which is the difference of `set` and `other`.
@@ -141,13 +208,6 @@ func (set *Bitmap) SymmetricDifference(other *Bitmap) *Bitmap {
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
 func (set *Bitmap) IsSubsetOf(other *Bitmap) bool {
-	return false
-}
-
-// IsEqual returns whether `set` is equal to `other`.
-//
-// Set `A` is equal to set `B` if all items of `A` are contained in `B`, and all items of `B` are contained in `A`.
-func (set *Bitmap) IsEqual(other *Bitmap) bool {
 	return false
 }
 
