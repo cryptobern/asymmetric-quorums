@@ -17,7 +17,7 @@ func mockHasher(item int, _ hash.Hash64) uint64 {
 	return uint64(item)
 }
 
-func TestHasherInternals(t *testing.T) {
+func TestGenericHasherInternals(t *testing.T) {
 	hashFn := fnv.New64()
 
 	set := NewGeneric[int](mockHasher, 1, 0xFF, 0xFFAA, 0xDEADBEEF, 0x0DEADBEEF2)
@@ -34,7 +34,7 @@ func TestHasherInternals(t *testing.T) {
 
 }
 
-func TestHasher(t *testing.T) {
+func TestGenericHasher(t *testing.T) {
 	// The hash value of a set must depend only on its items, but not on
 	// the order in which they happen to be returned by the hashmap.
 	// The below is not guaranteed to show this, but the chance should be
@@ -65,6 +65,46 @@ func TestHasher(t *testing.T) {
 	assert.NotEqual(t, GenericHasher(set1, fnv.New64()), GenericHasher(*NewGeneric(IntHasher, 22, 44, 66, 88), fnv.New64()))
 }
 
+func TestBitmapHasherInternals(t *testing.T) {
+	hashFn := fnv.New64()
+
+	set := NewBitmap(0, 1, 16, 64)
+
+	hashFn.Write([]byte{
+		0x09,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	})
+	assert.Equal(t, hashFn.Sum64(), BitmapHasher(*set, fnv.New64()))
+}
+
+func TestBitmapHasher(t *testing.T) {
+	set1 := *NewBitmap()
+	set2 := *NewBitmap()
+
+	values := make([]uint64, 1000)
+	for i := 0; i < len(values); i++ {
+		values[i] = uint64(i)
+	}
+
+	set1.Add(values...)
+
+	// Shuffle for good measure. Should really not have any impact on a bitmap-based set though.
+	rand.Shuffle(len(values), func(i, j int) {
+		values[i], values[j] = values[j], values[i]
+	})
+
+	set2.Add(values...)
+
+	// Sanity check that they actually contain the same items
+	assert.ElementsMatch(t, set1.Items(), set2.Items())
+
+	assert.Equal(t, BitmapHasher(set1, fnv.New64()), BitmapHasher(set2, fnv.New64()))
+	assert.NotEqual(t, BitmapHasher(set1, fnv.New64()), BitmapHasher(*NewBitmap(22, 44, 66, 88), fnv.New64()))
+}
+
 func BenchmarkIntHasher(b *testing.B) {
 	// Rather than hashing the same integer b.N times,
 	// we'll hash b.N random integers once each.
@@ -77,7 +117,7 @@ func BenchmarkIntHasher(b *testing.B) {
 	}
 }
 
-func BenchmarkSetHasher(b *testing.B) {
+func BenchmarkGenericHasher(b *testing.B) {
 	// We'll hash a set containing 1000 random integers.
 	set := *NewGeneric(IntHasher, randIntSlice(1000)...)
 	b.ResetTimer()

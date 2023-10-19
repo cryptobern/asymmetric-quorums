@@ -33,6 +33,9 @@ const GuildDomainSeparation = 0x07
 // NestedDomainSeparation specifies the domain separation byte for nested selectors
 const NestedDomainSeparation = 0x08
 
+// BitmapSetDomainSeparation specifies the domain separation byte for bitmap sets.
+const BitmapSetDomainSeparation = 0x09
+
 // ItemHasher hashes an item of type `T` using the provided hash function.
 //
 // It is essential that hash functions are deterministic. That is the output of the hash function
@@ -57,12 +60,13 @@ func IntHasher(item int, hashFn hash.Hash64) uint64 {
 	return hashFn.Sum64()
 }
 
-// GenericHasher hashes sets of any type.
+// GenericHasher hashes generic sets of any type.
 func GenericHasher[T any](item Generic[T], hashFn hash.Hash64) uint64 {
 	innerHashValues := make([]uint64, item.Size())
 	for idx, inner := range item.Items() {
 		innerHashValues[idx] = item.hashItem(inner)
 	}
+
 	// We sort the hash values rather than our items as this allows us to
 	// work with items which cannot be sorted by Go natively.
 	slices.Sort(innerHashValues)
@@ -74,6 +78,25 @@ func GenericHasher[T any](item Generic[T], hashFn hash.Hash64) uint64 {
 	for idx, innerHashValue := range innerHashValues {
 		binary.LittleEndian.PutUint64(buf[idx*8+1:(idx+1)*8+1], innerHashValue)
 	}
+	hashFn.Write(buf)
+
+	return hashFn.Sum64()
+}
+
+// BitmapHasher hashes bitmap sets.
+func BitmapHasher(item Bitmap, hashFn hash.Hash64) uint64 {
+	items := item.Items()
+
+	// No need to sort the items, as the order in which .Items()
+	// produces them is deterministic.
+
+	buf := make([]byte, 8*len(items)+1)
+	buf[0] = BitmapSetDomainSeparation
+
+	for i := 0; i < len(items); i++ {
+		binary.LittleEndian.PutUint64(buf[(i*8)+1:(i+1)*8+1], items[i])
+	}
+
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()
