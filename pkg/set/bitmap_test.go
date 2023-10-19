@@ -180,6 +180,87 @@ func TestBitmapIntersection(t *testing.T) {
 	assert.True(t, intersection.IsEqual(expected))
 }
 
+func TestBitmapDifference(t *testing.T) {
+	setA := NewBitmap(1, 2, 63, 64, 1024)
+	setB := NewBitmap(1, 3, 64, 65, 65535)
+
+	// A \ B
+	{
+		expected := NewBitmap(2, 63, 1024)
+		difference := setA.Difference(setB)
+		assert.True(t, expected.IsEqual(difference))
+	}
+
+	// B \ A
+	{
+		expected := NewBitmap(3, 65, 65535)
+		difference := setB.Difference(setA)
+		assert.True(t, expected.IsEqual(difference))
+	}
+
+}
+
+func TestBitmapSymmetricDifference(t *testing.T) {
+	setA := NewBitmap(1, 2, 63, 64, 1024)
+	setB := NewBitmap(1, 3, 64, 65, 65535)
+	expected := NewBitmap(2, 3, 63, 65, 1024, 65535)
+
+	assert.True(t, setA.SymmetricDifference(setB).IsEqual(expected))
+	assert.True(t, setB.SymmetricDifference(setA).IsEqual(expected))
+
+}
+
+func TestBitmapIsSubsetOf(t *testing.T) {
+	setA := NewBitmap(1, 2, 3, 4, 64, 1024)
+
+	// Proper subset
+	{
+		setB := NewBitmap(2, 64, 1024)
+		assert.True(t, setB.IsSubsetOf(setA))
+	}
+
+	// Equality
+	{
+		setB := NewBitmap(1, 2, 3, 4, 64, 1024)
+		assert.True(t, setA.IsSubsetOf(setB))
+		assert.True(t, setB.IsSubsetOf(setA))
+
+	}
+
+	// Contains surplus elements
+	{
+		setB := NewBitmap(2, 64, 1024, 30000)
+		assert.False(t, setB.IsSubsetOf(setA))
+	}
+
+	// No intersection at all
+	{
+		setB := NewBitmap(0, 30000, 102464535)
+		assert.False(t, setB.IsSubsetOf(setA))
+	}
+
+}
+
+func TestBitmapIsEmpty(t *testing.T) {
+	// Empty set
+	{
+		set := NewBitmap()
+		assert.True(t, set.IsEmpty())
+	}
+
+	// Empty set even if huge capacity
+	{
+		set := NewBitmapWithCapacity(1024)
+		assert.True(t, set.IsEmpty())
+	}
+
+	// Not empty
+	{
+		set := NewBitmap(1, 2, 64, 1024)
+		assert.False(t, set.IsEmpty())
+	}
+}
+
 func TestBitmapGrow(t *testing.T) {
 	set := NewBitmap()
 	assert.Len(t, set.bitmaps, 1)

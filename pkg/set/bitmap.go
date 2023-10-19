@@ -193,7 +193,23 @@ func (set *Bitmap) Intersection(other *Bitmap) *Bitmap {
 //
 // An element is in the difference of sets `A` and `B` if it is present in `A`, but not in `B`.
 func (set *Bitmap) Difference(other *Bitmap) *Bitmap {
-	return NewBitmap()
+	out := NewBitmapWithCapacity(set.Capacity())
+
+	upto := len(set.bitmaps)
+	if len(other.bitmaps) < upto {
+		upto = len(other.bitmaps)
+	}
+
+	for i := 0; i < upto; i++ {
+		// Difference `A \ B` can be calculated as `A & (NOT B)`
+		out.bitmaps[i] = set.bitmaps[i] & (^other.bitmaps[i])
+	}
+
+	for i := upto; i < len(set.bitmaps); i++ {
+		out.bitmaps[i] = set.bitmaps[i]
+	}
+
+	return out
 }
 
 // SymmetricDifference returns the symmetric difference of `set` and `other`.
@@ -201,19 +217,52 @@ func (set *Bitmap) Difference(other *Bitmap) *Bitmap {
 // The symmetric difference of two sets consists of all elements contained in one,
 // but not both, of the sets.
 func (set *Bitmap) SymmetricDifference(other *Bitmap) *Bitmap {
-	return NewBitmap()
+	union := set.Union(other)
+	intersection := set.Intersection(other)
+
+	return union.Difference(intersection)
 }
 
 // IsSubsetOf returns whether `set` is a subset of `other`.
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
 func (set *Bitmap) IsSubsetOf(other *Bitmap) bool {
-	return false
+	upto := len(set.bitmaps)
+	if len(other.bitmaps) < upto {
+		upto = len(other.bitmaps)
+	}
+
+	for i := 0; i < upto; i++ {
+		// A \subset B <=> (A | B) == B
+		// As: If (A | B) == B, then A did not have any bits set which B did not also have set.
+		// Thus: A \subset B
+		if set.bitmaps[i]|other.bitmaps[i] != other.bitmaps[i] {
+			return false
+		}
+	}
+
+	for i := upto; i < len(set.bitmaps); i++ {
+		// If `set` has any elements set in these uint64s then
+		// those elements are certainly not in `other`.
+		if bits.OnesCount64(set.bitmaps[i]) != 0 {
+			return false
+		}
+	}
+
+	return true
 }
 
 // IsEmpty returns true if the set is empty.
 func (set *Bitmap) IsEmpty() bool {
-	return false
+	// Could also be implemented as set.Size() == 0, but this allows an early
+	// exit the moment the first element is found.
+	for i := 0; i < len(set.bitmaps); i++ {
+		if bits.OnesCount64(set.bitmaps[i]) != 0 {
+			return false
+		}
+	}
+
+	return true
 }
 
 // Powerset generates the powerset of `set`.
