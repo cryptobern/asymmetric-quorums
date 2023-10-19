@@ -114,7 +114,7 @@ func TestGenericSymmetricDifference(t *testing.T) {
 
 }
 
-func TestGenericIsSubset(t *testing.T) {
+func TestGenericIsSubsetOf(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
 
 	// Proper subset
