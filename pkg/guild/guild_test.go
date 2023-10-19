@@ -34,7 +34,7 @@ func TestHasherInternals(t *testing.T) {
 	hashFn := fnv.New64()
 	hashFn.Write([]byte{0x07})
 
-	processSetHash := set.GenericHasher(guild.processes, fnv.New64())
+	processSetHash := process.SetHasher(guild.processes, fnv.New64())
 	buf := make([]byte, 8)
 	binary.LittleEndian.PutUint64(buf, processSetHash)
 	hashFn.Write(buf)
@@ -128,7 +128,7 @@ func TestFindToleratedSystem(t *testing.T) {
 
 	system := FindToleratedSystem(*universe, failproneSystem)
 	expected := set.NewGeneric[process.Set](
-		set.GenericHasher[process.Process],
+		process.SetHasher,
 		*process.NewSet(),
 		*process.NewSet(p[4], p[5], p[6], p[7]),
 		*process.NewSet(p[4], p[6], p[7]),
@@ -144,7 +144,7 @@ func TestFindToleratedSystem(t *testing.T) {
 
 	system = FindToleratedSystem(*universe, failproneSystem)
 	expected = set.NewGeneric[process.Set](
-		set.GenericHasher[process.Process],
+		process.SetHasher,
 		*process.NewSet(),
 		*process.NewSet(p[2]),
 		*process.NewSet(p[4]),

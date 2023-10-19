@@ -25,7 +25,7 @@ func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)
 	buf[0] = set.QuorumExplicitDomainSeparation
 
-	processesHash := set.GenericHasher[process.Process](*item.processes, fnv.New64())
+	processesHash := process.SetHasher(*item.processes, fnv.New64())
 	binary.LittleEndian.PutUint64(buf[1:9], processesHash)
 
 	hashFn.Write(buf)
@@ -40,7 +40,7 @@ type Explicit struct {
 
 // New creates a new explicit quorum.
 func New(processes ...process.Process) Explicit {
-	return Explicit{set.NewGeneric(process.Hasher, processes...)}
+	return Explicit{process.NewSet(processes...)}
 }
 
 // IsFulfilled checks whether a quorum is fulfilled by a set of processes.

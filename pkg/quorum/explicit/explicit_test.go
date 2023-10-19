@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func TestHasher(t *testing.T) {
@@ -35,7 +34,7 @@ func TestHasherInternals(t *testing.T) {
 	hashFn.Write([]byte{0x03})
 
 	buf := make([]byte, 8)
-	binary.LittleEndian.PutUint64(buf, set.GenericHasher[process.Process](*quo.processes, fnv.New64()))
+	binary.LittleEndian.PutUint64(buf, process.SetHasher(*quo.processes, fnv.New64()))
 	hashFn.Write(buf)
 
 	assert.Equal(t, hashFn.Sum64(), Hasher(quo, fnv.New64()))
@@ -83,16 +82,16 @@ func TestIsFulfilled(t *testing.T) {
 	quo := New(&proc1, &proc2, &proc3)
 
 	// Subset of quorum
-	assert.False(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2)))
+	assert.False(t, quo.IsFulfilled(process.NewSet(&proc1, &proc2)))
 
 	// Subset of quorum with added unrelated processes
-	assert.False(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2, &proc4)))
+	assert.False(t, quo.IsFulfilled(process.NewSet(&proc1, &proc2, &proc4)))
 
 	// Equal to quorum
-	assert.True(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2, &proc3)))
+	assert.True(t, quo.IsFulfilled(process.NewSet(&proc1, &proc2, &proc3)))
 
 	// Superset of quorum
-	assert.True(t, quo.IsFulfilled(set.NewGeneric[process.Process](process.Hasher, &proc1, &proc2, &proc3, &proc4)))
+	assert.True(t, quo.IsFulfilled(process.NewSet(&proc1, &proc2, &proc3, &proc4)))
 }
 
 func TestContains(t *testing.T) {

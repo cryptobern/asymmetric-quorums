@@ -36,6 +36,9 @@ const NestedDomainSeparation = 0x08
 // BitmapSetDomainSeparation specifies the domain separation byte for bitmap sets.
 const BitmapSetDomainSeparation = 0x09
 
+// ProcessSetDomainSeparation specifies the domain separation byte for process sets.
+const ProcessSetDomainSeparation = 0x0A
+
 // ItemHasher hashes an item of type `T` using the provided hash function.
 //
 // It is essential that hash functions are deterministic. That is the output of the hash function

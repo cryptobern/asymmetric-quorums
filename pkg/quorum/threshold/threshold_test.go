@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func checkedNew(t *testing.T, anyOf int, processes ...process.Process) Threshold {
@@ -44,7 +43,7 @@ func TestHasherInternals(t *testing.T) {
 	})
 
 	buf := make([]byte, 8)
-	binary.LittleEndian.PutUint64(buf, set.GenericHasher(*quo.processes, fnv.New64()))
+	binary.LittleEndian.PutUint64(buf, process.SetHasher(*quo.processes, fnv.New64()))
 	hashFn.Write(buf)
 
 	assert.Equal(t, hashFn.Sum64(), Hasher(quo, fnv.New64()))

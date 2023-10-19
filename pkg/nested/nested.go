@@ -69,7 +69,7 @@ func New(anyOf int, inner ...Expandable) (*Nested, error) {
 
 // Expand recursively expands the nested system into a flat set of explicit sets.
 func (nested *Nested) Expand() *explicit.Set {
-	out := set.NewGeneric[process.Set](set.GenericHasher[process.Process])
+	out := set.NewGeneric[process.Set](process.SetHasher)
 
 	// First expand all our inner (potentially nested) sets, producing one flat
 	// Set[Set[Explicit]].
@@ -79,7 +79,7 @@ func (nested *Nested) Expand() *explicit.Set {
 	for _, inner := range nested.inner.Items() {
 		explicits := inner.Expand()
 
-		explicitsProcesses := *set.NewGeneric[process.Set](set.GenericHasher[process.Process])
+		explicitsProcesses := *set.NewGeneric[process.Set](process.SetHasher)
 		for _, explicit := range explicits.Items() {
 			tmp := explicit.ProcessSet()
 			explicitsProcesses.Add(tmp)
@@ -105,7 +105,7 @@ func (nested *Nested) Expand() *explicit.Set {
 			}
 
 			// Calculate the cartesian union over the subset of cardinalitly `nested.anyOf`
-			union := set.CartesianUnion(subsets...)
+			union := process.SetCartesianUnion(subsets...)
 
 			// And add it to the output
 			out = out.Union(union)

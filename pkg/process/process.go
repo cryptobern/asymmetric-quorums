@@ -22,19 +22,6 @@ type Process interface {
 	fmt.Stringer
 }
 
-// Set is a set of processes.
-type Set = set.Generic[Process]
-
-// NewSet initializes a new `Set`.
-func NewSet(processes ...Process) *Set {
-	return set.NewGeneric(Hasher, processes...)
-}
-
-// NewSetWithCapacity intializes a new `Set` with a capacity hint.
-func NewSetWithCapacity(capacity int, processes ...Process) *Set {
-	return set.NewGenericWithCapacity(Hasher, capacity, processes...)
-}
-
 // Hasher hashes processes.
 func Hasher(item Process, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)

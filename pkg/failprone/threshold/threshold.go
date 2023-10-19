@@ -30,7 +30,7 @@ func Hasher(item Threshold, hashFn hash.Hash64) uint64 {
 
 	binary.LittleEndian.PutUint64(buf[1:9], uint64(item.anyOf))
 
-	processesHash := set.GenericHasher(*item.processes, fnv.New64())
+	processesHash := process.SetHasher(*item.processes, fnv.New64())
 	binary.LittleEndian.PutUint64(buf[9:17], processesHash)
 
 	hashFn.Write(buf)
@@ -52,7 +52,7 @@ func New(anyOf int, processes ...process.Process) (Threshold, error) {
 		return Threshold{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner processes (%d)", anyOf, len(processes))
 	}
 
-	return Threshold{set.NewGeneric(process.Hasher, processes...), anyOf}, nil
+	return Threshold{process.NewSet(processes...), anyOf}, nil
 }
 
 // CanHandle checks whether the failprone set can handle a set of
