@@ -13,12 +13,15 @@ SB_BOUNDED_SEARCHTREE = np.array([0.00050986600399483,0.006707303997245617,0.033
 # Our measurements are in milliseconds
 GOLANG_BRUTEFORCE = np.array([1,98,689,3408,49400,132802,583517]) / 1000.0
 GOLANG_BRUTEFORCE_BETTERSET = np.array([1, 47, 353, 1541, 17276, 59251, 285709]) / 1000.0
+GOLANG_BRUTEFORCE_BITMAPSET = np.array([0.1, 11, 66, 268, 14368, 11915, 60272]) / 1000.0
 
-plt.plot(SERIES, SB_BRUTEFORCE, label="SB Bruteforce")
-plt.plot(SERIES, SB_BRUTEFORCE_OPTIMIZED, label="SB Bruteforce Optimised")
-plt.plot(SERIES, SB_BOUNDED_SEARCHTREE, label="SB Bounded Searchtree")
-plt.plot(SERIES, GOLANG_BRUTEFORCE, label="Golang Bruteforce")
-plt.plot(SERIES, GOLANG_BRUTEFORCE_BETTERSET, label="Golang Bruteforce (better sets)")
+#plt.plot(SERIES, SB_BRUTEFORCE, label="SB Bruteforce", color="blue")
+plt.plot(SERIES, SB_BRUTEFORCE_OPTIMIZED, label="SB Bruteforce Optimised", color="cyan")
+plt.plot(SERIES, SB_BOUNDED_SEARCHTREE, label="SB Bounded Searchtree", color="green")
+
+plt.plot(SERIES, GOLANG_BRUTEFORCE, label="Golang Bruteforce", color="violet")
+plt.plot(SERIES, GOLANG_BRUTEFORCE_BETTERSET, label="Golang Bruteforce (better sets)", color="purple")
+plt.plot(SERIES, GOLANG_BRUTEFORCE_BITMAPSET, label="Golang Bruteforce (bitmap sets)", color="red")
 
 plt.title("Comparison of Python and Golang B3 checker")
 plt.xlabel("Number of processes (sets)")
