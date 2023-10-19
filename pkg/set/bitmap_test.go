@@ -169,6 +169,15 @@ func TestBitmapUnion(t *testing.T) {
 	assert.True(t, union.IsEqual(expected))
 }
 
+func TestBitmapInplaceUnion(t *testing.T) {
+	setA := NewBitmap(1, 2, 63, 64, 1024)
+	setB := NewBitmap(1, 3, 64, 65, 65535)
+	expected := NewBitmap(1, 2, 3, 63, 64, 65, 1024, 65535)
+
+	setA.InplaceUnion(setB)
+	assert.True(t, setA.IsEqual(expected), "Got items %+v", setA.Items())
+}
+
 func TestBitmapIntersection(t *testing.T) {
 	setA := NewBitmap(1, 2, 63, 64, 1024)
 	setB := NewBitmap(1, 3, 64, 65, 65535)
@@ -425,6 +434,20 @@ func BenchmarkBitmapUnion(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		s1.Union(s2)
+	}
+}
+
+func BenchmarkBitmapInplaceUnion(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1Copy := s1
+		s1Copy.InplaceUnion(s2)
 	}
 }
 

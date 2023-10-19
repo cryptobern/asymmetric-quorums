@@ -171,6 +171,24 @@ func (set *Bitmap) Union(other *Bitmap) *Bitmap {
 	return out
 }
 
+// InplaceUnion calculates the union of `set` and `other` in-place, by replacing `set`.
+func (set *Bitmap) InplaceUnion(other *Bitmap) {
+	upto := len(set.bitmaps)
+	if len(other.bitmaps) < upto {
+		upto = len(other.bitmaps)
+	}
+
+	for i := 0; i < upto; i++ {
+		set.bitmaps[i] = set.bitmaps[i] | other.bitmaps[i]
+	}
+
+	// If `set` was the longer of the two we are done, its remaining parts stay untouched.
+	// Otherwise, we have to copy the ones from `other` over.
+	if len(set.bitmaps) < len(other.bitmaps) {
+		set.bitmaps = append(set.bitmaps, other.bitmaps[upto:]...)
+	}
+}
+
 // Intersection returns a new set which is the intersection of `set` and `other`.
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.
