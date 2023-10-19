@@ -392,7 +392,6 @@ func BenchmarkGenericUnion(b *testing.B) {
 	outOf := 10000
 	s1 := genericSetOfSize(items, outOf)
 	s2 := genericSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -407,7 +406,6 @@ func BenchmarkGenericDifference(b *testing.B) {
 	outOf := 10000
 	s1 := genericSetOfSize(items, outOf)
 	s2 := genericSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -422,7 +420,6 @@ func BenchmarkGenericIntersection(b *testing.B) {
 	outOf := 10000
 	s1 := genericSetOfSize(items, outOf)
 	s2 := genericSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -437,7 +434,6 @@ func BenchmarkGenericIsSubsetOf(b *testing.B) {
 	outOf := 10000
 	s1 := genericSetOfSize(items, outOf)
 	s2 := genericSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

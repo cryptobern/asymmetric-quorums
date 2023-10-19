@@ -11,7 +11,6 @@ func BenchmarkMapUnion(b *testing.B) {
 	outOf := 10000
 	s1 := mapSetOfSize(items, outOf)
 	s2 := mapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -26,7 +25,6 @@ func BenchmarkMapDifference(b *testing.B) {
 	outOf := 10000
 	s1 := mapSetOfSize(items, outOf)
 	s2 := mapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -41,7 +39,6 @@ func BenchmarkMapIntersection(b *testing.B) {
 	outOf := 10000
 	s1 := mapSetOfSize(items, outOf)
 	s2 := mapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -56,7 +53,6 @@ func BenchmarkMapIsSubsetOf(b *testing.B) {
 	outOf := 10000
 	s1 := mapSetOfSize(items, outOf)
 	s2 := mapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

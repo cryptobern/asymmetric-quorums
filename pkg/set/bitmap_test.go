@@ -421,7 +421,6 @@ func BenchmarkBitmapUnion(b *testing.B) {
 	outOf := uint64(10000)
 	s1 := bitmapSetOfSize(items, outOf)
 	s2 := bitmapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -436,7 +435,6 @@ func BenchmarkBitmapDifference(b *testing.B) {
 	outOf := uint64(10000)
 	s1 := bitmapSetOfSize(items, outOf)
 	s2 := bitmapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -451,7 +449,6 @@ func BenchmarkBitmapIntersection(b *testing.B) {
 	outOf := uint64(10000)
 	s1 := bitmapSetOfSize(items, outOf)
 	s2 := bitmapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -466,7 +463,6 @@ func BenchmarkBitmapIsSubsetOf(b *testing.B) {
 	outOf := uint64(10000)
 	s1 := bitmapSetOfSize(items, outOf)
 	s2 := bitmapSetOfSize(items, outOf)
-	b.ReportMetric(float64(items), "items/op")
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
