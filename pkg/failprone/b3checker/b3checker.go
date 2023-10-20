@@ -2,6 +2,7 @@
 package b3checker
 
 import (
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -19,11 +20,28 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 	union := process.NewSet()
 	difference := process.NewSet()
 
-	for _, systemA := range asymmetricSystem {
-		for _, systemB := range asymmetricSystem {
-			for _, explicitA := range systemA.FailproneSets.Items() {
+	// Within the loop over every two-tuple of asymmetric systems, there are
+	// four nested loops iterating over the various symmetric failprone systems
+	// of the asymmetric failprone systems.
+	//
+	// Each of these loops will call .Items() on the respective asymmetric failprone system.
+	// Thus, with `n` asymmetric failprone systems, there will be O(n^4) calls to .Items().
+	//
+	// This is a /lot/ of allocations and a lot of CPU time spent, as iterating over asymmetric
+	// systems requires iterating over a hashmap, which is slow.
+	// Thus, we work with a cache such that each asymmetric system's .Items() is called once only.
+
+	asymmetricSystemFailproneSets := make([][]explicit.Explicit, 0, len(asymmetricSystem))
+	for _, system := range asymmetricSystem {
+		asymmetricSystemFailproneSets = append(asymmetricSystemFailproneSets, system.FailproneSets.Items())
+	}
+
+	for _, systemAFailproneSets := range asymmetricSystemFailproneSets {
+		for _, systemBFailproneSets := range asymmetricSystemFailproneSets {
+
+			for _, explicitA := range systemAFailproneSets {
 				setA := explicitA.ProcessSet()
-				for _, explicitB := range systemB.FailproneSets.Items() {
+				for _, explicitB := range systemBFailproneSets {
 					setB := explicitB.ProcessSet()
 
 					// Consider all possible unions of one failprone set of
@@ -32,14 +50,16 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 					union.InplaceUnion(&setA)
 					union.InplaceUnion(&setB)
 
-					// Set of processes needed to completely span the universe
+					// Calculate the set of processes which is needed to
+					// completely span the universe in conjunction with the
+					// union from above.
 					difference.Wipe()
 					difference.InplaceUnion(&universe)
 					difference.InplaceDifference(union)
 
 					// See if there is a set in both symmetric systems which covers
 					// the difference.
-					for _, explicitA := range systemA.FailproneSets.Items() {
+					for _, explicitA := range systemAFailproneSets {
 						setA := explicitA.ProcessSet()
 						if !difference.IsSubsetOf(&setA) {
 							// If setA already doesn't cover the difference then
@@ -47,7 +67,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 							continue
 						}
 
-						for _, explicitB := range systemB.FailproneSets.Items() {
+						for _, explicitB := range systemBFailproneSets {
 							setB := explicitB.ProcessSet()
 							if difference.IsSubsetOf(&setB) {
 								// Intersection of setA and setB covers the difference
