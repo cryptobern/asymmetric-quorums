@@ -5,8 +5,9 @@ coverage.html
 # Compiled binary
 main
 
-# CPU profiles
+# Profiling data
 *.cpuprofile*
+*.memprofile*
 
 # Benchmark results
 *.benchmark*
