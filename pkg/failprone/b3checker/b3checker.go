@@ -12,18 +12,30 @@ import (
 // Every failprone set contained in the asymmetric failprone system must be a
 // subset of the universe.
 func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) bool {
+	// These sets will be used, within the nested loops, with in-place set operations.
+	// This prevents having to allocate a whole lot of new sets (and thus slices),
+	// saving an enormous amount of allocations, a large amount of memory, and cutting
+	// down on runtime as well.
+	union := process.NewSet()
+	difference := process.NewSet()
+
 	for _, systemA := range asymmetricSystem {
 		for _, systemB := range asymmetricSystem {
-			// Consider all possible unions of one failprone set of
-			// systemA and one set of systemB
 			for _, explicitA := range systemA.FailproneSets.Items() {
 				setA := explicitA.ProcessSet()
 				for _, explicitB := range systemB.FailproneSets.Items() {
 					setB := explicitB.ProcessSet()
-					union := setA.Union(&setB)
+
+					// Consider all possible unions of one failprone set of
+					// systemA and one set of systemB
+					union.Wipe()
+					union.InplaceUnion(&setA)
+					union.InplaceUnion(&setB)
 
 					// Set of processes needed to completely span the universe
-					difference := universe.Difference(union)
+					difference.Wipe()
+					difference.InplaceUnion(&universe)
+					difference.InplaceDifference(union)
 
 					// See if there is a set in both symmetric systems which covers
 					// the difference.
@@ -31,7 +43,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 						setA := explicitA.ProcessSet()
 						if !difference.IsSubsetOf(&setA) {
 							// If setA already doesn't cover the difference then
-							// there is need to check further
+							// there is no need to check further
 							continue
 						}
 

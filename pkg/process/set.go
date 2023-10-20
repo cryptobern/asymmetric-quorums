@@ -105,7 +105,7 @@ func (processSet *Set) InplaceUnion(other *Set) {
 	processSet.inner.InplaceUnion(&other.inner)
 }
 
-// Intersection calcualtes the intersection of `set` and `other`.
+// Intersection calculates the intersection of `set` and `other`.
 func (processSet *Set) Intersection(other *Set) *Set {
 	inner := processSet.inner.Intersection(&other.inner)
 	return &Set{*inner}
@@ -115,6 +115,12 @@ func (processSet *Set) Intersection(other *Set) *Set {
 func (processSet *Set) Difference(other *Set) *Set {
 	inner := processSet.inner.Difference(&other.inner)
 	return &Set{*inner}
+}
+
+// InplaceDifference calculates the difference of `set` and `other` 
+// in-place, by modifying `set`.
+func (processSet *Set) InplaceDifference(other *Set) {
+	processSet.inner.InplaceDifference(&other.inner)
 }
 
 // IsSubsetOf checks if `set` is a subset of `other`.
