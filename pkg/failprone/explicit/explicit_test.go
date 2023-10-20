@@ -79,7 +79,7 @@ func TestProcessSet(t *testing.T) {
 
 	processSet := failProne.ProcessSet()
 
-	assert.True(t, (&processSet).IsEqual(process.NewFrozenSet(proc1, proc2)))
+	assert.True(t, processSet.IsEqual(process.NewFrozenSet(proc1, proc2)))
 }
 
 func TestCanHandle(t *testing.T) {

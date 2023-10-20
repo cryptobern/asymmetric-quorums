@@ -82,7 +82,7 @@ func (nested *Nested) Expand() *explicit.Set {
 		explicitsProcesses := *set.NewGeneric[process.Set](process.SetHasher)
 		for _, explicit := range explicits.Items() {
 			tmp := explicit.ProcessSet()
-			explicitsProcesses.Add(tmp)
+			explicitsProcesses.Add(*tmp)
 		}
 
 		flattendedInner.Add(explicitsProcesses)

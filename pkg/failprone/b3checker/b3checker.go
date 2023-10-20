@@ -47,8 +47,8 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 					// Consider all possible unions of one failprone set of
 					// systemA and one set of systemB
 					union.Wipe()
-					union.InplaceUnion(&setA)
-					union.InplaceUnion(&setB)
+					union.InplaceUnion(setA)
+					union.InplaceUnion(setB)
 
 					// Calculate the set of processes which is needed to
 					// completely span the universe in conjunction with the
@@ -61,7 +61,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 					// the difference.
 					for _, explicitA := range systemAFailproneSets {
 						setA := explicitA.ProcessSet()
-						if !difference.IsSubsetOf(&setA) {
+						if !difference.IsSubsetOf(setA) {
 							// If setA already doesn't cover the difference then
 							// there is no need to check further
 							continue
@@ -69,7 +69,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 
 						for _, explicitB := range systemBFailproneSets {
 							setB := explicitB.ProcessSet()
-							if difference.IsSubsetOf(&setB) {
+							if difference.IsSubsetOf(setB) {
 								// Intersection of setA and setB covers the difference
 								return false
 							}
