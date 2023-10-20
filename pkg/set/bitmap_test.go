@@ -176,6 +176,8 @@ func TestBitmapInplaceUnion(t *testing.T) {
 
 	setA.InplaceUnion(setB)
 	assert.True(t, setA.IsEqual(expected), "Got items %+v", setA.Items())
+	// setB should not have been modified
+	assert.True(t, setB.IsEqual(NewBitmap(1, 3, 64, 65, 65535)))
 }
 
 func TestBitmapIntersection(t *testing.T) {
@@ -188,6 +190,32 @@ func TestBitmapIntersection(t *testing.T) {
 
 	intersection = setB.Intersection(setA)
 	assert.True(t, intersection.IsEqual(expected))
+}
+
+func TestBitmapInplaceIntersection(t *testing.T) {
+	// setA is shorter
+	{
+		setA := NewBitmap(1, 2, 63, 64, 1024)
+		setB := NewBitmap(1, 3, 64, 65, 65535)
+		expected := NewBitmap(1, 64)
+
+		setA.InplaceIntersection(setB)
+		assert.True(t, setA.IsEqual(expected))
+		// setB should not have been changed
+		assert.True(t, setB.IsEqual(NewBitmap(1, 3, 64, 65, 65535)))
+	}
+
+	// setA is longer
+	{
+		setA := NewBitmap(1, 3, 64, 65, 65535)
+		setB := NewBitmap(1, 2, 63, 64, 1024)
+		expected := NewBitmap(1, 64)
+
+		setA.InplaceIntersection(setB)
+		assert.True(t, setA.IsEqual(expected))
+		// setB should not have been changed
+		assert.True(t, setB.IsEqual(NewBitmap(1, 2, 63, 64, 1024)))
+	}
 }
 
 func TestBitmapDifference(t *testing.T) {
@@ -206,6 +234,33 @@ func TestBitmapDifference(t *testing.T) {
 		expected := NewBitmap(3, 65, 65535)
 		difference := setB.Difference(setA)
 		assert.True(t, expected.IsEqual(difference))
+	}
+
+}
+
+func TestBitmapInplaceDifference(t *testing.T) {
+	// A \ B
+	{
+		setA := NewBitmap(1, 2, 63, 64, 1024)
+		setB := NewBitmap(1, 3, 64, 65, 65535)
+		expected := NewBitmap(2, 63, 1024)
+
+		setA.InplaceDifference(setB)
+		assert.True(t, setA.IsEqual(expected))
+		// setB should not have been changed
+		assert.True(t, setB.IsEqual(NewBitmap(1, 3, 64, 65, 65535)))
+	}
+
+	// B \ A
+	{
+		setA := NewBitmap(1, 2, 63, 64, 1024)
+		setB := NewBitmap(1, 3, 64, 65, 65535)
+		expected := NewBitmap(3, 65, 65535)
+
+		setB.InplaceDifference(setA)
+		assert.True(t, setB.IsEqual(expected))
+		// setA should not have been changed
+		assert.True(t, setA.IsEqual(NewBitmap(1, 2, 63, 64, 1024)))
 	}
 
 }
@@ -444,10 +499,13 @@ func BenchmarkBitmapInplaceUnion(b *testing.B) {
 	s1 := bitmapSetOfSize(items, outOf)
 	s2 := bitmapSetOfSize(items, outOf)
 
+	s1Data := make([]uint64, len(s1.bitmaps))
+	copy(s1Data, s1.bitmaps)
+
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		s1Copy := s1
-		s1Copy.InplaceUnion(s2)
+		s1.InplaceUnion(s2)
+		copy(s1.bitmaps, s1Data)
 	}
 }
 
@@ -465,6 +523,24 @@ func BenchmarkBitmapDifference(b *testing.B) {
 	}
 }
 
+func BenchmarkBitmapInplaceDifference(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+
+	s1Data := make([]uint64, len(s1.bitmaps))
+	copy(s1Data, s1.bitmaps)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.InplaceDifference(s2)
+		copy(s1.bitmaps, s1Data)
+	}
+}
+
 func BenchmarkBitmapIntersection(b *testing.B) {
 	// Fairly arbitrary choice of using 1000 elements out of 10000,
 	// so there will be some overlap but not a lot.
@@ -476,6 +552,24 @@ func BenchmarkBitmapIntersection(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		s1.Intersection(s2)
+	}
+}
+
+func BenchmarkBitmapInplaceIntersection(b *testing.B) {
+	// Fairly arbitrary choice of using 1000 elements out of 10000,
+	// so there will be some overlap but not a lot.
+	items := uint64(1000)
+	outOf := uint64(10000)
+	s1 := bitmapSetOfSize(items, outOf)
+	s2 := bitmapSetOfSize(items, outOf)
+
+	s1Data := make([]uint64, len(s1.bitmaps))
+	copy(s1Data, s1.bitmaps)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		s1.InplaceIntersection(s2)
+		copy(s1.bitmaps, s1Data)
 	}
 }
 

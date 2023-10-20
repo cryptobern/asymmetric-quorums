@@ -171,7 +171,7 @@ func (set *Bitmap) Union(other *Bitmap) *Bitmap {
 	return out
 }
 
-// InplaceUnion calculates the union of `set` and `other` in-place, by replacing `set`.
+// InplaceUnion calculates the union of `set` and `other` in-place, by modifying `set`.
 func (set *Bitmap) InplaceUnion(other *Bitmap) {
 	upto := len(set.bitmaps)
 	if len(other.bitmaps) < upto {
@@ -208,6 +208,24 @@ func (set *Bitmap) Intersection(other *Bitmap) *Bitmap {
 	return out
 }
 
+// InplaceIntersection calculates the intersection of `set` and `other` in-place, by modifying `set`.
+func (set *Bitmap) InplaceIntersection(other *Bitmap) {
+	upto := len(set.bitmaps)
+	if len(other.bitmaps) < upto {
+		upto = len(other.bitmaps)
+	}
+
+	for i := 0; i < upto; i++ {
+		set.bitmaps[i] = set.bitmaps[i] & other.bitmaps[i]
+	}
+
+	// If `set` was the longer of the two, we have to set all its trailing
+	// uint64s to zero.
+	for i := upto; i < len(set.bitmaps); i++ {
+		set.bitmaps[i] = 0
+	}
+}
+
 // Difference returns a new set which is the difference of `set` and `other`.
 //
 // An element is in the difference of sets `A` and `B` if it is present in `A`, but not in `B`.
@@ -229,6 +247,18 @@ func (set *Bitmap) Difference(other *Bitmap) *Bitmap {
 	}
 
 	return out
+}
+
+// InplaceDifference calculates the difference of `set` and `other` in-place, by modifying `set`.
+func (set *Bitmap) InplaceDifference(other *Bitmap) {
+	upto := len(set.bitmaps)
+	if len(other.bitmaps) < upto {
+		upto = len(other.bitmaps)
+	}
+
+	for i := 0; i < upto; i++ {
+		set.bitmaps[i] = set.bitmaps[i] & (^other.bitmaps[i])
+	}
 }
 
 // SymmetricDifference returns the symmetric difference of `set` and `other`.
