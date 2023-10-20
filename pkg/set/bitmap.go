@@ -157,6 +157,17 @@ func (set *Bitmap) IsEqual(other *Bitmap) bool {
 	return true
 }
 
+// Wipe removes all elements stored in the set.
+//
+// This is much more efficient than `set.Remove(set.Items()...)`.
+// It will not, however, free up memory. This is on purpose to prevent
+// subsequent reallocations.
+func (set *Bitmap) Wipe() {
+	for i := 0; i < len(set.bitmaps); i++ {
+		set.bitmaps[i] = 0
+	}
+}
+
 // Union returns a new set which is the union of `set` and `other`.
 //
 // An element is in the union of two sets if it is present in at least one of the two sets.

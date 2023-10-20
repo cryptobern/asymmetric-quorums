@@ -132,6 +132,11 @@ func (processSet *Set) IsEqual(other *Set) bool {
 	return processSet.inner.IsEqual(&other.inner)
 }
 
+// Wipe removes all processes from the set.
+func (processSet *Set) Wipe() {
+	processSet.inner.Wipe()
+}
+
 // Size returns the set's size.
 func (processSet *Set) Size() int {
 	return processSet.inner.Size()

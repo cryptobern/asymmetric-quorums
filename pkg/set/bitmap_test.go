@@ -157,6 +157,14 @@ func TestBitmapIsEqual(t *testing.T) {
 	}
 }
 
+func TestBitmapWipe(t *testing.T) {
+	set := NewBitmap(1, 2, 64, 1024)
+	set.Wipe()
+
+	assert.True(t, set.IsEmpty())
+	assert.Equal(t, 17, len(set.bitmaps))
+}
+
 func TestBitmapUnion(t *testing.T) {
 	setA := NewBitmap(1, 2, 63, 64, 1024)
 	setB := NewBitmap(1, 3, 64, 65, 65535)
