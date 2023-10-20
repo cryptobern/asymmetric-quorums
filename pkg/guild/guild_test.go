@@ -18,18 +18,18 @@ import (
 
 func TestNewSet(t *testing.T) {
 	guilds := []Guild{
-		{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})},
-		{*process.NewSet(&process.TestProcess{ManualID: process.ID(2)})},
+		{*process.NewFrozenSet(&process.TestProcess{ManualID: process.ID(1)})},
+		{*process.NewFrozenSet(&process.TestProcess{ManualID: process.ID(2)})},
 	}
 	set := NewSet(guilds...)
 
 	assert.Equal(t, 2, set.Size())
-	assert.True(t, set.Contains(Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})}))
-	assert.False(t, set.Contains(Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(42)})}))
+	assert.True(t, set.Contains(Guild{*process.NewFrozenSet(&process.TestProcess{ManualID: process.ID(1)})}))
+	assert.False(t, set.Contains(Guild{*process.NewFrozenSet(&process.TestProcess{ManualID: process.ID(42)})}))
 }
 
 func TestHasherInternals(t *testing.T) {
-	guild := Guild{*process.NewSet(&process.TestProcess{ManualID: process.ID(1)})}
+	guild := Guild{*process.NewFrozenSet(&process.TestProcess{ManualID: process.ID(1)})}
 
 	hashFn := fnv.New64()
 	hashFn.Write([]byte{0x07})
@@ -59,11 +59,13 @@ func TestFind(t *testing.T) {
 			for _, id := range testCase.faultyProcesses {
 				faulty.Add(processes[id])
 			}
+			faulty.Freeze()
 
 			expectedGuild := process.NewSet()
 			for _, id := range testCase.guildProcesses {
 				expectedGuild.Add(processes[id])
 			}
+			expectedGuild.Freeze()
 
 			guild := Find(universe, *faulty, failproneSystem)
 
@@ -129,12 +131,12 @@ func TestFindToleratedSystem(t *testing.T) {
 	system := FindToleratedSystem(*universe, failproneSystem)
 	expected := set.NewGeneric[process.Set](
 		process.SetHasher,
-		*process.NewSet(),
-		*process.NewSet(p[4], p[5], p[6], p[7]),
-		*process.NewSet(p[4], p[6], p[7]),
-		*process.NewSet(p[5], p[6], p[7]),
-		*process.NewSet(p[6], p[7]),
-		*process.NewSet(p[7]),
+		*process.NewFrozenSet(),
+		*process.NewFrozenSet(p[4], p[5], p[6], p[7]),
+		*process.NewFrozenSet(p[4], p[6], p[7]),
+		*process.NewFrozenSet(p[5], p[6], p[7]),
+		*process.NewFrozenSet(p[6], p[7]),
+		*process.NewFrozenSet(p[7]),
 	)
 
 	assert.True(t, expected.IsEqual(system), "Expected %s == %s", expected.String(), system.String())
@@ -145,10 +147,10 @@ func TestFindToleratedSystem(t *testing.T) {
 	system = FindToleratedSystem(*universe, failproneSystem)
 	expected = set.NewGeneric[process.Set](
 		process.SetHasher,
-		*process.NewSet(),
-		*process.NewSet(p[2]),
-		*process.NewSet(p[4]),
-		*process.NewSet(p[5]),
+		*process.NewFrozenSet(),
+		*process.NewFrozenSet(p[2]),
+		*process.NewFrozenSet(p[4]),
+		*process.NewFrozenSet(p[5]),
 	)
 
 	assert.True(t, expected.IsEqual(system), "Expected %s == %s", expected.String(), system.String())
@@ -245,7 +247,7 @@ func dataLuca() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	}
 
 	// Remove the placeholder P0 process
-	universe := process.NewSet(p[1:]...)
+	universe := process.NewFrozenSet(p[1:]...)
 
 	return p, universe, failProneSystem
 }
@@ -291,7 +293,7 @@ func dataCT19() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	}
 
 	// Remove the placeholder P0 process
-	universe := process.NewSet(p[1:]...)
+	universe := process.NewFrozenSet(p[1:]...)
 
 	return p, universe, failProneSystem
 }

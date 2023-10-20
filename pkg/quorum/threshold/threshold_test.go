@@ -82,15 +82,15 @@ func TestIsFulfilled(t *testing.T) {
 	quorum := checkedNew(t, 3, processes...)
 
 	// Less than 3
-	subset := process.NewSet(processes[0], processes[3])
+	subset := process.NewFrozenSet(processes[0], processes[3])
 	assert.False(t, quorum.IsFulfilled(subset))
 
 	// Exactly 3
-	subset = process.NewSet(processes[0], processes[2], processes[3])
+	subset = process.NewFrozenSet(processes[0], processes[2], processes[3])
 	assert.True(t, quorum.IsFulfilled(subset))
 
 	// More than 3
-	subset = process.NewSet(processes...)
+	subset = process.NewFrozenSet(processes...)
 	assert.True(t, quorum.IsFulfilled(subset))
 }
 

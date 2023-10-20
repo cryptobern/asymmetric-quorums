@@ -63,6 +63,7 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 				newlyExcluded.Add(process)
 			}
 		}
+		newlyExcluded.Freeze()
 
 		excluded = *excluded.Union(newlyExcluded)
 		guildCandidate = guildCandidate.Difference(newlyExcluded)
@@ -95,7 +96,7 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 	}
 
 	if toleratedSystem.IsEmpty() {
-		toleratedSystem.Add(*process.NewSet())
+		toleratedSystem.Add(*process.NewFrozenSet())
 	}
 
 	return toleratedSystem

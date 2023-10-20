@@ -33,7 +33,7 @@ func (vector *Vector) NativeUniverse() process.Set {
 		out[idx] = &proc
 	}
 
-	return *process.NewSet(out...)
+	return *process.NewFrozenSet(out...)
 }
 
 func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) system.ExplicitAsymmetric {

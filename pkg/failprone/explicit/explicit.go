@@ -40,7 +40,7 @@ type Explicit struct {
 
 // New creates a new explicit failprone set.
 func New(processes ...process.Process) Explicit {
-	return Explicit{process.NewSet(processes...)}
+	return Explicit{process.NewFrozenSet(processes...)}
 }
 
 // CanHandle checks whether the failprone set can handle a set of

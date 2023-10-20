@@ -472,6 +472,37 @@ func TestBitmapCapacity(t *testing.T) {
 	}
 }
 
+func TestBitmapFreeze(t *testing.T) {
+	set := NewBitmap(1, 2, 3)
+	other := NewBitmap(4, 5, 6)
+
+	set.Freeze()
+	assert.True(t, set.IsFrozen())
+
+	assert.Panics(t, func() {
+		set.InplaceDifference(other)
+	})
+
+	assert.Panics(t, func() {
+		set.InplaceUnion(other)
+	})
+
+	assert.Panics(t, func() {
+		set.InplaceIntersection(other)
+	})
+
+	assert.Panics(t, func() {
+		set.Add(5)
+	})
+
+	assert.Panics(t, func() {
+		set.Remove(7)
+	})
+
+	set.Unfreeze()
+	assert.False(t, set.IsFrozen())
+}
+
 func BenchmarkBitmapAdd(b *testing.B) {
 	set := NewBitmap()
 	for i := 0; i < b.N; i++ {

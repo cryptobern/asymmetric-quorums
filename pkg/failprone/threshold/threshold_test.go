@@ -87,22 +87,22 @@ func TestCanHandle(t *testing.T) {
 	failProne := checkedNew(t, 2, procs[0], procs[1], procs[4], procs[5])
 
 	// {0}, 1-subset of failprone set
-	assert.True(t, failProne.CanHandle(process.NewSet(procs[0])))
+	assert.True(t, failProne.CanHandle(process.NewFrozenSet(procs[0])))
 
 	// {1, 4}, 2-subset of failprone set
-	assert.True(t, failProne.CanHandle(process.NewSet(procs[1], procs[4])))
+	assert.True(t, failProne.CanHandle(process.NewFrozenSet(procs[1], procs[4])))
 
 	// {0, 1, 4}, subset but too large
-	assert.False(t, failProne.CanHandle(process.NewSet(procs[0], procs[1], procs[4])))
+	assert.False(t, failProne.CanHandle(process.NewFrozenSet(procs[0], procs[1], procs[4])))
 
 	// {0, 1, 4, 5}, equal to set
-	assert.False(t, failProne.CanHandle(process.NewSet(procs[0], procs[1], procs[4], procs[5])))
+	assert.False(t, failProne.CanHandle(process.NewFrozenSet(procs[0], procs[1], procs[4], procs[5])))
 
 	// {1, 4, 2}, 2-subset of failprone set but contains outside process
-	assert.False(t, failProne.CanHandle(process.NewSet(procs[1], procs[4], procs[2])))
+	assert.False(t, failProne.CanHandle(process.NewFrozenSet(procs[1], procs[4], procs[2])))
 
 	// {2, 3}, 2-subset of outside processes
-	assert.False(t, failProne.CanHandle(process.NewSet(procs[1], procs[4], procs[2])))
+	assert.False(t, failProne.CanHandle(process.NewFrozenSet(procs[1], procs[4], procs[2])))
 
 }
 

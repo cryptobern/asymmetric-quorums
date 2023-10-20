@@ -50,7 +50,7 @@ func New(anyOf int, processes ...process.Process) (Threshold, error) {
 		return Threshold{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner processes (%d)", anyOf, len(processes))
 	}
 
-	return Threshold{process.NewSet(processes...), anyOf}, nil
+	return Threshold{process.NewFrozenSet(processes...), anyOf}, nil
 }
 
 // IsFulfilled checks whether an quorum is fulfilled by a set of processes.

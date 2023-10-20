@@ -115,7 +115,7 @@ func ct19Example1(t *testing.T) (process.Set, system.ExplicitAsymmetric) {
 	}
 
 	// Drop placeholder process
-	universe := *process.NewSet(p[1:]...)
+	universe := *process.NewFrozenSet(p[1:]...)
 
 	return universe, asymmetricSystem
 }
@@ -141,7 +141,8 @@ func ct19Example2(t *testing.T) (process.Set, system.ExplicitAsymmetric) {
 	}
 
 	// Drop placeholder process
-	universe := *process.NewSet(p[1:]...)
+	universe := *process.NewFrozenSet(p[1:]...)
+	universe.Freeze()
 
 	return universe, asymmetricSystem
 }

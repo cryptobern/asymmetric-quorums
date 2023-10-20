@@ -56,6 +56,8 @@ type Set struct {
 	inner set.Bitmap
 }
 
+// TODO tests for `process.Set` type
+
 // NewSet initializes a new `Set`.
 func NewSet(processes ...Process) *Set {
 	// len(processes) is a lower bound for the capacity, as process IDs might not be sequential.
@@ -68,6 +70,14 @@ func NewSet(processes ...Process) *Set {
 	set.Add(ids...)
 
 	return &Set{*set}
+}
+
+// NewFrozenSet initializes a new `Set` and marks it as read-only.
+func NewFrozenSet(processes ...Process) *Set {
+	processSet := NewSet(processes...)
+	processSet.Freeze()
+
+	return processSet
 }
 
 // NewSetWithCapacity intializes a new `Set` with a capacity hint.
@@ -87,6 +97,12 @@ func (processSet *Set) Add(processes ...Process) {
 func (processSet *Set) Union(other *Set) *Set {
 	inner := processSet.inner.Union(&other.inner)
 	return &Set{*inner}
+}
+
+// InplaceUnion calculates the union of `set` and `other` in-place
+// by modifying `set`.
+func (processSet *Set) InplaceUnion(other *Set) {
+	processSet.inner.InplaceUnion(&other.inner)
 }
 
 // Intersection calcualtes the intersection of `set` and `other`.
@@ -173,4 +189,21 @@ func (processSet *Set) Items() []Process {
 
 func (processSet *Set) String() string {
 	return processSet.inner.String()
+}
+
+// Freeze marks the process set as read-only.
+//
+// Any operation which would mutate a read-only process set will panic.
+func (processSet *Set) Freeze() {
+	processSet.inner.Freeze()
+}
+
+// Unfreeze marks a process set as read-write.
+func (processSet *Set) Unfreeze() {
+	processSet.inner.Unfreeze()
+}
+
+// IsFrozen checks whether the process set is read-only.
+func (processSet *Set) IsFrozen() bool {
+	return processSet.inner.IsFrozen()
 }

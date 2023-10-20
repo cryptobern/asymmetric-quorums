@@ -15,6 +15,7 @@ import (
 // small and the set of values is compact.
 type Bitmap struct {
 	bitmaps []uint64
+	frozen  bool
 }
 
 // NewBitmap initializes a new set.
@@ -75,6 +76,10 @@ func (set *Bitmap) Size() int {
 
 // Add adds elements to the set.
 func (set *Bitmap) Add(items ...uint64) {
+	if set.frozen {
+		panic("Set is frozen")
+	}
+
 	for _, item := range items {
 		idx, offset := position(item)
 
@@ -89,6 +94,10 @@ func (set *Bitmap) Add(items ...uint64) {
 
 // Remove removes elements from the set.
 func (set *Bitmap) Remove(items ...uint64) {
+	if set.frozen {
+		panic("Set is frozen")
+	}
+
 	for _, item := range items {
 		idx, offset := position(item)
 
@@ -173,6 +182,10 @@ func (set *Bitmap) Union(other *Bitmap) *Bitmap {
 
 // InplaceUnion calculates the union of `set` and `other` in-place, by modifying `set`.
 func (set *Bitmap) InplaceUnion(other *Bitmap) {
+	if set.frozen {
+		panic("Set is frozen")
+	}
+
 	upto := len(set.bitmaps)
 	if len(other.bitmaps) < upto {
 		upto = len(other.bitmaps)
@@ -210,6 +223,10 @@ func (set *Bitmap) Intersection(other *Bitmap) *Bitmap {
 
 // InplaceIntersection calculates the intersection of `set` and `other` in-place, by modifying `set`.
 func (set *Bitmap) InplaceIntersection(other *Bitmap) {
+	if set.frozen {
+		panic("Set is frozen")
+	}
+
 	upto := len(set.bitmaps)
 	if len(other.bitmaps) < upto {
 		upto = len(other.bitmaps)
@@ -251,6 +268,10 @@ func (set *Bitmap) Difference(other *Bitmap) *Bitmap {
 
 // InplaceDifference calculates the difference of `set` and `other` in-place, by modifying `set`.
 func (set *Bitmap) InplaceDifference(other *Bitmap) {
+	if set.frozen {
+		panic("Set is frozen")
+	}
+
 	upto := len(set.bitmaps)
 	if len(other.bitmaps) < upto {
 		upto = len(other.bitmaps)
@@ -378,6 +399,23 @@ func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) boo
 // Capacity returns the largest integer the bitmap can accommodate.
 func (set *Bitmap) Capacity() uint64 {
 	return uint64(len(set.bitmaps))*64 - 1
+}
+
+// Freeze marks the bitmap as read-only.
+//
+// Any operation which would mutate a read-only bitmap will panic.
+func (set *Bitmap) Freeze() {
+	set.frozen = true
+}
+
+// Unfreeze marks a bitmap as read-write.
+func (set *Bitmap) Unfreeze() {
+	set.frozen = false
+}
+
+// IsFrozen returns whether the bitmap is read-only.
+func (set *Bitmap) IsFrozen() bool {
+	return set.frozen
 }
 
 func (set Bitmap) String() string {

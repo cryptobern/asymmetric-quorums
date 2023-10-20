@@ -40,7 +40,7 @@ type Explicit struct {
 
 // New creates a new explicit quorum.
 func New(processes ...process.Process) Explicit {
-	return Explicit{process.NewSet(processes...)}
+	return Explicit{process.NewFrozenSet(processes...)}
 }
 
 // IsFulfilled checks whether a quorum is fulfilled by a set of processes.
