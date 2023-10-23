@@ -188,6 +188,29 @@ func TestFindToleratedSystemWithTestVectors(t *testing.T) {
 	}
 }
 
+func BenchmarkFindToleratedSystem(b *testing.B) {
+	// We use one of Sabine Brunner's systems as a source of a 'reasonably complex' system.
+	jsonSystem, err := parser.ParseAsymmetricSystem("benchmark.json")
+	if !assert.NoError(b, err) {
+		assert.FailNow(b, "Unable to load benchmark JSON")
+	}
+
+	// Expand system
+	nativeSystem, _ := jsonSystem.ToNative(nil)
+	expandedSystem := make(system.ExplicitAsymmetric)
+	universe := process.NewSet()
+	for id, symmetricSystem := range nativeSystem {
+		expandedSystem[id] = symmetricSystem.ToExplicit()
+		// Populate universe while we're at it
+		universe.Add(&process.TestProcess{ManualID: id})
+	}
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = FindToleratedSystem(*universe, expandedSystem)
+	}
+}
+
 // Test data based on sample system in Luca's paper, p15
 func dataLuca() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	// Sample system starts counting processes at 1. We inject a "fake" P0
