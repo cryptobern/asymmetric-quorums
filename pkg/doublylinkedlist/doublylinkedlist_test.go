@@ -70,14 +70,27 @@ func TestNewDoublyLinkedList(t *testing.T) {
 func TestDoublyLinkedListAppend(t *testing.T) {
 	list := New[int]()
 
-	list.Append(1)
+	// Call with no arguments
+	it := list.Append()
+	assert.ElementsMatch(t, []int{}, list.Items())
+	assert.Equal(t, list.first, it.item)
+
+	it = list.Append(1)
 	assert.ElementsMatch(t, []int{1}, list.Items())
+	assert.Equal(t, 1, it.Value())
 
-	list.Append(2, 4)
+	// Another call with no arguments, for good measure.
+	it = list.Append()
+	assert.ElementsMatch(t, []int{1}, list.Items())
+	assert.Equal(t, 1, it.Value())
+
+	it = list.Append(2, 4)
 	assert.ElementsMatch(t, []int{1, 2, 4}, list.Items())
+	assert.Equal(t, 4, it.Value())
 
-	list.Append(4, 8, 16)
+	it = list.Append(4, 8, 16)
 	assert.ElementsMatch(t, []int{1, 2, 4, 4, 8, 16}, list.Items())
+	assert.Equal(t, 16, it.Value())
 }
 
 func TestDoublyLinkedListIterator(t *testing.T) {

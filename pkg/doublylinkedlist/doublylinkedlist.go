@@ -36,7 +36,12 @@ func New[T any](items ...T) DoublyLinkedList[T] {
 }
 
 // Append adds items to the list.
-func (list *DoublyLinkedList[T]) Append(values ...T) {
+//
+// Items are added in the order in which they are passed to the method.
+//
+// The returned iterator will point to the last item which was added, i.e.
+// the last item of the `values` slice if it is non-empty.
+func (list *DoublyLinkedList[T]) Append(values ...T) Iterator[T] {
 	for _, value := range values {
 		newItem := item[T]{
 			value: value,
@@ -53,6 +58,11 @@ func (list *DoublyLinkedList[T]) Append(values ...T) {
 	}
 
 	list.size += len(values)
+
+	return Iterator[T]{
+		list: list,
+		item: list.last.previous,
+	}
 }
 
 // Size returns the number of elements in the list.
