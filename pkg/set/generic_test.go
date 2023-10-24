@@ -441,6 +441,15 @@ func BenchmarkGenericIsSubsetOf(b *testing.B) {
 	}
 }
 
+func BenchmarkGenericItems(b *testing.B) {
+	s := genericSetOfSize(1000, 10000)
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		s.Items()
+	}
+}
+
 func genericSetOfSize(size int, upper int) *Generic[int] {
 	set := NewGeneric[int](IntHasher)
 
