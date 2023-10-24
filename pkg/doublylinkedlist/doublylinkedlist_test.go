@@ -113,6 +113,25 @@ func TestDoublyLinkedListIterator(t *testing.T) {
 	}
 }
 
+func TestDoublyLinkedListSize(t *testing.T) {
+	list := New[int]()
+	assert.Equal(t, 0, list.Size())
+
+	list.Append(1, 2, 4)
+	assert.Equal(t, 3, list.Size())
+
+	list.Append(4, 8)
+	assert.Equal(t, 5, list.Size())
+
+	// Remove two elements
+	it := list.Iterator()
+	it.Next()
+	it.Remove()
+	it.Next()
+	it.Remove()
+	assert.Equal(t, 3, list.Size())
+}
+
 func TestIteratorIteration(t *testing.T) {
 	values := []int{1, 2, 4, 8, 16}
 	list := New(values...)

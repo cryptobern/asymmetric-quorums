@@ -125,6 +125,10 @@ func (it *Iterator[T]) Next() bool {
 //
 // Will panic if the iterator is not pointing at an element of the list.
 func (it *Iterator[T]) Remove() {
+	if it.item.isGuard {
+		panic("Iterator has moved past end of list")
+	}
+
 	predecessor := it.item.previous
 	successor := it.item.next
 	predecessor.next = successor
@@ -132,6 +136,7 @@ func (it *Iterator[T]) Remove() {
 
 	// Move iterator to previous element
 	it.item = predecessor
+	it.list.size--
 }
 
 // Value returns the item the iterator is pointing to.
