@@ -86,10 +86,17 @@ func NewSetWithCapacity(capacity int, processes ...Process) *Set {
 	return NewSet(processes...)
 }
 
-// Add adds a process to the set.
+// Add adds processes to the set.
 func (processSet *Set) Add(processes ...Process) {
 	for _, proc := range processes {
 		processSet.inner.Add(uint64(proc.ID()))
+	}
+}
+
+// AddIDs adds processes to the set using their IDs.
+func (processSet *Set) AddIDs(ids ...ID) {
+	for _, id := range ids {
+		processSet.inner.Add(uint64(id))
 	}
 }
 
@@ -117,7 +124,7 @@ func (processSet *Set) Difference(other *Set) *Set {
 	return &Set{*inner}
 }
 
-// InplaceDifference calculates the difference of `set` and `other` 
+// InplaceDifference calculates the difference of `set` and `other`
 // in-place, by modifying `set`.
 func (processSet *Set) InplaceDifference(other *Set) {
 	processSet.inner.InplaceDifference(&other.inner)
@@ -193,6 +200,16 @@ func (processSet *Set) Items() []Process {
 
 	for idx := 0; idx < len(out); idx++ {
 		out[idx] = &TestProcess{ManualID: ID(processIDs[idx])}
+	}
+
+	return out
+}
+
+// ItemIDs returns the unique IDs of processes contained in the set.
+func (processSet *Set) ItemIDs() []ID {
+	out := make([]ID, 0, processSet.Size())
+	for _, id := range processSet.inner.Items() {
+		out = append(out, ID(id))
 	}
 
 	return out

@@ -55,18 +55,19 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 	for {
 		// NewlyExcluded := {p \in G : Excluded \not \in F_i^*}
 		newlyExcluded := process.NewSet()
-		for _, process := range guildCandidate.Items() {
-			failproneSystem := asymmetricFailproneSystem[process.ID()]
+		for _, processID := range guildCandidate.ItemIDs() {
+			failproneSystem := asymmetricFailproneSystem[processID]
 			// If process can't handle currently excluded processes not being
 			// part of the guild, we'll have to exclude it as well.
 			if !failproneSystem.CanHandle(&excluded) {
-				newlyExcluded.Add(process)
+				newlyExcluded.AddIDs(processID)
 			}
 		}
 		newlyExcluded.Freeze()
 
 		excluded = *excluded.Union(newlyExcluded)
-		guildCandidate = guildCandidate.Difference(newlyExcluded)
+
+		guildCandidate.InplaceDifference(newlyExcluded)
 
 		if newlyExcluded.IsEmpty() {
 			// If no new ones were excluded, the system is stable
