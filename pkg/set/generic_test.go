@@ -7,17 +7,14 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/doublylinkedlist"
 )
 
 func TestGenericNew(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3)
 
-	expected := map[uint64]int{
-		set.hashItem(1): 1,
-		set.hashItem(2): 2,
-		set.hashItem(3): 3,
-	}
-	assert.Equal(t, expected, set.items)
+	expectedItems := doublylinkedlist.New(1, 2, 3)
+	assert.Equal(t, expectedItems, set.items)
 }
 
 func TestGenericSize(t *testing.T) {
@@ -46,18 +43,22 @@ func TestGenericAdd(t *testing.T) {
 	assert.ElementsMatch(t, []int{1, 2, 3}, set.Items())
 }
 
-func TestGenericDelete(t *testing.T) {
+func TestGenericRemove(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
+	assert.Equal(t, 4, set.items.Size())
 
 	set.Remove(1)
 	assert.ElementsMatch(t, []int{2, 3, 4}, set.Items())
+	assert.Equal(t, 3, set.items.Size())
 
 	set.Remove(2, 3)
 	assert.ElementsMatch(t, []int{4}, set.Items())
+	assert.Equal(t, 1, set.items.Size())
 
 	// Removing non-existant item should be fine.
 	set.Remove(4, 5, 6)
 	assert.ElementsMatch(t, []int{}, set.Items())
+	assert.Equal(t, 0, set.items.Size())
 }
 
 func TestGenericContains(t *testing.T) {

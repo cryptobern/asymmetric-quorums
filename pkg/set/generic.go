@@ -8,6 +8,8 @@ import (
 	"math"
 	"math/bits"
 	"strings"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/doublylinkedlist"
 )
 
 // Generic is an implementation of a mathematical set atop a hash map.
@@ -15,9 +17,13 @@ import (
 // It supports any type of items, but requires the user to provide a method by
 // which those items can be hashed.
 //
-// A set ensures uniqueness of its contents, and does not provide any ordering guarantees.
+// A set ensures uniqueness of its contents. This implementation sacrifice some
+// performance (50% to 80%) of set operations (union, difference, intersections)
+// in order to provide a guaranteed iteration order, as well as much-improved
+// (-80%) performance when iterating over its items.
 type Generic[T any] struct {
-	items  map[uint64]T
+	lookup map[uint64]doublylinkedlist.Iterator[T]
+	items  doublylinkedlist.DoublyLinkedList[T]
 	hash   hash.Hash64
 	hasher ItemHasher[T]
 }
@@ -38,7 +44,8 @@ func NewGeneric[T any](hasher ItemHasher[T], items ...T) *Generic[T] {
 // See [New] for more details.
 func NewGenericWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...T) *Generic[T] {
 	set := Generic[T]{
-		items:  make(map[uint64]T, capacity),
+		lookup: make(map[uint64]doublylinkedlist.Iterator[T], capacity),
+		items:  doublylinkedlist.New[T](),
 		hash:   fnv.New64(),
 		hasher: hasher,
 	}
@@ -55,10 +62,11 @@ func NewGenericWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...
 
 // Items returns a slice of all items contained in the set.
 func (set *Generic[T]) Items() []T {
-	items := make([]T, 0, len(set.items))
+	items := make([]T, 0, len(set.lookup))
 
-	for _, item := range set.items {
-		items = append(items, item)
+	it := set.items.Iterator()
+	for it.Next() {
+		items = append(items, it.Value())
 	}
 
 	return items
@@ -66,7 +74,7 @@ func (set *Generic[T]) Items() []T {
 
 // Size returns the number of items contained in the set.
 func (set *Generic[T]) Size() int {
-	return len(set.items)
+	return len(set.lookup)
 }
 
 // Add adds elements to the set.
@@ -79,14 +87,22 @@ func (set *Generic[T]) Add(items ...T) {
 
 // directAdd adds an element if its hash value is known already.
 func (set *Generic[T]) directAdd(item T, hashValue uint64) {
-	set.items[hashValue] = item
+	if _, ok := set.lookup[hashValue]; !ok {
+		// Only add item to doubly linked list if it does not exist yet
+		it := set.items.Append(item)
+		set.lookup[hashValue] = it
+	}
 }
 
 // Remove removes elements from the set.
 func (set *Generic[T]) Remove(items ...T) {
 	for _, item := range items {
 		hashValue := set.hashItem(item)
-		delete(set.items, hashValue)
+
+		if it, ok := set.lookup[hashValue]; ok {
+			it.Remove()
+		}
+		delete(set.lookup, hashValue)
 	}
 }
 
@@ -94,7 +110,7 @@ func (set *Generic[T]) Remove(items ...T) {
 func (set *Generic[T]) Contains(items ...T) bool {
 	for _, item := range items {
 		hashValue := set.hashItem(item)
-		_, ok := set.items[hashValue]
+		_, ok := set.lookup[hashValue]
 
 		if !ok {
 			return false
@@ -106,7 +122,7 @@ func (set *Generic[T]) Contains(items ...T) bool {
 // containsWithHash checks whether items for all the given hash values are present in the set.
 func (set *Generic[T]) containsWithHash(hashValues ...uint64) bool {
 	for _, hashValue := range hashValues {
-		_, ok := set.items[hashValue]
+		_, ok := set.lookup[hashValue]
 
 		if !ok {
 			return false
@@ -129,12 +145,12 @@ func (set *Generic[T]) Union(other *Generic[T]) *Generic[T] {
 
 	out := NewGenericWithCapacity(set.hasher, capacity)
 
-	for hashValue, item := range set.items {
-		out.directAdd(item, hashValue)
+	for hashValue, item := range set.lookup {
+		out.directAdd(item.Value(), hashValue)
 	}
 
-	for hashValue, item := range other.items {
-		out.directAdd(item, hashValue)
+	for hashValue, item := range other.lookup {
+		out.directAdd(item.Value(), hashValue)
 	}
 
 	return out
@@ -154,9 +170,9 @@ func (set *Generic[T]) Intersection(other *Generic[T]) *Generic[T] {
 
 	out := NewGenericWithCapacity(set.hasher, capacity)
 
-	for hashValue, item := range set.items {
+	for hashValue, item := range set.lookup {
 		if other.containsWithHash(hashValue) {
-			out.directAdd(item, hashValue)
+			out.directAdd(item.Value(), hashValue)
 		}
 	}
 
@@ -176,9 +192,9 @@ func (set *Generic[T]) Difference(other *Generic[T]) *Generic[T] {
 
 	out := NewGenericWithCapacity(set.hasher, capacity)
 
-	for hashValue, item := range set.items {
+	for hashValue, item := range set.lookup {
 		if !other.containsWithHash(hashValue) {
-			out.directAdd(item, hashValue)
+			out.directAdd(item.Value(), hashValue)
 		}
 	}
 
@@ -201,7 +217,7 @@ func (set *Generic[T]) SymmetricDifference(other *Generic[T]) *Generic[T] {
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
 func (set *Generic[T]) IsSubsetOf(other *Generic[T]) bool {
-	for hashValue := range set.items {
+	for hashValue := range set.lookup {
 		if !other.containsWithHash(hashValue) {
 			return false
 		}
@@ -214,12 +230,12 @@ func (set *Generic[T]) IsSubsetOf(other *Generic[T]) bool {
 //
 // Set `A` is equal to set `B` if all items of `A` are contained in `B`, and all items of `B` are contained in `A`.
 func (set *Generic[T]) IsEqual(other *Generic[T]) bool {
-	if len(set.items) != len(other.items) {
+	if len(set.lookup) != len(other.lookup) {
 		return false
 	}
 
 	// At this point lengths are equal, so we can just compare one's items with the other's.
-	for hashValue := range set.items {
+	for hashValue := range set.lookup {
 		if !other.containsWithHash(hashValue) {
 			return false
 		}
@@ -230,7 +246,7 @@ func (set *Generic[T]) IsEqual(other *Generic[T]) bool {
 
 // IsEmpty returns true if the set is empty.
 func (set *Generic[T]) IsEmpty() bool {
-	return len(set.items) == 0
+	return len(set.lookup) == 0
 }
 
 // Powerset generates the powerset of `set`.
@@ -241,7 +257,7 @@ func (set *Generic[T]) Powerset() *[]Generic[T] {
 	// Reason is that one otherwise runs into an 'instantiation cycle' due to generics.
 	// *Set[*Set[int]] is a legitmate type, but *Set[*Set[T]] is not.
 
-	powersetLength := int(math.Pow(2, float64(len(set.items))))
+	powersetLength := int(math.Pow(2, float64(len(set.lookup))))
 	out := make([]Generic[T], 0, powersetLength)
 
 	// We simply collect all elements. Mind that a closure captures its variables from scope.
@@ -273,11 +289,11 @@ func (set *Generic[T]) PowersetIterator(process func(subset *Generic[T]) bool) {
 //
 // See [PowersetIterator] for more details.
 func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic[T]) bool, sizeFilter *int) {
-	powersetLength := uint(math.Pow(2, float64(len(set.items))))
+	powersetLength := uint(math.Pow(2, float64(len(set.lookup))))
 
-	keys := make([]T, 0, len(set.items))
-	for _, key := range set.items {
-		keys = append(keys, key)
+	keys := make([]T, 0, len(set.lookup))
+	for _, key := range set.lookup {
+		keys = append(keys, key.Value())
 	}
 
 	for subsetIdx := uint(0); subsetIdx < powersetLength; subsetIdx++ {
