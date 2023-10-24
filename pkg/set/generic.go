@@ -72,6 +72,13 @@ func (set *Generic[T]) Items() []T {
 	return items
 }
 
+// Iterator returns a stateful iterator which can be used to iterate over items.
+//
+// See [doublylinkedlist.Iterator] for more information.
+func (set *Generic[T]) Iterator() doublylinkedlist.Iterator[T] {
+	return set.items.Iterator()
+}
+
 // Size returns the number of items contained in the set.
 func (set *Generic[T]) Size() int {
 	return len(set.lookup)

@@ -22,7 +22,9 @@ func NewExplicitSymmetric(failproneSets ...explicit.Explicit) ExplicitSymmetric 
 // A failprone system can handle a set of processes being faulty if the set of
 // faulty processes is a subset of any of its the failprone sets.
 func (system *ExplicitSymmetric) CanHandle(faulty *process.Set) bool {
-	for _, failproneSet := range system.FailproneSets.Items() {
+	it := system.FailproneSets.Iterator()
+	for it.Next() {
+		failproneSet := it.Value()
 		if failproneSet.CanHandle(faulty) {
 			return true
 		}

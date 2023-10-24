@@ -33,6 +33,31 @@ func TestGenericItems(t *testing.T) {
 	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.Items())
 }
 
+func TestGenericIterator(t *testing.T) {
+	set := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
+	it := set.Iterator()
+
+	assert.True(t, it.Next())
+	assert.Equal(t, 1, it.Value())
+
+	assert.True(t, it.Next())
+	assert.Equal(t, 2, it.Value())
+
+	assert.True(t, it.Next())
+	assert.Equal(t, 3, it.Value())
+
+	assert.True(t, it.Next())
+	assert.Equal(t, 4, it.Value())
+
+	assert.True(t, it.Next())
+	assert.Equal(t, 5, it.Value())
+
+	assert.True(t, it.Next())
+	assert.Equal(t, 6, it.Value())
+
+	assert.False(t, it.Next())
+}
+
 func TestGenericAdd(t *testing.T) {
 	set := NewGeneric[int](IntHasher)
 
