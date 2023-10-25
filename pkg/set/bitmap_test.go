@@ -507,6 +507,10 @@ func TestBitmapFreeze(t *testing.T) {
 		set.Remove(7)
 	})
 
+	assert.Panics(t, func() {
+		set.Wipe()
+	})
+
 	set.Unfreeze()
 	assert.False(t, set.IsFrozen())
 }

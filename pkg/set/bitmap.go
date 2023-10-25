@@ -163,6 +163,10 @@ func (set *Bitmap) IsEqual(other *Bitmap) bool {
 // It will not, however, free up memory. This is on purpose to prevent
 // subsequent reallocations.
 func (set *Bitmap) Wipe() {
+	if set.frozen {
+		panic("Set is frozen")
+	}
+
 	for i := 0; i < len(set.bitmaps); i++ {
 		set.bitmaps[i] = 0
 	}
