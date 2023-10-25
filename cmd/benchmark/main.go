@@ -10,6 +10,7 @@ import (
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -107,6 +108,12 @@ func timeB3CheckOfSBSystems() {
 		durations[fmt.Sprintf("%s.check_b3", systemID)] = time.Now().Sub(now)
 
 		log.Printf("B3: %v", b3Result)
+
+		log.Println("Constructing tolerated system")
+
+		now = time.Now()
+		_ = guild.FindToleratedSystem(*universe, expandedSystem)
+		durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now)
 	}
 
 	for key, time := range durations {
