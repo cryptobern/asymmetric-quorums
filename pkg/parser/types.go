@@ -91,9 +91,16 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 	asymmetricSystem.AssignNumericalIDsToProcesses(*lookup)
 
 	for _, process := range asymmetricSystem.Processes {
-		native := process.FailproneSystem.ToNative()
-		symmetricSystem := system.NewSymmetric(native)
-		out[process.PubKey.ID()] = symmetricSystem
+		if process.FailproneSystem.isEmpty {
+			// Process specifies a quorum system instead of a failprone system,
+			// so we'll construct the canonical failprone system.
+			nativeQuorum := process.QuorumSystem.ToNative()
+			_ = nativeQuorum
+		} else {
+			native := process.FailproneSystem.ToNative()
+			symmetricSystem := system.NewSymmetric(native)
+			out[process.PubKey.ID()] = symmetricSystem
+		}
 	}
 
 	return out, *lookup
@@ -113,6 +120,7 @@ func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses
 // Process is the specification of a single process in the system.
 type Process struct {
 	PubKey          Identity
+	QuorumSystem    Selector
 	FailproneSystem Selector
 }
 
@@ -126,6 +134,19 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return err
 	}
+
+	// If the failprone system is empty, the quorum system must not be.
+	// In this case Selector.UnmarshalJSON will have unmarshaled the FailproneSystem
+	// but set its isEmpty flag, while QuorumSystem will not have been unmarshaled and
+	// thus be left as its null object.
+	// The case processCopy.QuorumSystem.isEmpty is not possible due to the JSON specification
+	// but left in for robustness too.
+	var nullSelector Selector
+	if processCopy.FailproneSystem.isEmpty &&
+		(processCopy.QuorumSystem == nullSelector || processCopy.QuorumSystem.isEmpty) {
+		return fmt.Errorf("If failprone system is empty, quorum system must be present")
+	}
+
 	*process = Process(processCopy)
 
 	return nil
@@ -136,6 +157,7 @@ func (process *Process) AssignProcessIDs(lookup ProcessIdentityMap) {
 	process.PubKey.id = lookup.GetFromIdentity(process.PubKey)
 
 	process.FailproneSystem.AssignProcessIDs(lookup)
+	process.QuorumSystem.AssignProcessIDs(lookup)
 }
 
 // Selector is a selection of processes in the universe.
@@ -146,6 +168,7 @@ func (process *Process) AssignProcessIDs(lookup ProcessIdentityMap) {
 type Selector struct {
 	threshold *ThresholdSelector
 	explicit  *ExplicitSelector
+	isEmpty   bool
 }
 
 // ToNative turns the parsed structure into a native selector type.
@@ -164,10 +187,33 @@ func (selector *Selector) ToNative() failprone.Failprone {
 
 // UnmarshalJSON deserializes a JSON string into an instance of FailproneSystem.
 func (selector *Selector) UnmarshalJSON(b []byte) error {
+	// Try parsing as an empty selector. If we don't do this then
+	// the first of the two cases below will happily Unmarshal the
+	// data into a null object of the respective type, which is less
+	// convenient to handle than if we can explicity note down that this happened.
+	//
+	// The actual key and value types of the map don't matter, except
+	// they should not cover any of the other valid options. So e.g. a
+	// map[string][]int would be a bad idea as it'd cover ExplicitSelector.
+	var empty map[string]string
+	err := json.Unmarshal(b, &empty)
+	if err == nil {
+		// For sanity purposes we still ensure it's empty though
+		if len(empty) != 0 {
+			panic("Not-empty selector matched empty selector")
+		}
+
+		selector.isEmpty = true
+		selector.explicit = nil
+		selector.threshold = nil
+		return nil
+	}
+
 	// Try parsing as a threshold selector
 	var threshold ThresholdSelector
-	err := json.Unmarshal(b, &threshold)
+	err = json.Unmarshal(b, &threshold)
 	if err == nil {
+		selector.isEmpty = false
 		selector.threshold = &threshold
 		selector.explicit = nil
 		return nil
@@ -177,6 +223,7 @@ func (selector *Selector) UnmarshalJSON(b []byte) error {
 	var explicit ExplicitSelector
 	err = json.Unmarshal(b, &explicit)
 	if err == nil {
+		selector.isEmpty = false
 		selector.explicit = &explicit
 		selector.threshold = nil
 		return nil

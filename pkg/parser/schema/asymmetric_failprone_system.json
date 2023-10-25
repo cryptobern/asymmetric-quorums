@@ -12,6 +12,7 @@
 	"$defs": {
 		"process": {
 			"type": "object",
+			"$comment": "QuorumSystem is not required, unless FailProneSystem is the empty system. That validation is handled in the parser.",
 			"required": ["PubKey", "FailProneSystem"],
 			"additionalProperties": false,
 			"properties": {
@@ -19,6 +20,13 @@
 					"$ref": "#/$defs/identity"
 				},
 				"FailProneSystem": {
+					"anyOf": [
+						{ "$ref": "#/$defs/explicit_selector" },
+						{ "$ref": "#/$defs/threshold_selector" },
+						{ "$ref": "#/$defs/empty_object" }
+					]
+				},
+				"QuorumSystem": {
 					"anyOf": [
 						{ "$ref": "#/$defs/explicit_selector" },
 						{ "$ref": "#/$defs/threshold_selector" }
@@ -63,6 +71,11 @@
 
 		"identity": {
 			"type": ["string", "integer"]
+		},
+
+		"empty_object": {
+			"type": ["object"],
+			"additionalProperties": false
 		}
 	}
 }

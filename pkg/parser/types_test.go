@@ -19,7 +19,7 @@ func TestSystemConfigurationUnmarshal(t *testing.T) {
 	data := `
 {
 	"Foo": [{"PubKey": "1", "FailProneSystem": [[1, 2]]}],
-	"Bar": [{"PubKey": "2", "FailProneSystem": [[1, 2]]}]
+	"Bar": [{"PubKey": "2", "QuorumSystem": [[1, 2]]}]
 }
 	`
 	err := json.Unmarshal([]byte(data), &config)
@@ -82,7 +82,9 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
   {"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
   {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
   {"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
-  {"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
+  {"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}},
+  {"PubKey" : "6", "FailProneSystem": {}, "QuorumSystem": [[1,4,6],[1,5,6],[2,4,6],[2,5,6]]},
+  {"PubKey" : "7", "FailProneSystem": {}, "QuorumSystem": {"select": 2, "out-of":[2,4,5]}}
 ]
 	`
 	err := json.Unmarshal([]byte(data), &asymSystem)
@@ -96,6 +98,8 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			&Identity{Identity: "3", id: 3},
 			&Identity{Identity: "4", id: 4},
 			&Identity{Identity: "5", id: 5},
+			&Identity{Identity: "6", id: 6},
+			&Identity{Identity: "7", id: 7},
 		}
 
 		expected := system.Asymmetric{
@@ -119,59 +123,162 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			5: system.NewSymmetric(
 				checkedThreshold(t, 2, p[2], p[4]),
 			),
+			6: system.NewSymmetric(
+				checkedNested(t, 1,
+					explicit.New(p[2], p[3], p[5], p[7]),
+					explicit.New(p[2], p[3], p[4], p[7]),
+					explicit.New(p[1], p[3], p[5], p[7]),
+					explicit.New(p[1], p[3], p[4], p[7]),
+				),
+			),
+			7: system.NewSymmetric(
+				checkedNested(t, 1,
+					explicit.New(p[1], p[3], p[5], p[6], p[7]),
+					explicit.New(p[1], p[3], p[4], p[6], p[7]),
+					explicit.New(p[1], p[2], p[3], p[6], p[7]),
+				),
+			),
 		}
 
-		assert.True(t, expected.Equal(&native), "Expected asymmetric system\n%+v to be equal to\n%+v", native, expected)
+		if !assert.True(t, expected.Equal(&native), "Did not get expected asymmetric system") {
+			for id := range expected {
+				want := expected[id]
+				got, ok := native[id]
+				if !ok {
+					t.Logf("Symmetric system for process %d is missing", id)
+				} else if !want.Equal(&got) {
+					t.Logf("Symmetric systems for process %d differ.\nWant: %s\nGot: %s", id, want, got)
+				}
+			}
+		}
 	}
 }
 
-func TestProcessUnmarshal(t *testing.T) {
+func TestProcessUnmarshalThresholdSystem(t *testing.T) {
 	// Threshold failprone system
-	var process Process
-	data := `{"PubKey": "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}}`
-	err := json.Unmarshal([]byte(data), &process)
+	{
+		var process Process
+		data := `{"PubKey": "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}}`
+		err := json.Unmarshal([]byte(data), &process)
 
-	if assert.NoError(t, err) {
-		assert.Nil(t, process.FailproneSystem.explicit)
+		if assert.NoError(t, err) {
+			assert.Nil(t, process.FailproneSystem.explicit)
 
-		assert.Equal(t, idFromString("1"), process.PubKey)
-		assert.Equal(t, 1, process.FailproneSystem.threshold.Select)
-		assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.FailproneSystem.threshold.OutOfProcesses)
+			assert.Equal(t, idFromString("1"), process.PubKey)
+			assert.Equal(t, 1, process.FailproneSystem.threshold.Select)
+			assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.FailproneSystem.threshold.OutOfProcesses)
+		}
 	}
 
 	// Explicit failprone system
-	process = Process{}
-	data = `{"PubKey": "2", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
-	err = json.Unmarshal([]byte(data), &process)
+	{
+		process := Process{}
+		data := `{"PubKey": "2", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
+		err := json.Unmarshal([]byte(data), &process)
 
-	if assert.NoError(t, err) {
-		assert.Nil(t, process.FailproneSystem.threshold)
+		if assert.NoError(t, err) {
+			assert.Nil(t, process.FailproneSystem.threshold)
 
-		assert.Equal(t, idFromString("2"), process.PubKey)
-		assert.Equal(
-			t,
-			[][]Identity{
-				idsFromInts([]int{1, 4}),
-				idsFromInts([]int{1, 5}),
-				idsFromInts([]int{2, 4}),
-				idsFromInts([]int{2, 5}),
-			},
-			process.FailproneSystem.explicit.ProcessSets,
-		)
+			assert.Equal(t, idFromString("2"), process.PubKey)
+			assert.Equal(
+				t,
+				[][]Identity{
+					idsFromInts([]int{1, 4}),
+					idsFromInts([]int{1, 5}),
+					idsFromInts([]int{2, 4}),
+					idsFromInts([]int{2, 5}),
+				},
+				process.FailproneSystem.explicit.ProcessSets,
+			)
+		}
 	}
 
 	// Pubkey is an integer
-	process = Process{}
-	data = `{"PubKey": 3, "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
-	err = json.Unmarshal([]byte(data), &process)
+	{
+		process := Process{}
+		data := `{"PubKey": 3, "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]}`
+		err := json.Unmarshal([]byte(data), &process)
 
-	if assert.NoError(t, err) {
-		assert.Equal(t, idFromString("3"), process.PubKey)
+		if assert.NoError(t, err) {
+			assert.Equal(t, idFromString("3"), process.PubKey)
+		}
 	}
-
 }
 
-func TestProcessToNative(t *testing.T) {
+func TestProcessUnmarshalQuorumSystem(t *testing.T) {
+	// Threshold quorum system
+	{
+		var process Process
+		data := `{"PubKey": "1", "QuorumSystem": {"select": 1, "out-of":[2,3,4,5]}, "FailProneSystem": {}}`
+		err := json.Unmarshal([]byte(data), &process)
+
+		if assert.NoError(t, err) {
+			assert.Nil(t, process.FailproneSystem.explicit)
+
+			assert.Equal(t, idFromString("1"), process.PubKey)
+			assert.Equal(t, 1, process.QuorumSystem.threshold.Select)
+			assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.QuorumSystem.threshold.OutOfProcesses)
+		}
+	}
+
+	// Explicit quorum system
+	{
+		process := Process{}
+		data := `{"PubKey": "2", "QuorumSystem": [[1,4],[1,5],[2,4],[2,5]], "FailProneSystem": {}}`
+		err := json.Unmarshal([]byte(data), &process)
+
+		if assert.NoError(t, err) {
+			assert.Nil(t, process.QuorumSystem.threshold)
+
+			assert.Equal(t, idFromString("2"), process.PubKey)
+			assert.Equal(
+				t,
+				[][]Identity{
+					idsFromInts([]int{1, 4}),
+					idsFromInts([]int{1, 5}),
+					idsFromInts([]int{2, 4}),
+					idsFromInts([]int{2, 5}),
+				},
+				process.QuorumSystem.explicit.ProcessSets,
+			)
+		}
+	}
+
+	// Pubkey is an integer
+	{
+		process := Process{}
+		data := `{"PubKey": 3, "QuorumSystem": [[1,4],[1,5],[2,4],[2,5]], "FailProneSystem": {}}`
+		err := json.Unmarshal([]byte(data), &process)
+
+		if assert.NoError(t, err) {
+			assert.Equal(t, idFromString("3"), process.PubKey)
+		}
+	}
+}
+
+func TestProcessUnmarshalInvalidInput(t *testing.T) {
+	// Empty failprone system but no quorum system present
+	{
+		var process Process
+		data := `{"PubKey": "1", "FailProneSystem": {}}`
+		err := json.Unmarshal([]byte(data), &process)
+
+		assert.Error(t, err)
+	}
+
+	// Empty failprone system and empty quorum system.
+	// Theoretically this is prevented by the JSON specification, but
+	// is also handled by the parser in the interest of defensive coding.
+	{
+		var process Process
+		data := `{"PubKey": "1", "FailProneSystem": {}, "QuorumSystem": {}}`
+		err := json.Unmarshal([]byte(data), &process)
+
+		assert.Error(t, err)
+	}
+}
+
+func TestProcessAssignProcessIDs(t *testing.T) {
 	p := []Identity{
 		{Identity: "0", id: 0},
 		{Identity: "1", id: 0},
@@ -181,49 +288,99 @@ func TestProcessToNative(t *testing.T) {
 		{Identity: "5", id: 0},
 	}
 
-	jsonProcess := Process{
-		PubKey: idFromInt(0),
-		FailproneSystem: Selector{
-			threshold: &ThresholdSelector{
-				Select:         2,
-				OutOfProcesses: []Identity{p[1], p[2], p[3]},
-				OutOfThresholdSelectors: []ThresholdSelector{
-					{Select: 1, OutOfProcesses: []Identity{p[4], p[5]}},
-				},
-			}},
+	// Process with failprone system
+	{
+		jsonProcess := Process{
+			PubKey: idFromInt(0),
+			FailproneSystem: Selector{
+				threshold: &ThresholdSelector{
+					Select:         2,
+					OutOfProcesses: []Identity{p[1], p[2], p[3]},
+					OutOfThresholdSelectors: []ThresholdSelector{
+						{Select: 1, OutOfProcesses: []Identity{p[4], p[5]}},
+					},
+				}},
+		}
+
+		lookup := ProcessIdentityMap{
+			"0": 10,
+			"1": 20,
+			"2": 30,
+			"3": 40,
+			"4": 50,
+			"5": 60,
+		}
+		jsonProcess.AssignProcessIDs(lookup)
+
+		assert.Equal(t, process.ID(10), jsonProcess.PubKey.id)
+		assert.Equal(t,
+			process.ID(20),
+			jsonProcess.FailproneSystem.threshold.OutOfProcesses[0].id,
+		)
+		assert.Equal(t,
+			process.ID(30),
+			jsonProcess.FailproneSystem.threshold.OutOfProcesses[1].id,
+		)
+		assert.Equal(t,
+			process.ID(40),
+			jsonProcess.FailproneSystem.threshold.OutOfProcesses[2].id,
+		)
+		assert.Equal(t,
+			process.ID(50),
+			jsonProcess.FailproneSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[0].id,
+		)
+		assert.Equal(t,
+			process.ID(60),
+			jsonProcess.FailproneSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[1].id,
+		)
 	}
 
-	lookup := ProcessIdentityMap{
-		"0": 10,
-		"1": 20,
-		"2": 30,
-		"3": 40,
-		"4": 50,
-		"5": 60,
-	}
-	jsonProcess.AssignProcessIDs(lookup)
+	// Process with quorum system
+	{
+		jsonProcess := Process{
+			PubKey: idFromInt(0),
+			QuorumSystem: Selector{
+				threshold: &ThresholdSelector{
+					Select:         2,
+					OutOfProcesses: []Identity{p[1], p[2], p[3]},
+					OutOfThresholdSelectors: []ThresholdSelector{
+						{Select: 1, OutOfProcesses: []Identity{p[4], p[5]}},
+					},
+				}},
+		}
 
-	assert.Equal(t, process.ID(10), jsonProcess.PubKey.id)
-	assert.Equal(t,
-		process.ID(20),
-		jsonProcess.FailproneSystem.threshold.OutOfProcesses[0].id,
-	)
-	assert.Equal(t,
-		process.ID(30),
-		jsonProcess.FailproneSystem.threshold.OutOfProcesses[1].id,
-	)
-	assert.Equal(t,
-		process.ID(40),
-		jsonProcess.FailproneSystem.threshold.OutOfProcesses[2].id,
-	)
-	assert.Equal(t,
-		process.ID(50),
-		jsonProcess.FailproneSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[0].id,
-	)
-	assert.Equal(t,
-		process.ID(60),
-		jsonProcess.FailproneSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[1].id,
-	)
+		lookup := ProcessIdentityMap{
+			"0": 10,
+			"1": 20,
+			"2": 30,
+			"3": 40,
+			"4": 50,
+			"5": 60,
+		}
+		jsonProcess.AssignProcessIDs(lookup)
+
+		assert.Equal(t, process.ID(10), jsonProcess.PubKey.id)
+		assert.Equal(t,
+			process.ID(20),
+			jsonProcess.QuorumSystem.threshold.OutOfProcesses[0].id,
+		)
+		assert.Equal(t,
+			process.ID(30),
+			jsonProcess.QuorumSystem.threshold.OutOfProcesses[1].id,
+		)
+		assert.Equal(t,
+			process.ID(40),
+			jsonProcess.QuorumSystem.threshold.OutOfProcesses[2].id,
+		)
+		assert.Equal(t,
+			process.ID(50),
+			jsonProcess.QuorumSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[0].id,
+		)
+		assert.Equal(t,
+			process.ID(60),
+			jsonProcess.QuorumSystem.threshold.OutOfThresholdSelectors[0].OutOfProcesses[1].id,
+		)
+	}
 
 }
 
@@ -234,6 +391,18 @@ func TestSelectorUnmarshalError(t *testing.T) {
 	data := `{ "oh no": 42, "out-of": 5 }`
 	err := json.Unmarshal([]byte(data), &selector)
 	assert.Error(t, err)
+}
+
+func TestEmptySelectorUnmarshal(t *testing.T) {
+	var selector Selector
+
+	data := `{}`
+	err := json.Unmarshal([]byte(data), &selector)
+	if assert.NoError(t, err) {
+		assert.Nil(t, selector.threshold)
+		assert.Nil(t, selector.explicit)
+		assert.True(t, selector.isEmpty)
+	}
 }
 
 func TestThresholdSelectorUnmarshal(t *testing.T) {

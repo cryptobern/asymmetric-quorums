@@ -12,7 +12,7 @@ func TestNewAsymmetricSystemValidator(t *testing.T) {
 	assert.NotPanics(t, func() {
 		validator := NewAsymmetricSystemValidator()
 
-		// Sanity test
+		// Sanity test of a valid system
 		data := `
 		[
 			{ "PubKey": 1, "FailProneSystem": { "select": 2, "out-of": [1, 2, 3] } }
@@ -20,9 +20,26 @@ func TestNewAsymmetricSystemValidator(t *testing.T) {
 		`
 		assert.NoError(t, ValidateReader(validator, strings.NewReader(data)))
 
+		// Sanity test of a valid system using a quorum specification instead
+		data = `
+		[
+			{ "PubKey": 1, "QuorumSystem": { "select": 2, "out-of": [1, 2, 3] }, "FailProneSystem": {} }
+		]
+		`
+		assert.NoError(t, ValidateReader(validator, strings.NewReader(data)))
+
+		// Invalid threshold selector inside failprone system
 		data = `
 		[
 			{ "PubKey": 1, "FailProneSystem": { "select": 2, "this is not it": [1, 2, 3] } }
+		]
+		`
+		assert.Error(t, ValidateReader(validator, strings.NewReader(data)))
+
+		// Not even remotely a valid failprone system
+		data = `
+		[
+			{ "PubKey": 1, "FailProneSystem": ["also not it"] }
 		]
 		`
 		assert.Error(t, ValidateReader(validator, strings.NewReader(data)))
