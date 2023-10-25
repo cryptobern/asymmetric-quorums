@@ -16,19 +16,23 @@ B3_GOLANG_BETTERSET = np.array([1, 47, 353, 1541, 17276, 59251, 285709]) / 1000.
 B3_GOLANG_BITMAPSET = np.array([0.1, 11, 66, 268, 14368, 11915, 60272]) / 1000.0
 B3_GOLANG_INPLACE = np.array([0.1, 8, 52, 242, 6198, 10284, 51784]) / 1000.0
 B3_GOLANG_CACHE = np.array([0.1, 1, 7, 33, 504, 1568, 7780]) / 1000.0
-
 TOLERATED_GOLANG = np.array([0.1, 0.1, 37, 1507, 3663, 6037, 14604]) / 1000.0
 
-#plt.plot(SERIES, SB_BRUTEFORCE, label="SB Bruteforce (naive)", color="blue")
+# From now on in microseconds
+B3_GOLANG_NO_CARTESIAN = np.array([7, 665, 4090, 17135, 512259, 711766, 3397462]) / 1000000.0
+
+# plt.plot(SERIES, SB_BRUTEFORCE, label="SB Bruteforce (naive)", color="blue")
 plt.plot(SERIES, B3_SB_BRUTEFORCE_OPTIMIZED, label="[B3] SB Bruteforce", color="cyan")
 plt.plot(SERIES, B3_SB_BOUNDED_SEARCHTREE,   label="[B3] SB Bounded Searchtree", color="green")
 
 # plt.plot(SERIES, B3_GOLANG_BRUTEFORCE, label="[B3] Golang Bruteforce (initial)", color="#000")
-# plt.plot(SERIES, B3_GOLANG_BETTERSET,  label="[B3] Golang Bruteforce (better sets)", color="#333")
-# plt.plot(SERIES, B3_GOLANG_BITMAPSET,  label="[B3] Golang Bruteforce (bitmap sets)", color="#666")
-# plt.plot(SERIES, B3_GOLANG_INPLACE,    label="[B3] Golang Bruteforce (bitmap sets, inplace operations)", color="#999")
-plt.plot(SERIES, B3_GOLANG_CACHE, label="[B3] Golang Bruteforce (bitmap sets, inplace operations, cache items)", color="#CCC")
-plt.plot(SERIES, TOLERATED_GOLANG, '--',  label="[Tolerated] Golang Bruteforce (initial)", color="#CCC")
+# plt.plot(SERIES, B3_GOLANG_BETTERSET,  label="[B3] Golang Bruteforce (+ better sets)", color="#222")
+# plt.plot(SERIES, B3_GOLANG_BITMAPSET,  label="[B3] Golang Bruteforce (+ bitmap sets)", color="#444")
+# plt.plot(SERIES, B3_GOLANG_INPLACE,    label="[B3] Golang Bruteforce (+ inplace operations)", color="#666")
+# plt.plot(SERIES, B3_GOLANG_CACHE, label="[B3] Golang Bruteforce (+ cache items)", color="#444")
+plt.plot(SERIES, B3_GOLANG_NO_CARTESIAN, label="[B3] Golang Bruteforce (+ don't do duplicate work)", color="#AAA")
+
+plt.plot(SERIES, TOLERATED_GOLANG, '--',  label="[Tolerated] Golang Bruteforce (initial)", color="#000")
 
 plt.title("Comparison of Python and Golang B3 checker and tolerated-system construction")
 plt.xlabel("Number of processes (sets per process)")

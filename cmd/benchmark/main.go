@@ -10,7 +10,6 @@ import (
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -69,12 +68,14 @@ func evaluateOneSystem() {
 }
 
 func timeB3CheckOfSBSystems() {
-	durations := make(map[string]time.Duration)
+	repeatB3 := 10
+
+	durations := make(map[string]int64)
 
 	log.Println("Parsing system dictionary JSON")
 	now := time.Now()
 	systemDictionary, err := parser.ParseAsymmetricSystemDictionary(systemFile)
-	durations["parse_system_dict"] = time.Now().Sub(now)
+	durations["parse_system_dict"] = time.Now().Sub(now).Microseconds()
 	if err != nil {
 		log.Fatalf("Error parsing system file: %v", err)
 	}
@@ -85,7 +86,7 @@ func timeB3CheckOfSBSystems() {
 		log.Println("Converting to native")
 		now = time.Now()
 		native, _ := jsonSystem.ToNative(nil)
-		durations[fmt.Sprintf("%s.to_native", systemID)] = time.Now().Sub(now)
+		durations[fmt.Sprintf("%s.to_native", systemID)] = time.Now().Sub(now).Microseconds()
 
 		log.Println("Expanding to explicit system")
 		now = time.Now()
@@ -93,7 +94,7 @@ func timeB3CheckOfSBSystems() {
 		for id, symmetricSystem := range native {
 			expandedSystem[id] = symmetricSystem.ToExplicit()
 		}
-		durations[fmt.Sprintf("%s.expand", systemID)] = time.Now().Sub(now)
+		durations[fmt.Sprintf("%s.expand", systemID)] = time.Now().Sub(now).Microseconds()
 
 		log.Println("Checking B3")
 
@@ -104,19 +105,20 @@ func timeB3CheckOfSBSystems() {
 		}
 
 		now = time.Now()
-		b3Result := b3checker.Check(*universe, expandedSystem)
-		durations[fmt.Sprintf("%s.check_b3", systemID)] = time.Now().Sub(now)
+		for i := 0; i < repeatB3; i++ {
+			b3Result := b3checker.Check(*universe, expandedSystem)
+			log.Printf("B3: %v", b3Result)
+		}
+		durations[fmt.Sprintf("%s.check_b3", systemID)] = time.Now().Sub(now).Microseconds() / int64(repeatB3)
 
-		log.Printf("B3: %v", b3Result)
+		//log.Println("Constructing tolerated system")
 
-		log.Println("Constructing tolerated system")
-
-		now = time.Now()
-		_ = guild.FindToleratedSystem(*universe, expandedSystem)
-		durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now)
+		//now = time.Now()
+		//_ = guild.FindToleratedSystem(*universe, expandedSystem)
+		//durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now)
 	}
 
 	for key, time := range durations {
-		fmt.Printf("%s,%v\n", key, time.Milliseconds())
+		fmt.Printf("%s,%v\n", key, time)
 	}
 }
