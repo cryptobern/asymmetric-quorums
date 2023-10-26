@@ -736,6 +736,16 @@ func TestIdentityUnmarshalInvalidInput(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func BenchmarkAsymmetricSystemToNative(b *testing.B) {
+	jsonSystem, err := ParseAsymmetricSystem("benchmark.json")
+	assert.NoError(b, err)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_, _ = jsonSystem.ToNative(nil)
+	}
+}
+
 func idsFromInts(is []int) []Identity {
 	ids := make([]Identity, len(is))
 

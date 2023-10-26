@@ -92,6 +92,13 @@ func TestParseAsymmetricSystemError(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func BenchmarkParseAsymmetricSystem(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		_, err := ParseAsymmetricSystem("benchmark.json")
+		assert.NoError(b, err)
+	}
+}
+
 // checkedCreateTempfile creates a new temporary file with content.
 //
 // It is up to the user to ensure the file is deleted after use.
