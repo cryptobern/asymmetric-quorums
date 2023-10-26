@@ -1,8 +1,10 @@
 package parser
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"hash"
 	"strconv"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
@@ -11,6 +13,7 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // AsymmetricFailproneSystemDictionary is a collection of different asymmetric failprone systems.
@@ -91,18 +94,39 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 	}
 	asymmetricSystem.AssignNumericalIDsToProcesses(*lookup)
 
-	// TODO left off here.
-	// Construct universe (consisting of Identity structs)
-	// Then use that to create canonical failprone systems below.
+	// We construct the universe as an explicit set, using the mapped process identities.
+	// This will work as, when manipulating quorum sets down below, the process identities
+	// contained within the quorum's explicit sets will also have been mapped due to the call
+	// to AssignNumericalIDsToProcesses above.
+	identities := lookup.Identities()
+	processes := make([]process.Process, 0, len(identities))
+	for i := 0; i < len(identities); i++ {
+		processes = append(processes, &identities[i])
+	}
+	universe := process.NewSet(processes...)
 
 	for _, process := range asymmetricSystem.Processes {
 		if process.FailproneSystem.isEmpty {
 			// Process specifies a quorum system instead of a failprone system,
 			// so we'll construct the canonical failprone system.
 			expandedQuorum := process.QuorumSystem.ToNative().Expand()
-			// Now we get its canonical failprone system by simply constructing the difference
-			// between each explicit quorum system and the universe.
-			_ = expandedQuorum
+
+			failproneSets := make([]nested.Expandable, 0, expandedQuorum.Size())
+			for _, quorumSet := range expandedQuorum.Items() {
+				quorumProcesses := quorumSet.ProcessSet()
+
+				failproneProcesses := universe.Difference(quorumProcesses)
+				explicit := explicit.New(failproneProcesses.Items()...)
+				failproneSets = append(failproneSets, explicit)
+			}
+
+			nested, err := nested.New(1, failproneSets...)
+			if err != nil {
+				// Will only happen if anyOf > len(failproneSets) which must not be the case
+				panic(fmt.Sprintf("AsymmetricFailproneSystem.ToNative(): Error initializing nested selector: %v", err))
+			}
+			symmetricFailproneSystem := system.NewSymmetric(nested)
+			out[process.PubKey.ID()] = symmetricFailproneSystem
 		} else {
 			native := process.FailproneSystem.ToNative()
 			symmetricSystem := system.NewSymmetric(native)
@@ -511,6 +535,30 @@ func (pidMap *ProcessIdentityMap) FromStringOrPanic(id string) Identity {
 	}
 
 	return numericalID
+}
+
+// Identities returns the slices of identities.
+func (pidMap *ProcessIdentityMap) Identities() []Identity {
+	out := make([]Identity, 0, len(pidMap.identityByNumerical))
+
+	for _, identity := range pidMap.identityByNumerical {
+		out = append(out, identity)
+	}
+
+	return out
+}
+
+// IdentityHasher hashes items of type Identity.
+func IdentityHasher(item Identity, hsh hash.Hash64) uint64 {
+	buf := make([]byte, 1+len(item.Identity)+8)
+
+	buf[0] = set.IdentityDomainSeparation
+	copy(buf[1:1+len(item.Identity)], []byte(item.Identity))
+	binary.LittleEndian.PutUint64(buf[1+len(item.Identity):], uint64(item.id))
+
+	hsh.Write(buf)
+
+	return hsh.Sum64()
 }
 
 // Identity is the unique identity of a process.
