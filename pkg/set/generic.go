@@ -163,6 +163,13 @@ func (set *Generic[T]) Union(other *Generic[T]) *Generic[T] {
 	return out
 }
 
+// InplaceUnion calculates the union of `set` and `other` in-place, by modifying `set`.
+func (set *Generic[T]) InplaceUnion(other *Generic[T]) {
+	for hashValue, item := range other.lookup {
+		set.directAdd(item.Value(), hashValue)
+	}
+}
+
 // Intersection returns a new set which is the intersection of `set` and `other`.
 //
 // An element is in the intersetion of two sets if it is present in both of the two sets.

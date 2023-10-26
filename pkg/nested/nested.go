@@ -108,7 +108,7 @@ func (nested *Nested) Expand() *explicit.Set {
 			union := process.SetCartesianUnion(subsets...)
 
 			// And add it to the output
-			out = out.Union(union)
+			out.InplaceUnion(union)
 
 			// Consume all elements
 			return true

@@ -107,6 +107,15 @@ func TestGenericUnion(t *testing.T) {
 	assert.ElementsMatch(t, expected, b.Union(a).Items())
 }
 
+func TestGenericInplaceUnion(t *testing.T) {
+	a := NewGeneric[int](IntHasher, 1, 2, 3)
+	b := NewGeneric[int](IntHasher, 2, 3, 4)
+
+	expected := []int{1, 2, 3, 4}
+	a.InplaceUnion(b)
+	assert.ElementsMatch(t, expected, a.Items())
+}
+
 func TestGenericIntersection(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
