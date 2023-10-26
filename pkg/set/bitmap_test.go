@@ -515,6 +515,12 @@ func TestBitmapFreeze(t *testing.T) {
 	assert.False(t, set.IsFrozen())
 }
 
+func TestBitmapString(t *testing.T) {
+	set := NewBitmap(1, 2, 4, 8, 16, 32, 64, 128)
+
+	assert.Equal(t, "{1, 2, 4, 8, 16, 32, 64, 128}", set.String())
+}
+
 func BenchmarkBitmapAdd(b *testing.B) {
 	set := NewBitmap()
 	for i := 0; i < b.N; i++ {

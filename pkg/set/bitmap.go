@@ -1,8 +1,11 @@
 package set
 
 import (
+	"fmt"
 	"math"
 	"math/bits"
+	"strconv"
+	"strings"
 )
 
 // Bitmap is an implementation of a mathematical set atop a bitmap.
@@ -434,7 +437,13 @@ func (set *Bitmap) IsFrozen() bool {
 }
 
 func (set Bitmap) String() string {
-	return ""
+	values := make([]string, 0, set.Size())
+
+	for _, item := range set.Items() {
+		values = append(values, strconv.FormatUint(item, 10))
+	}
+
+	return fmt.Sprintf("{%s}", strings.Join(values, ", "))
 }
 
 // grow grows the bitmap so it can accomodate numbers up to `upper`.
