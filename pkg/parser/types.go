@@ -116,7 +116,7 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 				quorumProcesses := quorumSet.ProcessSet()
 
 				failproneProcesses := universe.Difference(quorumProcesses)
-				explicit := explicit.New(failproneProcesses.Items()...)
+				explicit := explicit.NewFromProcessSet(*failproneProcesses)
 				failproneSets = append(failproneSets, explicit)
 			}
 

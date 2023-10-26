@@ -91,7 +91,7 @@ func (failprone Threshold) Expand() *explicit.Set {
 	out := make([]explicit.Explicit, 0, count.Int64())
 
 	collector := func(subset *process.Set) bool {
-		out = append(out, explicit.New(subset.Items()...))
+		out = append(out, explicit.NewFromProcessSet(*subset))
 
 		// Collect all subsets of appropriate cardinality
 		return true

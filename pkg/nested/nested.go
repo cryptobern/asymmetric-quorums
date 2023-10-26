@@ -117,7 +117,7 @@ func (nested *Nested) Expand() *explicit.Set {
 
 	outExplicit := explicit.NewSet()
 	for _, processes := range out.Items() {
-		outExplicit.Add(explicit.New(processes.Items()...))
+		outExplicit.Add(explicit.NewFromProcessSet(processes))
 	}
 
 	return outExplicit

@@ -72,6 +72,24 @@ func TestNew(t *testing.T) {
 	assert.ElementsMatch(t, expectedProcesses, failProne.processes.Items())
 }
 
+func TestNewFromProcessSet(t *testing.T) {
+	proc1 := &process.TestProcess{ManualID: 1}
+	proc2 := &process.TestProcess{ManualID: 42}
+	procSet := process.NewSet(proc1, proc2)
+
+	failProne := NewFromProcessSet(*procSet)
+
+	proc1Other := &process.TestProcess{ManualID: 1}
+	proc2Other := &process.TestProcess{ManualID: 42}
+
+	expectedProcesses := []process.Process{
+		proc1Other,
+		proc2Other,
+	}
+
+	assert.ElementsMatch(t, expectedProcesses, failProne.processes.Items())
+}
+
 func TestProcessSet(t *testing.T) {
 	proc1 := &process.TestProcess{ManualID: 1}
 	proc2 := &process.TestProcess{ManualID: 42}

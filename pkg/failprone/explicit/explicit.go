@@ -43,6 +43,12 @@ func New(processes ...process.Process) Explicit {
 	return Explicit{process.NewFrozenSet(processes...)}
 }
 
+// NewFromProcessSet creates a new explicit failprone set from an existing process set.
+func NewFromProcessSet(set process.Set) Explicit {
+	set.Freeze()
+	return Explicit{&set}
+}
+
 // CanHandle checks whether the failprone set can handle a set of
 // processes being faulty.
 //
