@@ -68,6 +68,15 @@ func TestGenericAdd(t *testing.T) {
 	assert.ElementsMatch(t, []int{1, 2, 3}, set.Items())
 }
 
+func TestGenericWipe(t *testing.T) {
+	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
+	assert.Equal(t, 4, set.items.Size())
+
+	set.Wipe()
+	assert.ElementsMatch(t, []int{}, set.Items())
+	assert.Equal(t, 0, set.items.Size())
+}
+
 func TestGenericRemove(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4)
 	assert.Equal(t, 4, set.items.Size())

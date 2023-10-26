@@ -101,6 +101,20 @@ func (set *Generic[T]) directAdd(item T, hashValue uint64) {
 	}
 }
 
+// Wipe removes all elements from the set.
+//
+// This is more efficient than calling .Remove() on every item.
+// Not all allocated memory will be freed, to prevent subsequent reallocations.
+func (set *Generic[T]) Wipe() {
+	// Items stored in previous linked list will be garbgage-collected.
+	// Cannot reasonably reuse this memory range
+	set.items = doublylinkedlist.New[T]()
+
+	for hashValue := range set.lookup {
+		delete(set.lookup, hashValue)
+	}
+}
+
 // Remove removes elements from the set.
 func (set *Generic[T]) Remove(items ...T) {
 	for _, item := range items {
