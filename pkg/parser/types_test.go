@@ -302,14 +302,15 @@ func TestProcessAssignProcessIDs(t *testing.T) {
 				}},
 		}
 
-		lookup := ProcessIdentityMap{
+		lookup := NewProcessIdentityMap()
+		lookup.Populate(map[string]process.ID{
 			"0": 10,
 			"1": 20,
 			"2": 30,
 			"3": 40,
 			"4": 50,
 			"5": 60,
-		}
+		})
 		jsonProcess.AssignProcessIDs(lookup)
 
 		assert.Equal(t, process.ID(10), jsonProcess.PubKey.id)
@@ -349,14 +350,15 @@ func TestProcessAssignProcessIDs(t *testing.T) {
 				}},
 		}
 
-		lookup := ProcessIdentityMap{
+		lookup := NewProcessIdentityMap()
+		lookup.Populate(map[string]process.ID{
 			"0": 10,
 			"1": 20,
 			"2": 30,
 			"3": 40,
 			"4": 50,
 			"5": 60,
-		}
+		})
 		jsonProcess.AssignProcessIDs(lookup)
 
 		assert.Equal(t, process.ID(10), jsonProcess.PubKey.id)
@@ -598,12 +600,13 @@ func TestThresholdSelectorAssignProcessIDs(t *testing.T) {
 			{Select: 1, OutOfProcesses: []Identity{p[2], p[3]}},
 		},
 	}
-	lookup := ProcessIdentityMap{
+	lookup := NewProcessIdentityMap()
+	lookup.Populate(map[string]process.ID{
 		"0": 10,
 		"1": 20,
 		"2": 30,
 		"3": 40,
-	}
+	})
 	selector.AssignProcessIDs(lookup)
 
 	assert.Equal(t, process.ID(10), selector.OutOfProcesses[0].id)
@@ -687,10 +690,11 @@ func TestExplicitSelectorAssignProcessIDs(t *testing.T) {
 	selector := ExplicitSelector{ProcessSets: [][]Identity{
 		{p1, p2},
 	}}
-	lookup := ProcessIdentityMap{
+	lookup := NewProcessIdentityMap()
+	lookup.Populate(map[string]process.ID{
 		"1": 10,
 		"2": 20,
-	}
+	})
 	selector.AssignProcessIDs(lookup)
 
 	assert.Equal(t, process.ID(10), selector.ProcessSets[0][0].id)

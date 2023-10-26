@@ -35,11 +35,12 @@ func (config *AsymmetricFailproneSystemDictionary) UnmarshalJSON(b []byte) error
 // GenerateProcessIdentityMap generates a unique mapping between the string
 // identities of processes and the numerical IDs required by internal data types.
 func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricFailproneSystem) ProcessIdentityMap {
-	lookup := make(ProcessIdentityMap)
+	lookup := NewProcessIdentityMap()
 	unusedID := 1
 	for _, proc := range asymmetricSystem.Processes {
-		if _, ok := lookup[proc.PubKey.Identity]; !ok {
-			lookup[proc.PubKey.Identity] = process.ID(unusedID)
+		if _, ok := lookup.FromString(proc.PubKey.Identity); !ok {
+			identity := Identity{id: process.ID(unusedID), Identity: proc.PubKey.Identity}
+			lookup.Establish(identity)
 			unusedID++
 		}
 	}
@@ -90,12 +91,18 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 	}
 	asymmetricSystem.AssignNumericalIDsToProcesses(*lookup)
 
+	// TODO left off here.
+	// Construct universe (consisting of Identity structs)
+	// Then use that to create canonical failprone systems below.
+
 	for _, process := range asymmetricSystem.Processes {
 		if process.FailproneSystem.isEmpty {
 			// Process specifies a quorum system instead of a failprone system,
 			// so we'll construct the canonical failprone system.
-			nativeQuorum := process.QuorumSystem.ToNative()
-			_ = nativeQuorum
+			expandedQuorum := process.QuorumSystem.ToNative().Expand()
+			// Now we get its canonical failprone system by simply constructing the difference
+			// between each explicit quorum system and the universe.
+			_ = expandedQuorum
 		} else {
 			native := process.FailproneSystem.ToNative()
 			symmetricSystem := system.NewSymmetric(native)
@@ -154,7 +161,7 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
 func (process *Process) AssignProcessIDs(lookup ProcessIdentityMap) {
-	process.PubKey.id = lookup.GetFromIdentity(process.PubKey)
+	process.PubKey.id = lookup.FromStringOrPanic(process.PubKey.Identity).id
 
 	process.FailproneSystem.AssignProcessIDs(lookup)
 	process.QuorumSystem.AssignProcessIDs(lookup)
@@ -368,7 +375,7 @@ func (selector *ThresholdSelector) ToNative() failprone.Failprone {
 func (selector *ThresholdSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	// Assign process IDs of direct processes
 	for i := 0; i < len(selector.OutOfProcesses); i++ {
-		selector.OutOfProcesses[i].id = lookup.GetFromIdentity(selector.OutOfProcesses[i])
+		selector.OutOfProcesses[i].id = lookup.FromStringOrPanic(selector.OutOfProcesses[i].Identity).id
 	}
 
 	// And delegate to each nested threshold selector
@@ -432,7 +439,7 @@ func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	for _, processSet := range selector.ProcessSets {
 		for i := 0; i < len(processSet); i++ {
-			processSet[i].id = lookup.GetFromIdentity(processSet[i])
+			processSet[i].id = lookup.FromStringOrPanic(processSet[i].Identity).id
 		}
 	}
 }
@@ -440,29 +447,67 @@ func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 // ProcessIdentityMap is a map between the unique string identifiers
 // supported by the JSON format and the numerical identifiers required
 // by the native data types.
-type ProcessIdentityMap map[string]process.ID
+type ProcessIdentityMap struct {
+	identityByString    map[string]Identity
+	identityByNumerical map[process.ID]Identity
+}
 
-// GetFromString returns the mapped ID given a string-based identity.
+// NewProcessIdentityMap initializes a new instance of ProcessIdentityMap.
+func NewProcessIdentityMap() ProcessIdentityMap {
+	return ProcessIdentityMap{
+		identityByString:    make(map[string]Identity),
+		identityByNumerical: make(map[process.ID]Identity),
+	}
+}
+
+// FromNumerical returns the string identity of a process given its integer ID.
+func (pidMap *ProcessIdentityMap) FromNumerical(id process.ID) (Identity, bool) {
+	out, ok := pidMap.identityByNumerical[id]
+	return out, ok
+}
+
+// FromNumericalOrPanic returns the mapped ID given a [Identity].
 //
 // Will panic if the map has no entry for the entry.
-func (pidMap ProcessIdentityMap) GetFromString(id string) process.ID {
-	numericalID, ok := pidMap[id]
+func (pidMap *ProcessIdentityMap) FromNumericalOrPanic(id process.ID) Identity {
+	identity, ok := pidMap.FromNumerical(id)
+
+	if !ok {
+		panic(fmt.Sprintf("Process identity map has no entry for identity \"%d\"", id))
+	}
+
+	return identity
+}
+
+// Establish records the mapping between the string-based and numerical identities.
+func (pidMap *ProcessIdentityMap) Establish(identity Identity) {
+	pidMap.identityByNumerical[identity.id] = identity
+	pidMap.identityByString[identity.Identity] = identity
+}
+
+// Populate populates the process identity map from a supplied mapping of
+// string IDs to numerical ones.
+func (pidMap *ProcessIdentityMap) Populate(values map[string]process.ID) {
+	for stringIdentity, numericalIdentity := range values {
+		identity := Identity{id: numericalIdentity, Identity: stringIdentity}
+		pidMap.Establish(identity)
+	}
+}
+
+// FromString returns the integer ID of a process given its string identity.
+func (pidMap *ProcessIdentityMap) FromString(id string) (Identity, bool) {
+	out, ok := pidMap.identityByString[id]
+	return out, ok
+}
+
+// FromStringOrPanic returns the mapped ID given a string-based identity.
+//
+// Will panic if the map has no entry for the entry.
+func (pidMap *ProcessIdentityMap) FromStringOrPanic(id string) Identity {
+	numericalID, ok := pidMap.FromString(id)
 
 	if !ok {
 		panic(fmt.Sprintf("Process identity map has no entry for identity \"%s\"", id))
-	}
-
-	return numericalID
-}
-
-// GetFromIdentity returns the mapped ID given a [Identity].
-//
-// Will panic if the map has no entry for the entry.
-func (pidMap ProcessIdentityMap) GetFromIdentity(id Identity) process.ID {
-	numericalID, ok := pidMap[id.Identity]
-
-	if !ok {
-		panic(fmt.Sprintf("Process identity map has no entry for identity \"%s\"", id.Identity))
 	}
 
 	return numericalID
