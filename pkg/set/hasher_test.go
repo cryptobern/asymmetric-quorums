@@ -127,12 +127,35 @@ func BenchmarkGenericHasher(b *testing.B) {
 	}
 }
 
-// randIntSlice generates a slice containing the requested amount of ranodm integer values.
+func BenchmarkBitmapHasher(b *testing.B) {
+	// We'll hash a set containing 1000 random integers.
+	set := *NewBitmap(randUint64Slice(1000)...)
+	b.ResetTimer()
+
+	for i := 0; i < b.N; i++ {
+		BitmapHasher(set, fnv.New64())
+	}
+}
+
+// randIntSlice generates a slice containing the requested amount of random integer values.
 func randIntSlice(size int) []int {
 	out := make([]int, size)
 
 	for i := 0; i < size; i++ {
 		out[i] = rand.Int()
+	}
+
+	return out
+}
+
+// randUint64Slice generates a slice containing the requested amount of random uint64 values.
+//
+// Uints are limited to the range [0, 100_000] to ensure they don't cause a huge bitmap to be spawned.
+func randUint64Slice(size int) []uint64 {
+	out := make([]uint64, size)
+
+	for i := 0; i < size; i++ {
+		out[i] = uint64(rand.Intn(100000))
 	}
 
 	return out
