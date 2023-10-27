@@ -53,5 +53,5 @@ func (system *Symmetric) ToExplicit() ExplicitSymmetric {
 		explicitSets = explicitSets.Union(set.Expand())
 	}
 
-	return NewExplicitSymmetric(explicitSets.Items()...)
+	return NewExplicitSymmetricFromExplicitSet(*explicitSets)
 }

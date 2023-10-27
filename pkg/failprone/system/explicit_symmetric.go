@@ -16,6 +16,12 @@ func NewExplicitSymmetric(failproneSets ...explicit.Explicit) ExplicitSymmetric 
 	return ExplicitSymmetric{*explicit.NewSet(failproneSets...)}
 }
 
+// NewExplicitSymmetricFromExplicitSet initializes a new symmetric failprone system
+// from an existing set of failprone sets.
+func NewExplicitSymmetricFromExplicitSet(failproneSets explicit.Set) ExplicitSymmetric {
+	return ExplicitSymmetric{failproneSets}
+}
+
 // CanHandle checks whether the failprone system can handle a set of
 // processes being faulty.
 //
