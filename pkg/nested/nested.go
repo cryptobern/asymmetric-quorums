@@ -140,6 +140,16 @@ func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
 	return Hasher(*nested, hashFn)
 }
 
+// AnyOf returns the number of items which this selector will select at once.
+func (nested *Nested) AnyOf() int {
+	return nested.anyOf
+}
+
+// OutOf returns the number of items from which this selector can select.
+func (nested *Nested) OutOf() int {
+	return nested.inner.Size()
+}
+
 func (nested Nested) String() string {
 	return fmt.Sprintf("Nested[%d]%s", nested.anyOf, nested.inner.String())
 }

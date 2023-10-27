@@ -367,6 +367,20 @@ func TestExpandNestedCardinality(t *testing.T) {
 	assert.Equal(t, expectedCount, nested.Expand().Size())
 }
 
+func TestAnyOfAndOutOf(t *testing.T) {
+	p := processes()
+
+	nested := checkedNew(t,
+		2,
+		explicit.New(p[0], p[1], p[2]), // E1
+		explicit.New(p[2], p[3], p[4]), // E2
+		explicit.New(p[0], p[2], p[5]), // E3
+	)
+
+	assert.Equal(t, 2, nested.AnyOf())
+	assert.Equal(t, 3, nested.OutOf())
+}
+
 func TestString(t *testing.T) {
 	p := processes()
 
