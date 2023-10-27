@@ -1,8 +1,7 @@
 [
   {
     "PubKey": "GD5QWEVV4GZZTQP46BRXV5CUMMMLP4JTGFD7FWYJJWRL54CELY6JGQ63",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -68,8 +67,7 @@
   },
   {
     "PubKey": "GCGB2S2KGYARPVIA37HYZXVRM2YZUEXA6S33ZU5BUDC6THSB62LZSTYH",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -143,8 +141,7 @@
   },
   {
     "PubKey": "GABMKJM6I25XI4K7U6XWMULOUQIQ27BCTMLS6BYYSOWKTBUXVRJSXHYQ",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -218,8 +215,7 @@
   },
   {
     "PubKey": "GCM6QMP3DLRPTAZW2UZPCPX2LF3SXWXKPMP3GKFZBDSF3QZGV2G5QSTK",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -293,8 +289,7 @@
   },
   {
     "PubKey": "GCLV2DLRYC5WR4E6WDCO2U67CO3A675JZFSEET2T7SQMCRH2MLZ6T3AB",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -369,8 +364,7 @@
   },
   {
     "PubKey": "GCLLLYFY2Z77WPEITVMYQCOF6EOM456BCGVJSB6MQC5ZFV6KOC5ZRLOG",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -445,8 +439,7 @@
   },
   {
     "PubKey": "GBPCP6NZG32X37UFRSWA4CBEVTWBU57T22JZ54U2TIMYZTCZKWDDKLD6",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 4,
       "out-of": [
         {
@@ -508,8 +501,7 @@
   },
   {
     "PubKey": "GAETFUZOT33GI6WXISXQFMQ32JHCZF5FHRTOIUIRD5KIFOOSWL2OYZ5I",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 3,
       "out-of": [
         {
@@ -557,8 +549,7 @@
   },
   {
     "PubKey": "GA5STBMV6QDXFDGD62MEHLLHZTPDI77U3PFOD2SELU5RJDHQWBR5NNK7",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -624,8 +615,7 @@
   },
   {
     "PubKey": "GDXQB3OMMQ6MGG43PWFBZWBFKBBDUZIVSUDAZZTRAWQZKES2CDSE5HKJ",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -691,8 +681,7 @@
   },
   {
     "PubKey": "GCFONE23AB7Y6C5YZOMKUKGETPIAJA4QOYLS5VNS4JHBGKRZCPYHDLW7",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -758,8 +747,7 @@
   },
   {
     "PubKey": "GA7TEPCBDQKI7JQLQ34ZURRMK44DVYCIGVXQQWNSWAEQR6KB4FMCBT7J",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -825,8 +813,7 @@
   },
   {
     "PubKey": "GDMAU3NHV4H7NZF5PY6O6SULIUKIIHPRYOKM7HMREK4BW65VHMDKNM6M",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -906,8 +893,7 @@
   },
   {
     "PubKey": "GALOU5XENIPFUCYRBYZXN4NKEXOEUUUCYWVVZLFWXMTKTSQFE66UZKRD",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -987,8 +973,7 @@
   },
   {
     "PubKey": "GC4TEOOY6JITTLRBYWEW3HU3Q3HDJLOG45VN7LQ7KSHJFSLWYJ3EA3ON",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -1068,8 +1053,7 @@
   },
   {
     "PubKey": "GD5JOWV72KZYUTAGFAWAZJDL7SWQHEU3OWDJXSKG2ZOU7AZLO7TWMTP5",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -1149,8 +1133,7 @@
   },
   {
     "PubKey": "GAYYWYKIQTLKCSNPH63XR2VHEDP6XRYIQA2OMCZNCAFVJUJEPUMPHWW7",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -1230,8 +1213,7 @@
   },
   {
     "PubKey": "GCYGFYHHZPJQ5MPSXLT7VXZLY7XX7LUEEETFZTTMVB5RGHFLKEZW7L3S",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         "GCYGFYHHZPJQ5MPSXLT7VXZLY7XX7LUEEETFZTTMVB5RGHFLKEZW7L3S",
@@ -1298,8 +1280,7 @@
   },
   {
     "PubKey": "GCVJ4Z6TI6Z2SOGENSPXDQ2U4RKH3CNQKYUHNSSPYFPNWTLGS6EBH7I2",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -1373,8 +1354,7 @@
   },
   {
     "PubKey": "GCIXVKNFPKWVMKJKVK2V4NK7D4TC6W3BUMXSIJ365QUAXWBRPPJXIR2Z",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -1448,8 +1428,7 @@
   },
   {
     "PubKey": "GABUWARO3HUGOVU75R4M4YVYELFGOZNJAIE4PUDEJSPZJ5WKSZPNVELA",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 7,
       "out-of": [
         {
@@ -1532,8 +1511,7 @@
   },
   {
     "PubKey": "GBLJNN3AVZZPG2FYAYTYQKECNWTQYYUUY2KVFN2OUKZKBULXIXBZ4FCT",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -1607,8 +1585,7 @@
   },
   {
     "PubKey": "GAFBSNT7TTRU3GN3BFXCQMJCDGEBE7LGBUHBYR576CXY7NTW6BC3272J",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -1688,8 +1665,7 @@
   },
   {
     "PubKey": "GDSGO56VH4QO533E65FKXLVYOFFZ2ABH2K7WJKMD7CJL5YPY2VRBZ3FD",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -1769,8 +1745,7 @@
   },
   {
     "PubKey": "GAVRW5OFZBL5HRXYAHCMRRTR7ZLIPBR6OUM5CK4VONFGBTEUKEQRPIPT",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -1850,8 +1825,7 @@
   },
   {
     "PubKey": "GC5SXLNAM3C4NMGK2PXK4R34B5GNZ47FYQ24ZIBFDFOCU6D4KBN4POAE",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -1925,8 +1899,7 @@
   },
   {
     "PubKey": "GAK6Z5UVGUVSEK6PEOCAYJISTT5EJBB34PN3NOLEQG2SUKXRVV2F6HZY",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2000,8 +1973,7 @@
   },
   {
     "PubKey": "GBJQUIXUO4XSNPAUT6ODLZUJRV2NPXYASKUBY4G5MYP3M47PCVI55MNT",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2075,8 +2047,7 @@
   },
   {
     "PubKey": "GADLA6BJK6VK33EM2IDQM37L5KGVCY5MSHSHVJA4SCNGNUIEOTCR6J5T",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2150,8 +2121,7 @@
   },
   {
     "PubKey": "GD6SZQV3WEJUH352NTVLKEV2JM2RH266VPEM7EH5QLLI7ZZAALMLNUVN",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2225,8 +2195,7 @@
   },
   {
     "PubKey": "GAZ437J46SCFPZEDLVGDMKZPLFO77XJ4QVAURSJVRZK2T5S7XUFHXI2Z",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2300,8 +2269,7 @@
   },
   {
     "PubKey": "GA2WQDS7EAL4EQ7UJWACACFF2ZMKSFJGLNRA637ZKHLGWLRM353PDALM",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2375,8 +2343,7 @@
   },
   {
     "PubKey": "GAAV2GCVFLNN522ORUYFV33E76VPC22E72S75AQ6MBR5V45Z5DWVPWEU",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2450,8 +2417,7 @@
   },
   {
     "PubKey": "GAVXB7SBJRYHSG6KSQHY74N7JAFRL4PFVZCNWW2ARI6ZEKNBJSMSKW7C",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2525,8 +2491,7 @@
   },
   {
     "PubKey": "GAYXZ4PZ7P6QOX7EBHPIZXNWY4KCOBYWJCA4WKWRKC7XIUS3UJPT6EZ4",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2600,8 +2565,7 @@
   },
   {
     "PubKey": "GARYGQ5F2IJEBCZJCBNPWNWVDOFK7IBOHLJKKSG2TMHDQKEEC6P4PE4V",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2675,8 +2639,7 @@
   },
   {
     "PubKey": "GCMSM2VFZGRPTZKPH5OABHGH4F3AVS6XTNJXDGCZ3MKCOSUBH3FL6DOB",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2750,8 +2713,7 @@
   },
   {
     "PubKey": "GA7DV63PBUUWNUFAF4GAZVXU2OZMYRATDLKTC7VTCG7AU4XUPN5VRX4A",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2825,8 +2787,7 @@
   },
   {
     "PubKey": "GB35WD5W53T4EL3H2A4MPXMZSKCEOV6WE76XQBQHHKFGR4WRA7TOYVIJ",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2900,8 +2861,7 @@
   },
   {
     "PubKey": "GCEG6AU3ZSCYAHTDX553VZEUG5WH2OTKL5NIZ72JJC7EDBHZ5WOBC2MT",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -2975,8 +2935,7 @@
   },
   {
     "PubKey": "GAMVN353NCFX2XOXBAVNISNLE7XXRM53DFMRXY3VAT5TCB66DBZP6VT2",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         {
@@ -3050,8 +3009,7 @@
   },
   {
     "PubKey": "GCR64G344LXYVUD7523XGMMM2OEB4E6SPLIBHXNME5P6QYWAUF2QUTO3",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3117,8 +3075,7 @@
   },
   {
     "PubKey": "GCQXTGH472LFHSFMTKZDOQGB6UUSTR26TGJWL6ZVKMA5UGDNXRNX22AQ",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         "GCQXTGH472LFHSFMTKZDOQGB6UUSTR26TGJWL6ZVKMA5UGDNXRNX22AQ",
@@ -3185,8 +3142,7 @@
   },
   {
     "PubKey": "GASFRTREP6QS5DLWAE7UBW2OMTD6PEMDQ47ZJKPASB3EMTVTCXQN2RCI",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         "GASFRTREP6QS5DLWAE7UBW2OMTD6PEMDQ47ZJKPASB3EMTVTCXQN2RCI",
@@ -3253,8 +3209,7 @@
   },
   {
     "PubKey": "GA7ZMJ4ZVESLYYZCQIAQBELF6PPSHUQGUYEKEWSUGFZRJPIKKXKSHNLC",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 7,
       "out-of": [
         {
@@ -3350,8 +3305,7 @@
   },
   {
     "PubKey": "GC3FEAAEMKXMDFV474FGRN5VVMRM2URM4ZNHQMJQZAUY2NAKMIVUFC6Z",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 6,
       "out-of": [
         "GC3FEAAEMKXMDFV474FGRN5VVMRM2URM4ZNHQMJQZAUY2NAKMIVUFC6Z",
@@ -3418,8 +3372,7 @@
   },
   {
     "PubKey": "GAB3GZIE6XAYWXGZUDM4GMFFLJBFMLE2JDPUCWUZXMOMT3NHXDHEWXAS",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3485,8 +3438,7 @@
   },
   {
     "PubKey": "GBBQQT3EIUSXRJC6TGUCGVA3FVPXVZLGG3OJYACWBEWYBHU46WJLWXEU",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3552,8 +3504,7 @@
   },
   {
     "PubKey": "GDXUKFGG76WJC7ACEH3JUPLKM5N5S76QSMNDBONREUXPCZYVPOLFWXUS",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3619,8 +3570,7 @@
   },
   {
     "PubKey": "GA23K4HUQMGXC46BGOSWY4AGRBB6ZWEOIF6N2ZUXS3X5A6FOMQPMIPEG",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3686,8 +3636,7 @@
   },
   {
     "PubKey": "GDQ75AS5VSH3ZHZI3P4TAVAOOSNHN346KXJOPZVQMMS27KNCC5TOQEXP",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3753,8 +3702,7 @@
   },
   {
     "PubKey": "GCWJKM4EGTGJUVSWUJDPCQEOEP5LHSOFKSA4HALBTOO4T4H3HCHOM6UX",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3820,8 +3768,7 @@
   },
   {
     "PubKey": "GA35T3723UP2XJLC2H7MNL6VMKZZIFL2VW7XHMFFJKKIA2FJCYTLKFBW",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3887,8 +3834,7 @@
   },
   {
     "PubKey": "GDKWELGJURRKXECG3HHFHXMRX64YWQPUHKCVRESOX3E5PM6DM4YXLZJM",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 5,
       "out-of": [
         {
@@ -3954,8 +3900,7 @@
   },
   {
     "PubKey": "GAWG6BRIFFHATM2WVJ4AVQFK2K3GY3U4E6BWGOZQOI37BANBFCVOLANS",
-    "FailProneSystem": {},
-    "QuorumSystem": {
+    "FailProneSystem": {
       "select": 7,
       "out-of": [
         {
