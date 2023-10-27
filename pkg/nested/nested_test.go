@@ -46,31 +46,54 @@ func TestNew(t *testing.T) {
 func TestExpandExplicitSets(t *testing.T) {
 	p := processes()
 
-	nested := checkedNew(t,
-		2,
-		explicit.New(p[0], p[1], p[2]), // E1
-		explicit.New(p[2], p[3], p[4]), // E2
-		explicit.New(p[0], p[2], p[5]), // E3
-	)
+	// Regular k-out-of-n selector
+	{
+		nested := checkedNew(t,
+			2,
+			explicit.New(p[0], p[1], p[2]), // E1
+			explicit.New(p[2], p[3], p[4]), // E2
+			explicit.New(p[0], p[2], p[5]), // E3
+		)
 
-	flat := nested.Expand()
-	expected := explicit.NewSet(
-		explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x E2
-		explicit.New(p[0], p[1], p[2], p[5]),       // E1 x E3
-		explicit.New(p[2], p[3], p[4], p[0], p[5]), // E2 x E3
-	)
-	if assert.Equal(t, 3, flat.Size()) {
-		assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
+		flat := nested.Expand()
+		expected := explicit.NewSet(
+			explicit.New(p[0], p[1], p[2], p[3], p[4]), // E1 x E2
+			explicit.New(p[0], p[1], p[2], p[5]),       // E1 x E3
+			explicit.New(p[2], p[3], p[4], p[0], p[5]), // E2 x E3
+		)
+		if assert.Equal(t, 3, flat.Size()) {
+			assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
+		}
+	}
+
+	// Special case of 1-out-of-n selector
+	{
+		nested := checkedNew(t,
+			1,
+			explicit.New(p[0], p[1], p[2]), // E1
+			explicit.New(p[2], p[3], p[4]), // E2
+			explicit.New(p[0], p[2], p[5]), // E3
+		)
+
+		flat := nested.Expand()
+		expected := explicit.NewSet(
+			explicit.New(p[0], p[1], p[2]), // E1
+			explicit.New(p[2], p[3], p[4]), // E2
+			explicit.New(p[0], p[2], p[5]), // E3
+		)
+		if assert.Equal(t, 3, flat.Size()) {
+			assert.True(t, expected.IsEqual(flat), "Expected %s == %s", expected.String(), flat.String())
+		}
+
 	}
 }
 
 func TestExpandThresholdSets(t *testing.T) {
 	p := processes()
 
-	t2, err := threshold.New(2, p[2], p[3], p[4])
-	assert.NoError(t, err)
-	t3, err := threshold.New(1, p[0], p[2], p[5])
-	assert.NoError(t, err)
+	t2 := checkedThreshold(t, 2, p[2], p[3], p[4])
+	t3 := checkedThreshold(t, 1, p[0], p[2], p[5])
+
 	nested := checkedNew(t,
 		2,
 		explicit.New(p[0], p[1], p[2]), // E1
@@ -123,10 +146,8 @@ func TestExpandNested(t *testing.T) {
 	//	explicit.New(p[0], p[2], p[3], p[4], p[5]), // E12 x E13
 	//)
 
-	t2, err := threshold.New(2, p[2], p[3], p[4])
-	assert.NoError(t, err)
-	t3, err := threshold.New(1, p[0], p[2], p[5])
-	assert.NoError(t, err)
+	t2 := checkedThreshold(t, 2, p[2], p[3], p[4])
+	t3 := checkedThreshold(t, 1, p[0], p[2], p[5])
 	nestedB := checkedNew(t,
 		2,
 		explicit.New(p[0], p[1], p[2]), // E1
@@ -298,6 +319,54 @@ func TestExpandNested(t *testing.T) {
 	}
 }
 
+func TestExpandNestedCardinality(t *testing.T) {
+	p := processes()
+
+	t1 := checkedThreshold(t, 2, p[0], p[1], p[2])
+	t2 := checkedThreshold(t, 2, p[3], p[4], p[5])
+	t3 := checkedThreshold(t, 2, p[6], p[7], p[8])
+	t4 := checkedThreshold(t, 2, p[9], p[10], p[11])
+	t5 := checkedThreshold(t, 2, p[12], p[13], p[14])
+	t6 := checkedThreshold(t, 3, p[15], p[16], p[17], p[18], p[19])
+
+	nested := checkedNested(t, 3, t1, t2, t3, t4, t5, t6)
+
+	assert.Equal(t, 3, t1.Expand().Size())
+	assert.Equal(t, 3, t2.Expand().Size())
+	assert.Equal(t, 3, t3.Expand().Size())
+	assert.Equal(t, 3, t4.Expand().Size())
+	assert.Equal(t, 3, t5.Expand().Size())
+	assert.Equal(t, 10, t6.Expand().Size())
+
+	expectedCount := 0
+
+	expectedCount += 3 * 3 * 3  // t1, t2, t3
+	expectedCount += 3 * 3 * 3  // t1, t2, t4
+	expectedCount += 3 * 3 * 3  // t1, t2, t5
+	expectedCount += 3 * 3 * 10 // t1, t2, t6
+	expectedCount += 3 * 3 * 3  // t1, t3, t4
+	expectedCount += 3 * 3 * 3  // t1, t3, t5
+	expectedCount += 3 * 3 * 10 // t1, t3, t6
+	expectedCount += 3 * 3 * 3  // t1, t4, t5
+	expectedCount += 3 * 3 * 10 // t1, t4, t6
+	expectedCount += 3 * 3 * 10 // t1, t5, t6
+
+	expectedCount += 3 * 3 * 3  // t2, t3, t4
+	expectedCount += 3 * 3 * 3  // t2, t3, t5
+	expectedCount += 3 * 3 * 10 // t2, t3, t6
+	expectedCount += 3 * 3 * 3  // t2, t4, t5
+	expectedCount += 3 * 3 * 10 // t2, t4, t6
+	expectedCount += 3 * 3 * 10 // t2, t5, t6
+
+	expectedCount += 3 * 3 * 3  // t3, t4, t5
+	expectedCount += 3 * 3 * 10 // t3, t4, t6
+	expectedCount += 3 * 3 * 10 // t3, t5, t6
+
+	expectedCount += 3 * 3 * 10 // t4, t5, t6
+
+	assert.Equal(t, expectedCount, nested.Expand().Size())
+}
+
 func TestString(t *testing.T) {
 	p := processes()
 
@@ -378,6 +447,53 @@ func BenchmarkHasher(b *testing.B) {
 	}
 }
 
+func BenchmarkNestedExpand(b *testing.B) {
+	p := processes()
+
+	t1 := checkedThreshold(b, 2, p[0], p[1], p[2])
+	t2 := checkedThreshold(b, 2, p[3], p[4], p[5])
+	t3 := checkedThreshold(b, 2, p[6], p[7], p[8])
+	t4 := checkedThreshold(b, 2, p[9], p[10], p[11])
+	t5 := checkedThreshold(b, 2, p[12], p[13], p[14])
+	t6 := checkedThreshold(b, 3, p[15], p[16], p[17], p[18], p[19])
+
+	nested := checkedNested(b, 3, t1, t2, t3, t4, t5, t6)
+
+	for i := 0; i < b.N; i++ {
+		nested.Expand()
+	}
+}
+
+func BenchmarkOneOutOfManyNestedExpand(b *testing.B) {
+	// Such a 1-out-of-many nested selector can be the result of a quorum system being
+	// converted (via expansion) to its canonical failprone system during loading from JSON.
+	// Later on it will then have .Expand() called upon, which should, pretty much, be a no-op.
+	p := processes()
+
+	t1 := checkedThreshold(b, 2, p[0], p[1], p[2])
+	t2 := checkedThreshold(b, 2, p[3], p[4], p[5])
+	t3 := checkedThreshold(b, 2, p[6], p[7], p[8])
+	t4 := checkedThreshold(b, 2, p[9], p[10], p[11])
+	t5 := checkedThreshold(b, 2, p[12], p[13], p[14])
+	t6 := checkedThreshold(b, 3, p[15], p[16], p[17], p[18], p[19])
+	intermediateNested := checkedNested(b, 3, t1, t2, t3, t4, t5, t6)
+
+	failproneSets := intermediateNested.Expand().Items()
+	expandable := make([]Expandable, 0, len(failproneSets))
+	for i := 0; i < len(failproneSets); i++ {
+		expandable = append(expandable, explicit.NewFromProcessSet(*failproneSets[i].ProcessSet()))
+	}
+
+	nested := checkedNested(b, 1, expandable...)
+	assert.Equal(b, 1, nested.anyOf)
+	assert.Equal(b, 1170, nested.inner.Size())
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		nested.Expand()
+	}
+}
+
 func processes() []*process.TestProcess {
 	out := make([]*process.TestProcess, 20)
 
@@ -386,4 +502,20 @@ func processes() []*process.TestProcess {
 	}
 
 	return out
+}
+
+func checkedThreshold(t assert.TestingT, anyOf int, processes ...process.Process) threshold.Threshold {
+	quorum, err := threshold.New(anyOf, processes...)
+	if err != nil {
+		assert.FailNow(t, "Unable to instantiate threhsold selector: %v", err)
+	}
+	return quorum
+}
+
+func checkedNested(t assert.TestingT, anyOf int, expandable ...Expandable) Nested {
+	nested, err := New(anyOf, expandable...)
+	if err != nil {
+		assert.FailNow(t, "Unable to instantiate threhsold selector: %v", err)
+	}
+	return *nested
 }

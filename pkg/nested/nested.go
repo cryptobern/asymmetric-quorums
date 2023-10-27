@@ -88,33 +88,45 @@ func (nested *Nested) Expand() *explicit.Set {
 		flattendedInner.Add(explicitsProcesses)
 	}
 
-	// Now iterate over all subsets of cardinality `nested.anyOf` of `flattendedInner`:
-	flattendedInner.PowersetSubsetOfSizeIterator(
-		func(subset *set.Generic[set.Generic[process.Set]]) bool {
-			// CartesianUnion wants (and returns) pointers to its operands.
-			subsets := make([]*set.Generic[process.Set], 0)
-			items := subset.Items()
-			for idx := 0; idx < len(items); idx++ {
-				// We /must/ allocate item /in/ the loop
-				// (rather than `for _, item := range items`) as otherwise the loop
-				// variable gets reused and, as we take its address below, we'd end
-				// up with a slice containing n times the same pointer (and thus value)...
-				item := items[idx]
-				subsets = append(subsets, &item)
+	// If this is a 1-out-of-n nested selector, then iterating over all powersets of cardinality
+	// 1 is hilariously inefficient, as PowersetSubsetOfSizeIterator will, by construction,
+	// generate **all**, only to then throw most away.
+	// So we handle this case specially, as it will happen commonly when parsing canonical
+	// failprone systems built from a quorum system.
+	if nested.anyOf == 1 {
+		for _, inner := range flattendedInner.Items() {
+			out.InplaceUnion(&inner)
+		}
+	} else {
+		// Now iterate over all subsets of cardinality `nested.anyOf` of `flattendedInner`:
+		flattendedInner.PowersetSubsetOfSizeIterator(
+			func(subset *set.Generic[set.Generic[process.Set]]) bool {
+				// CartesianUnion wants (and returns) pointers to its operands.
+				subsets := make([]*set.Generic[process.Set], 0)
+				items := subset.Items()
+				for idx := 0; idx < len(items); idx++ {
+					// We /must/ allocate item /in/ the loop
+					// (rather than `for _, item := range items`) as otherwise the loop
+					// variable gets reused and, as we take its address below, we'd end
+					// up with a slice containing n times the same pointer (and thus value)...
+					item := items[idx]
+					subsets = append(subsets, &item)
 
-			}
+				}
 
-			// Calculate the cartesian union over the subset of cardinalitly `nested.anyOf`
-			union := process.SetCartesianUnion(subsets...)
+				// Calculate the cartesian union over the subset of cardinalitly `nested.anyOf`
+				union := process.SetCartesianUnion(subsets...)
 
-			// And add it to the output
-			out.InplaceUnion(union)
+				// And add it to the output
+				out.InplaceUnion(union)
 
-			// Consume all elements
-			return true
-		},
-		&nested.anyOf)
+				// Consume all elements
+				return true
+			},
+			&nested.anyOf)
+	}
 
+	// Explicit failprone system to return
 	outExplicit := explicit.NewSetWithCapacity(out.Size())
 	for _, processes := range out.Items() {
 		outExplicit.Add(explicit.NewFromProcessSet(processes))

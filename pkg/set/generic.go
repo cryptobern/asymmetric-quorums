@@ -324,6 +324,9 @@ func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic
 		keys = append(keys, key.Value())
 	}
 
+	// TODO this is not efficient at all. We've got 2^n iterations, of which only \binom(n, k)
+	// will do something useful.
+	// For n large, the vast majority of time is spent in the filter below.
 	for subsetIdx := uint(0); subsetIdx < powersetLength; subsetIdx++ {
 		if sizeFilter != nil && bits.OnesCount(subsetIdx) != *sizeFilter {
 			continue
