@@ -20,6 +20,11 @@ func NewSet(sets ...Explicit) *Set {
 	return set.NewGeneric(Hasher, sets...)
 }
 
+// NewSetWithCapacity initialies a new `Set` with a capacity hint.
+func NewSetWithCapacity(capacity int) *Set {
+	return set.NewGenericWithCapacity(Hasher, capacity)
+}
+
 // Hasher hashes explicit failprone sets.
 func Hasher(item Explicit, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)

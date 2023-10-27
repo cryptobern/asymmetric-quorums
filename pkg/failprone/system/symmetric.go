@@ -50,6 +50,9 @@ func (system *Symmetric) ToExplicit() ExplicitSymmetric {
 	explicitSets := explicit.NewSet()
 
 	for _, set := range system.FailproneSets.Items() {
+		// Profiling showed that an in-place union here won't be beneficial,
+		// as the underlying hashmap then has to grow repeatedly, killing what
+		// performance is gained for having to allocate less memory.
 		explicitSets = explicitSets.Union(set.Expand())
 	}
 

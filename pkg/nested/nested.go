@@ -115,7 +115,7 @@ func (nested *Nested) Expand() *explicit.Set {
 		},
 		&nested.anyOf)
 
-	outExplicit := explicit.NewSet()
+	outExplicit := explicit.NewSetWithCapacity(out.Size())
 	for _, processes := range out.Items() {
 		outExplicit.Add(explicit.NewFromProcessSet(processes))
 	}
