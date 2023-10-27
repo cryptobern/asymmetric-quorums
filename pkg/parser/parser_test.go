@@ -99,6 +99,34 @@ func BenchmarkParseAsymmetricSystem(b *testing.B) {
 	}
 }
 
+func BenchmarkAsymmetricSystemToNative(b *testing.B) {
+	jsonSystem, err := ParseAsymmetricSystem("benchmark.json")
+	assert.NoError(b, err)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_, _ = jsonSystem.ToNative(nil)
+	}
+}
+
+func BenchmarkAsymmetricSystemExpand(b *testing.B) {
+	jsonSystem, err := ParseAsymmetricSystem("benchmark.json")
+	assert.NoError(b, err)
+
+	nativeSystem, _ := jsonSystem.ToNative(nil)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		for _, symmetricSystem := range nativeSystem {
+			// Bit of a misnomer, but what is called `.Expand()` by the `nested.Expandable` interface,
+			// and thus also `.Expand()` on types used by the parser, is called `.ToExplicit()` on
+			// the native symmetric system type.
+			// None the less it is what we want to benchmark here.
+			symmetricSystem.ToExplicit()
+		}
+	}
+}
+
 // checkedCreateTempfile creates a new temporary file with content.
 //
 // It is up to the user to ensure the file is deleted after use.
