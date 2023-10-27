@@ -17,22 +17,28 @@ import (
 // If `A` and `B` are sets of sets, then the cartesian union is equal to the following set:
 // { (a \cup b) : a \in A, b \in B }
 func SetCartesianUnion(sets ...*set.Generic[Set]) *set.Generic[Set] {
-	product := sets[0]
+	product := sets[0].Items()
 
 	for _, processSet := range sets[1:] {
-		newProduct := set.NewGeneric[Set](SetHasher)
+		// We use a slice rather than the more natural set here, as this is a function
+		// in the critical path, and newProduct is added to within an O(n^2) loop. Adding
+		// to a slice is a fair bit cheaper than adding to a generic set.
+		// It comes at the cost of temporarily introducing duplicates, which will be filtered
+		// out at the end. The potentially increased memory usage due to duplicates is more
+		// than offset by the memory saved by not having to hash a whole lot of process.Set instances.
+		newProduct := make([]Set, 0, processSet.Size()*len(product))
 
 		for _, setItem := range processSet.Items() {
-			for _, productItem := range product.Items() {
+			for _, productItem := range product {
 				union := setItem.Union(&productItem)
-				newProduct.Add(*union)
+				newProduct = append(newProduct, *union)
 			}
 		}
 
 		product = newProduct
 	}
 
-	return product
+	return set.NewGeneric[Set](SetHasher, product...)
 }
 
 // SetHasher hashes process sets.
