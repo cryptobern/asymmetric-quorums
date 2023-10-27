@@ -91,17 +91,28 @@ func GenericHasher[T any](item Generic[T], hashFn hash.Hash64) uint64 {
 
 // BitmapHasher hashes bitmap sets.
 func BitmapHasher(item Bitmap, hashFn hash.Hash64) uint64 {
-	items := item.Items()
-
-	// No need to sort the items, as the order in which .Items()
-	// produces them is deterministic.
-
-	buf := make([]byte, 8*len(items)+1)
+	buf := make([]byte, len(item.bitmaps)*8+1)
 	buf[0] = BitmapSetDomainSeparation
 
-	for i := 0; i < len(items); i++ {
-		binary.LittleEndian.PutUint64(buf[(i*8)+1:(i+1)*8+1], items[i])
+	upto := len(item.bitmaps) - 1
+	// All-zero trailing uint64s don't actually store any items, but are leftover of
+	// the bitmap having stored larger values previously.
+	// upto > 0 ensures that an empty bitmap is encoded as a 0x09 00 00 00 00 00 00 00 00.
+	for upto > 0 && item.bitmaps[upto] == 0 {
+		upto--
 	}
+
+	bufIdx := 0
+	for i := 0; i <= upto; i++ {
+		from := bufIdx*8 + 1
+		to := from + 8
+		binary.LittleEndian.PutUint64(buf[from:to], item.bitmaps[i])
+		bufIdx++
+	}
+
+	// Truncate buffer to what was actually used
+	upper := (bufIdx)*8 + 1
+	buf = buf[:upper]
 
 	hashFn.Write(buf)
 
