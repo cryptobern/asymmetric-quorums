@@ -37,3 +37,11 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: coverage.xml
+
+benchmark:
+  stage: test
+  script:
+    - go test -run='^$' -bench='Benchmark.*' -benchmem -count=10 ./... | tee all.benchmark
+  artifacts:
+    paths:
+      - all.benchmark
