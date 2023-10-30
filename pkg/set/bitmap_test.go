@@ -415,6 +415,8 @@ func TestBitmapPowersetIteratorEarlyExit(t *testing.T) {
 		return len(out) < 6
 	}
 	set.PowersetIterator(collector)
+
+	assert.Len(t, out, 6)
 }
 
 func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
