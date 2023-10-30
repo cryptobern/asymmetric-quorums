@@ -379,3 +379,11 @@ func isIthBitSet(x uint, i int) bool {
 	mask := uint(1 << i)
 	return (x & mask) != 0
 }
+
+// isIthBitSetUint64 returns true if the `i`-th bit of `x` is set.
+//
+// Counting starts at 0, and on the side of the least-significant bit.
+func isIthBitSetUint64(x uint64, i int) bool {
+	mask := uint64(1 << i)
+	return (x & mask) != 0
+}

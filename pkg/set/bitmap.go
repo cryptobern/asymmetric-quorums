@@ -380,29 +380,55 @@ func (set *Bitmap) Powerset() []Bitmap {
 //
 // See [Powerset] for more details.
 func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
-	set.PowersetSubsetOfSizeIterator(process, nil)
-}
-
-// PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
-// such that each element has the requested cardinality.
-//
-// See [PowersetIterator] for more details.
-func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter *int) {
 	powersetLength := uint(math.Pow(2, float64(set.Size())))
 
 	items := set.Items()
 
 	for selector := uint(0); selector < powersetLength; selector++ {
-		if sizeFilter != nil && bits.OnesCount(selector) != *sizeFilter {
-			continue
-		}
-
 		// Could save some bytes by using a lower capacity if the rightmost
 		// element we will select (based on `selector`) is small enough, but... eh.
 		subset := NewBitmapWithCapacity(set.Capacity())
 
 		for itemIdx, item := range items {
 			if isIthBitSet(selector, itemIdx) {
+				subset.Add(item)
+			}
+		}
+
+		cont := process(subset)
+		if !cont {
+			return
+		}
+	}
+}
+
+// PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
+// such that each element has the requested cardinality.
+//
+// See [PowersetIterator] for more details.
+func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter int) {
+	if len(set.bitmaps) > 1 || sizeFilter > 64 {
+		panic("Bitmap.PowersetSubsetOfSizeIterator not yet implemented for bitmap sets not fitting into a single uint64")
+	}
+
+	initialSelector := uint64(0)
+	for i := 0; i < sizeFilter; i++ {
+		initialSelector = initialSelector << 1
+		initialSelector |= 1
+	}
+	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
+	// bits which are set to one.
+
+	items := set.Items()
+	upto := uint(math.Pow(2, float64(len(items))))
+
+	selectorIterator := PermutationIterator{initial: initialSelector}
+	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
+		subset := NewBitmapWithCapacity(1)
+		selector := selectorIterator.Value()
+
+		for itemIdx, item := range items {
+			if isIthBitSetUint64(selector, itemIdx) {
 				subset.Add(item)
 			}
 		}
@@ -474,4 +500,52 @@ func position(item uint64) (int, int) {
 	offset := item % 64
 
 	return int(index), int(offset)
+}
+
+// PermutationIterator iterates over the permutations of a 64-bit bit sequence in
+// lexicographic order.
+//
+// E.g. if the starting bit sequence is 0b0...01011, the next value will be 0b0...01100
+// followed by 0b0...01101, then 0b0...01110, and so on.
+//
+// If starting with a bit sequence where the `k` least-significant bits are set to `1` while
+// all other bits are set to `0`, this can be used to generate all permutations of 64-bit
+// sequences where `k` bits are set, in order.
+//
+// Based on https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation.
+type PermutationIterator struct {
+	initial uint64
+	current *uint64
+}
+
+// Next advances the iterator.
+//
+// The returned boolean indicates whether a new value can be consumed by
+// calling .Value() still, or whether the end of the sequence was reached.
+func (it *PermutationIterator) Next() bool {
+	if it.current == nil {
+		it.current = &it.initial
+		return true
+	}
+
+	v := *it.current
+	// t is now the value of v with all of v's leading zeroes set to 1.
+	t := v | (v - 1)
+
+	trailingZeroCount := bits.TrailingZeros64(v)
+	// I won't claim to understand this
+	w := (t + 1) | ((^t&-^t)-1)>>(trailingZeroCount+1)
+
+	if w < it.initial {
+		// We won't advance the iterator in this case.
+		return false
+	}
+
+	it.current = &w
+	return true
+}
+
+// Value returns the current value of the iterator.
+func (it *PermutationIterator) Value() uint64 {
+	return *it.current
 }

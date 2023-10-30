@@ -182,12 +182,26 @@ func (processSet *Set) Powerset() []Set {
 	return out
 }
 
+// PowersetIterator generates the subset of the powerset of `set`
+// such that each element has the requested cardinality.
+//
+// Each element of the generated powerset is passed to `process`. Iteration continues
+// as long as `process` returns `true`.
+func (processSet *Set) PowersetIterator(process func(subset *Set) bool) {
+	collector := func(processIDSubset *set.Bitmap) bool {
+		processSubset := Set{inner: *processIDSubset}
+
+		return process(&processSubset)
+	}
+	processSet.inner.PowersetIterator(collector)
+}
+
 // PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
 // such that each element has the requested cardinality.
 //
 // Each element of the generated powerset is passed to `process`. Iteration continues
 // as long as `process` returns `true`.
-func (processSet *Set) PowersetSubsetOfSizeIterator(process func(subset *Set) bool, sizeFilter *int) {
+func (processSet *Set) PowersetSubsetOfSizeIterator(process func(subset *Set) bool, sizeFilter int) {
 	collector := func(processIDSubset *set.Bitmap) bool {
 		processSubset := Set{inner: *processIDSubset}
 

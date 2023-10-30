@@ -96,7 +96,7 @@ func (failprone Threshold) Expand() *explicit.Set {
 		// Collect all subsets of appropriate cardinality
 		return true
 	}
-	failprone.processes.PowersetSubsetOfSizeIterator(collector, &failprone.anyOf)
+	failprone.processes.PowersetSubsetOfSizeIterator(collector, failprone.anyOf)
 
 	return explicit.NewSet(out...)
 }

@@ -88,13 +88,16 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Generic[process.Set] {
 	toleratedSystem := set.NewGeneric[process.Set](process.SetHasher)
 
-	for _, faultyProcesses := range universe.Powerset() {
-		guild := Find(universe, faultyProcesses, asymmetricFailproneSystem)
-		if !guild.processes.IsEmpty() {
-			toleratedSet := universe.Difference(&guild.processes)
-			toleratedSystem.Add(*toleratedSet)
-		}
-	}
+	universe.PowersetIterator(
+		func(faultyProcesses *process.Set) bool {
+			guild := Find(universe, *faultyProcesses, asymmetricFailproneSystem)
+			if !guild.processes.IsEmpty() {
+				toleratedSet := universe.Difference(&guild.processes)
+				toleratedSystem.Add(*toleratedSet)
+			}
+			return true
+		},
+	)
 
 	if toleratedSystem.IsEmpty() {
 		toleratedSystem.Add(*process.NewFrozenSet())

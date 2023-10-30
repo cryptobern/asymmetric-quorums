@@ -1,6 +1,7 @@
 package set
 
 import (
+	"math"
 	"math/rand"
 	"testing"
 
@@ -420,13 +421,13 @@ func TestBitmapPowersetIteratorEarlyExit(t *testing.T) {
 }
 
 func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
-	set := NewBitmap(1, 2, 64, 1024)
+	set := NewBitmap(1, 2, 8, 53)
 	sizeFilter := 3
 	expected := []Bitmap{
-		*NewBitmap(1, 2, 64),
-		*NewBitmap(1, 2, 1024),
-		*NewBitmap(1, 64, 1024),
-		*NewBitmap(2, 64, 1024),
+		*NewBitmap(1, 2, 8),
+		*NewBitmap(1, 2, 53),
+		*NewBitmap(1, 8, 53),
+		*NewBitmap(2, 8, 53),
 	}
 
 	out := make([]Bitmap, 0)
@@ -435,9 +436,20 @@ func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
 		out = append(out, *subset)
 		return true
 	}
-	set.PowersetSubsetOfSizeIterator(collector, &sizeFilter)
+	set.PowersetSubsetOfSizeIterator(collector, sizeFilter)
 
 	checkSlicesOfBitmapsAreEqual(t, expected, out)
+}
+
+func TestBitmapPowersetSubsetOfSizeIteratorPanics(t *testing.T) {
+	// Requires two uint64s to store
+	set := NewBitmap(1, 2, 8, 64)
+	sizeFilter := 3
+
+	noop := func(subset *Bitmap) bool {
+		return true
+	}
+	assert.Panics(t, func() { set.PowersetSubsetOfSizeIterator(noop, sizeFilter) })
 }
 
 func TestBitmapGrow(t *testing.T) {
@@ -638,6 +650,30 @@ func BenchmarkBitmapIsSubsetOf(b *testing.B) {
 	}
 }
 
+func BenchmarkBitmapPowersetSubsetOfSize(b *testing.B) {
+	// We stick with a number of processes which fit into a single uint64
+	set := NewBitmap()
+	for i := 0; i < 64; i++ {
+		if i%2 == 0 {
+			set.Add(uint64(i))
+		}
+	}
+
+	// The set contains 32 items, we care about those subsets
+	// containing 6, of which there are about 2^{20}
+	subsetSize := 6
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		// Discard all values
+		processor := func(subset *Bitmap) bool {
+			return true
+		}
+
+		set.PowersetSubsetOfSizeIterator(processor, subsetSize)
+	}
+}
+
 func bitmapSetOfSize(size uint64, upper uint64) *Bitmap {
 	set := NewBitmapWithCapacity(upper)
 
@@ -658,7 +694,7 @@ func bitmapSetOfSize(size uint64, upper uint64) *Bitmap {
 // Bitmap sets cannot be compared via `==` as two 'equal' sets may differ in the number
 // of underlying uint64s, as long as the extra ones are 0.
 func checkSlicesOfBitmapsAreEqual(t *testing.T, expected []Bitmap, other []Bitmap) {
-	assert.Len(t, expected, len(other))
+	assert.Len(t, other, len(expected))
 
 	for _, expectedSet := range expected {
 		foudMatchingSet := false
@@ -670,5 +706,61 @@ func checkSlicesOfBitmapsAreEqual(t *testing.T, expected []Bitmap, other []Bitma
 		}
 
 		assert.True(t, foudMatchingSet, "Expected to find set matching %s in powerset", expectedSet)
+	}
+}
+
+func TestPermutationIteratorNext(t *testing.T) {
+	// Starting with 0b0...01
+	{
+		it := PermutationIterator{initial: 1}
+
+		expected := uint64(1)
+		for i := 0; i < 64; i++ {
+			assert.True(t, it.Next())
+			assert.Equal(t, expected, it.Value())
+			expected = expected << 1
+		}
+		assert.False(t, it.Next())
+	}
+
+	// Starting with 0b0...0111
+	{
+		it := PermutationIterator{initial: 7}
+		expected := []uint64{
+			0b000111,
+			0b001011,
+			0b001101,
+			0b001110,
+			0b010011,
+			0b010101,
+			0b010110,
+			0b011001,
+			0b011010,
+			0b011100,
+			0b100011,
+			0b100101,
+			0b100110,
+			0b101001,
+			0b101010,
+			0b101100,
+			0b110001,
+		}
+		for i := 0; i < len(expected); i++ {
+			assert.True(t, it.Next())
+			assert.Equal(t, expected[i], it.Value())
+		}
+	}
+
+	// Starting with 0b01...1
+	{
+		var start uint64 = math.MaxUint64 - 9223372036854775808
+		it := PermutationIterator{initial: start}
+		for i := 0; i < 64; i++ {
+			assert.True(t, it.Next())
+
+			expected := math.MaxUint64 - uint64(math.Pow(2, float64(64-i-1)))
+			assert.Equal(t, expected, it.Value())
+		}
+		assert.False(t, it.Next())
 	}
 }
