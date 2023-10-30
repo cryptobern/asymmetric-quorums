@@ -652,7 +652,7 @@ func BenchmarkBitmapIsSubsetOf(b *testing.B) {
 	}
 }
 
-func BenchmarkBitmapPowersetSubsetOfSize(b *testing.B) {
+func BenchmarkBitmapPowersetSubsetOfSizeIterator(b *testing.B) {
 	// We stick with a number of processes which fit into a single uint64
 	set := NewBitmap()
 	for i := 0; i < 64; i++ {

@@ -323,7 +323,7 @@ func TestGenericPowersetSubsetOfSizeIterator(t *testing.T) {
 		return true
 	}
 	sizeFilter := 3
-	set.PowersetSubsetOfSizeIterator(collector, &sizeFilter)
+	set.PowersetSubsetOfSizeIterator(collector, sizeFilter)
 
 	checkSlicesOfSetsAreEqual(t, expected, out)
 }
@@ -492,6 +492,25 @@ func BenchmarkGenericItems(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		s.Items()
 	}
+}
+
+func BenchmarkGenericPowersetSubsetOfSizeIterator(b *testing.B) {
+	set := genericSetOfSize(32, 1000)
+
+	// The set contains 32 items, we care about those subsets
+	// containing 6, of which there are about 2^{20}
+	subsetSize := 6
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		// Discard all values
+		processor := func(subset *Generic[int]) bool {
+			return true
+		}
+
+		set.PowersetSubsetOfSizeIterator(processor, subsetSize)
+	}
+
 }
 
 func genericSetOfSize(size int, upper int) *Generic[int] {

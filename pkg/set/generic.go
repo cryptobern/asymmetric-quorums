@@ -309,14 +309,6 @@ func (set *Generic[T]) Powerset() *[]Generic[T] {
 //
 // See [Powerset] for more details.
 func (set *Generic[T]) PowersetIterator(process func(subset *Generic[T]) bool) {
-	set.PowersetSubsetOfSizeIterator(process, nil)
-}
-
-// PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
-// such that each element has the requested cardinality.
-//
-// See [PowersetIterator] for more details.
-func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic[T]) bool, sizeFilter *int) {
 	powersetLength := uint(math.Pow(2, float64(len(set.lookup))))
 
 	keys := make([]T, 0, len(set.lookup))
@@ -324,19 +316,51 @@ func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic
 		keys = append(keys, key.Value())
 	}
 
-	// TODO this is not efficient at all. We've got 2^n iterations, of which only \binom(n, k)
-	// will do something useful.
-	// For n large, the vast majority of time is spent in the filter below.
 	for subsetIdx := uint(0); subsetIdx < powersetLength; subsetIdx++ {
-		if sizeFilter != nil && bits.OnesCount(subsetIdx) != *sizeFilter {
-			continue
-		}
-
 		subset := NewGenericWithCapacity(set.hasher, bits.OnesCount(subsetIdx))
 
 		for keyIdx, key := range keys {
 			if isIthBitSet(subsetIdx, keyIdx) {
 				subset.Add(key)
+			}
+		}
+
+		cont := process(subset)
+		if !cont {
+			return
+		}
+	}
+}
+
+// PowersetSubsetOfSizeIterator generates the subset of the powerset of `set`
+// such that each element has the requested cardinality.
+//
+// See [PowersetIterator] for more details.
+func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic[T]) bool, sizeFilter int) {
+	items := set.Items()
+
+	if len(items) > 64 || sizeFilter > 64 {
+		panic("Generic.PowersetSubsetOfSizeIterator not yet implemented for generic sets with more than 64 items")
+	}
+
+	initialSelector := uint64(0)
+	for i := 0; i < sizeFilter; i++ {
+		initialSelector = initialSelector << 1
+		initialSelector |= 1
+	}
+	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
+	// bits which are set to one.
+
+	upto := uint(math.Pow(2, float64(len(items))))
+
+	selectorIterator := PermutationIterator{initial: initialSelector}
+	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
+		subset := NewGenericWithCapacity(set.hasher, sizeFilter)
+		selector := selectorIterator.Value()
+
+		for itemIdx, item := range items {
+			if isIthBitSetUint64(selector, itemIdx) {
+				subset.Add(item)
 			}
 		}
 

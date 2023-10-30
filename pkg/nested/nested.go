@@ -123,7 +123,7 @@ func (nested *Nested) Expand() *explicit.Set {
 				// Consume all elements
 				return true
 			},
-			&nested.anyOf)
+			nested.anyOf)
 	}
 
 	// Explicit failprone system to return
