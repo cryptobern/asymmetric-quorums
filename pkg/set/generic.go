@@ -343,17 +343,9 @@ func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic
 		panic("Generic.PowersetSubsetOfSizeIterator not yet implemented for generic sets with more than 64 items")
 	}
 
-	initialSelector := uint64(0)
-	for i := 0; i < sizeFilter; i++ {
-		initialSelector = initialSelector << 1
-		initialSelector |= 1
-	}
-	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
-	// bits which are set to one.
-
 	upto := uint(math.Pow(2, float64(len(items))))
 
-	selectorIterator := PermutationIterator{initial: initialSelector}
+	selectorIterator := NewPermutationIterator(sizeFilter)
 	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
 		subset := NewGenericWithCapacity(set.hasher, sizeFilter)
 		selector := selectorIterator.Value()

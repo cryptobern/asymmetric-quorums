@@ -413,17 +413,9 @@ func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) boo
 		panic("Bitmap.PowersetSubsetOfSizeIterator not yet implemented for bitmap sets with more than 64 items")
 	}
 
-	initialSelector := uint64(0)
-	for i := 0; i < sizeFilter; i++ {
-		initialSelector = initialSelector << 1
-		initialSelector |= 1
-	}
-	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
-	// bits which are set to one.
-
 	upto := uint(math.Pow(2, float64(len(items))))
 
-	selectorIterator := PermutationIterator{initial: initialSelector}
+	selectorIterator := NewPermutationIterator(sizeFilter)
 	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
 		subset := NewBitmapWithCapacity(uint64(sizeFilter))
 		selector := selectorIterator.Value()
@@ -515,8 +507,29 @@ func position(item uint64) (int, int) {
 //
 // Based on https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation.
 type PermutationIterator struct {
-	initial uint64
-	current *uint64
+	initial []uint64
+	current []uint64
+}
+
+// NewPermutationIterator returns a new instance of PermutationIterator for
+// iterating over all bit sequences with `numberOfOneBits` of bits of value one.
+func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
+	if numberOfOneBits > 64 {
+		panic("NewPermutationIterator: Not yet implemented for numberOfOneBits > 64")
+	}
+
+	initialSelector := uint64(0)
+	for i := 0; i < numberOfOneBits; i++ {
+		initialSelector = initialSelector << 1
+		initialSelector |= 1
+	}
+	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
+	// bits which are set to one.
+
+	return PermutationIterator{
+		initial: []uint64{initialSelector},
+		current: make([]uint64, 0),
+	}
 }
 
 // Next advances the iterator.
@@ -524,12 +537,12 @@ type PermutationIterator struct {
 // The returned boolean indicates whether a new value can be consumed by
 // calling .Value() still, or whether the end of the sequence was reached.
 func (it *PermutationIterator) Next() bool {
-	if it.current == nil {
-		it.current = &it.initial
+	if len(it.current) == 0 {
+		it.current = append(it.current, it.initial...)
 		return true
 	}
 
-	v := *it.current
+	v := it.current[0]
 	// t is now the value of v with all of v's leading zeroes set to 1.
 	t := v | (v - 1)
 
@@ -537,16 +550,16 @@ func (it *PermutationIterator) Next() bool {
 	// I won't claim to understand this
 	w := (t + 1) | ((^t&-^t)-1)>>(trailingZeroCount+1)
 
-	if w < it.initial {
+	if w < it.initial[0] {
 		// We won't advance the iterator in this case.
 		return false
 	}
 
-	it.current = &w
+	it.current[0] = w
 	return true
 }
 
 // Value returns the current value of the iterator.
 func (it *PermutationIterator) Value() uint64 {
-	return *it.current
+	return it.current[0]
 }

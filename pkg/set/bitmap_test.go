@@ -711,10 +711,21 @@ func checkSlicesOfBitmapsAreEqual(t *testing.T, expected []Bitmap, other []Bitma
 	}
 }
 
+func TestNewPermutationIterator(t *testing.T) {
+	it := NewPermutationIterator(1)
+	assert.Equal(t, uint64(1), it.initial[0])
+
+	it = NewPermutationIterator(5)
+	assert.Equal(t, uint64(1+2+4+8+16), it.initial[0])
+
+	it = NewPermutationIterator(10)
+	assert.Equal(t, uint64(1+2+4+8+16+32+64+128+256+512), it.initial[0])
+}
+
 func TestPermutationIteratorNext(t *testing.T) {
 	// Starting with 0b0...01
 	{
-		it := PermutationIterator{initial: 1}
+		it := PermutationIterator{initial: []uint64{1}}
 
 		expected := uint64(1)
 		for i := 0; i < 64; i++ {
@@ -727,7 +738,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 
 	// Starting with 0b0...0111
 	{
-		it := PermutationIterator{initial: 7}
+		it := PermutationIterator{initial: []uint64{7}}
 		expected := []uint64{
 			0b000111,
 			0b001011,
@@ -756,7 +767,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 	// Starting with 0b01...1
 	{
 		var start uint64 = math.MaxUint64 - 9223372036854775808
-		it := PermutationIterator{initial: start}
+		it := PermutationIterator{initial: []uint64{start}}
 		for i := 0; i < 64; i++ {
 			assert.True(t, it.Next())
 
