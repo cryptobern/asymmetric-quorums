@@ -407,8 +407,10 @@ func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 //
 // See [PowersetIterator] for more details.
 func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter int) {
-	if len(set.bitmaps) > 1 || sizeFilter > 64 {
-		panic("Bitmap.PowersetSubsetOfSizeIterator not yet implemented for bitmap sets not fitting into a single uint64")
+	items := set.Items()
+
+	if len(items) > 64 || sizeFilter > 64 {
+		panic("Bitmap.PowersetSubsetOfSizeIterator not yet implemented for bitmap sets with more than 64 items")
 	}
 
 	initialSelector := uint64(0)
@@ -419,12 +421,11 @@ func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) boo
 	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
 	// bits which are set to one.
 
-	items := set.Items()
 	upto := uint(math.Pow(2, float64(len(items))))
 
 	selectorIterator := PermutationIterator{initial: initialSelector}
 	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
-		subset := NewBitmapWithCapacity(1)
+		subset := NewBitmapWithCapacity(uint64(sizeFilter))
 		selector := selectorIterator.Value()
 
 		for itemIdx, item := range items {

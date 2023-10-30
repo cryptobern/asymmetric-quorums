@@ -421,13 +421,13 @@ func TestBitmapPowersetIteratorEarlyExit(t *testing.T) {
 }
 
 func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
-	set := NewBitmap(1, 2, 8, 53)
+	set := NewBitmap(1, 2, 8, 128)
 	sizeFilter := 3
 	expected := []Bitmap{
 		*NewBitmap(1, 2, 8),
-		*NewBitmap(1, 2, 53),
-		*NewBitmap(1, 8, 53),
-		*NewBitmap(2, 8, 53),
+		*NewBitmap(1, 2, 128),
+		*NewBitmap(1, 8, 128),
+		*NewBitmap(2, 8, 128),
 	}
 
 	out := make([]Bitmap, 0)
@@ -442,8 +442,10 @@ func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
 }
 
 func TestBitmapPowersetSubsetOfSizeIteratorPanics(t *testing.T) {
-	// Requires two uint64s to store
-	set := NewBitmap(1, 2, 8, 64)
+	set := NewBitmap()
+	for i := 0; i < 65; i++ {
+		set.Add(uint64(i))
+	}
 	sizeFilter := 3
 
 	noop := func(subset *Bitmap) bool {
