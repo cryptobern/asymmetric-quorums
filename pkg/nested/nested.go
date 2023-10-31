@@ -88,11 +88,11 @@ func (nested *Nested) Expand() *explicit.Set {
 		flattendedInner.Add(explicitsProcesses)
 	}
 
-	// If this is a 1-out-of-n nested selector, then iterating over all powersets of cardinality
-	// 1 is hilariously inefficient, as PowersetSubsetOfSizeIterator will, by construction,
-	// generate **all**, only to then throw most away.
-	// So we handle this case specially, as it will happen commonly when parsing canonical
-	// failprone systems built from a quorum system.
+	// The case of 1-out-of-n selectors is very common, due to e.g canonical failprone
+	// systems constructed from Stellar-style quorum specifications.
+	// Handling this case directly, rather than via PowersetSubsetOfSizeIterator, which
+	// involves callbacks and bigints, speeds up expansion of large systems substantially.
+	// For the Stellar config this amounts to a speedup of roughly -33%.
 	if nested.anyOf == 1 {
 		for _, inner := range flattendedInner.Items() {
 			out.InplaceUnion(&inner)
