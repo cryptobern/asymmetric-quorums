@@ -746,9 +746,9 @@ func TestNewPermutationIterator(t *testing.T) {
 func TestPermutationIteratorNext(t *testing.T) {
 	// Starting with 0b0...01
 	{
-		it := PermutationIterator{initial: *big.NewInt(1)}
-
+		it := NewPermutationIterator(1)
 		expected := big.NewInt(1)
+
 		for i := 0; i < 256; i++ {
 			assert.True(t, it.Next())
 			assert.Equal(t, 0, it.Value().Cmp(expected))
@@ -758,7 +758,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 
 	// Starting with 0b0...0111
 	{
-		it := PermutationIterator{initial: *big.NewInt(7)}
+		it := NewPermutationIterator(3)
 		expected := []int64{
 			0b000111,
 			0b001011,
@@ -787,8 +787,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 	// Starting with 0b01...1
 	{
 		// 2^63 - 1
-		start := big.NewInt(9223372036854775807)
-		it := PermutationIterator{initial: *start}
+		it := NewPermutationIterator(63)
 		for i := 0; i < 64; i++ {
 			assert.True(t, it.Next())
 

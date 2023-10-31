@@ -508,6 +508,16 @@ func position(item uint64) (int, int) {
 type PermutationIterator struct {
 	initial big.Int
 	current *big.Int
+
+	// We keep copies of these around so we needn't
+	// re-allocate them on every call to .Next()
+	v       *big.Int
+	vSub    *big.Int
+	tmp     *big.Int
+	t       *big.Int
+	tNot    *big.Int
+	tNotNeg *big.Int
+	w       *big.Int
 }
 
 // NewPermutationIterator returns a new instance of PermutationIterator for
@@ -526,6 +536,13 @@ func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
 	return PermutationIterator{
 		initial: initialSelector,
 		current: nil,
+		v:       &big.Int{},
+		vSub:    &big.Int{},
+		tmp:     &big.Int{},
+		t:       &big.Int{},
+		tNot:    &big.Int{},
+		tNotNeg: &big.Int{},
+		w:       &big.Int{},
 	}
 }
 
@@ -540,41 +557,36 @@ func (it *PermutationIterator) Next() bool {
 	}
 
 	one := big.NewInt(1)
-	v := it.current
+
+	it.v.Set(it.current)
 
 	// t = v | (v - 1)
 	// t is now the value of v with all of v's leading zeroes set to 1.
-	vSub := big.Int{}
-	vSub.Sub(v, one)
-	t := big.Int{}
-	t.Or(v, &vSub)
+	it.vSub.Sub(it.v, one)
+	it.t.Or(it.v, it.vSub)
 
-	trailingZeroCount := v.TrailingZeroBits()
+	trailingZeroCount := it.v.TrailingZeroBits()
 	// I won't claim to understand this
 	// w = (t + 1) | (((^t & -^t) -1) >> (trailingZeroCount + 1))
-	w := big.Int{}
-	w.Add(&t, one) // w = (t+1)
+	it.w.Add(it.t, one) // w = (t+1)
 
-	tNot := big.Int{}
-	tNot.Not(&t) // ^t
+	it.tNot.Not(it.t) // ^t
 
-	tNotNeg := big.Int{}
-	tNotNeg.Neg(&tNot) // -^t
+	it.tNotNeg.Neg(it.tNot) // -^t
 
-	tmp := big.Int{}
-	tmp.Set(&tNot).And(&tmp, &tNotNeg).Sub(&tmp, one) // (^t & -^t) - 1
-	tmp.Rsh(&tmp, trailingZeroCount+1)                // ((^t & -^t) - 1) >> (trailingZeroCount + 1)
+	it.tmp.Set(it.tNot).And(it.tmp, it.tNotNeg).Sub(it.tmp, one) // (^t & -^t) - 1
+	it.tmp.Rsh(it.tmp, trailingZeroCount+1)                      // ((^t & -^t) - 1) >> (trailingZeroCount + 1)
 
-	w.Or(&w, &tmp) // w = (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
+	it.w.Or(it.w, it.tmp) // w = (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
 
-	if w.Cmp(&it.initial) == -1 {
+	if it.w.Cmp(&it.initial) == -1 {
 		// if w < it.initial
 		// We won't advance the iterator in this case.
 		return false
 
 	}
 
-	it.current = &w
+	it.current = it.w
 	return true
 }
 
