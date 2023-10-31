@@ -6,6 +6,7 @@ import (
 	"hash"
 	"hash/fnv"
 	"math"
+	"math/big"
 	"math/bits"
 	"strings"
 
@@ -343,15 +344,19 @@ func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic
 		panic("Generic.PowersetSubsetOfSizeIterator not yet implemented for generic sets with more than 64 items")
 	}
 
-	upto := uint(math.Pow(2, float64(len(items))))
+	upto := big.Int{}
+	upto.SetUint64(uint64(math.Pow(2, float64(len(items)))))
+
+	//for selectorIterator.Next() && (selectorIterator.Value().Cmp(&upto) == -1) {
 
 	selectorIterator := NewPermutationIterator(sizeFilter)
-	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
+	//// While there's a next element, and it is < upto
+	for selectorIterator.Next() && (selectorIterator.Value().Cmp(&upto) == -1) {
 		subset := NewGenericWithCapacity(set.hasher, sizeFilter)
 		selector := selectorIterator.Value()
 
 		for itemIdx, item := range items {
-			if isIthBitSetUint64(selector, itemIdx) {
+			if selector.Bit(itemIdx) == 1 {
 				subset.Add(item)
 			}
 		}

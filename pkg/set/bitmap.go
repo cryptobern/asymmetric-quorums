@@ -3,6 +3,7 @@ package set
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"math/bits"
 	"strconv"
 	"strings"
@@ -409,19 +410,17 @@ func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter int) {
 	items := set.Items()
 
-	if len(items) > 64 || sizeFilter > 64 {
-		panic("Bitmap.PowersetSubsetOfSizeIterator not yet implemented for bitmap sets with more than 64 items")
-	}
-
-	upto := uint(math.Pow(2, float64(len(items))))
+	upto := big.NewInt(2)
+	upto.Lsh(upto, uint(len(items)-1)) // upto = 2^{len(items)}
 
 	selectorIterator := NewPermutationIterator(sizeFilter)
-	for selectorIterator.Next() && selectorIterator.Value() < uint64(upto) {
+	// While there's a next element, and it is < upto
+	for selectorIterator.Next() && (selectorIterator.Value().Cmp(upto) == -1) {
 		subset := NewBitmapWithCapacity(uint64(sizeFilter))
 		selector := selectorIterator.Value()
 
 		for itemIdx, item := range items {
-			if isIthBitSetUint64(selector, itemIdx) {
+			if selector.Bit(itemIdx) == 1 {
 				subset.Add(item)
 			}
 		}
@@ -507,28 +506,26 @@ func position(item uint64) (int, int) {
 //
 // Based on https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation.
 type PermutationIterator struct {
-	initial []uint64
-	current []uint64
+	initial big.Int
+	current *big.Int
 }
 
 // NewPermutationIterator returns a new instance of PermutationIterator for
 // iterating over all bit sequences with `numberOfOneBits` of bits of value one.
 func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
-	if numberOfOneBits > 64 {
-		panic("NewPermutationIterator: Not yet implemented for numberOfOneBits > 64")
-	}
+	one := big.NewInt(1)
 
-	initialSelector := uint64(0)
+	initialSelector := big.Int{}
 	for i := 0; i < numberOfOneBits; i++ {
-		initialSelector = initialSelector << 1
-		initialSelector |= 1
+		// initialSelector = (initialSelector << 1) | 1
+		initialSelector.Lsh(&initialSelector, 1).Or(&initialSelector, one)
 	}
 	// initialSelector will now be all zeroes, except for the `sizeFilter` least-significant
 	// bits which are set to one.
 
 	return PermutationIterator{
-		initial: []uint64{initialSelector},
-		current: make([]uint64, 0),
+		initial: initialSelector,
+		current: nil,
 	}
 }
 
@@ -537,29 +534,51 @@ func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
 // The returned boolean indicates whether a new value can be consumed by
 // calling .Value() still, or whether the end of the sequence was reached.
 func (it *PermutationIterator) Next() bool {
-	if len(it.current) == 0 {
-		it.current = append(it.current, it.initial...)
+	if it.current == nil {
+		it.current = &it.initial
 		return true
 	}
 
-	v := it.current[0]
+	one := big.NewInt(1)
+	v := it.current
+
+	// t = v | (v - 1)
 	// t is now the value of v with all of v's leading zeroes set to 1.
-	t := v | (v - 1)
+	vSub := big.Int{}
+	vSub.Sub(v, one)
+	t := big.Int{}
+	t.Or(v, &vSub)
 
-	trailingZeroCount := bits.TrailingZeros64(v)
+	trailingZeroCount := v.TrailingZeroBits()
 	// I won't claim to understand this
-	w := (t + 1) | ((^t&-^t)-1)>>(trailingZeroCount+1)
+	// w = (t + 1) | (((^t & -^t) -1) >> (trailingZeroCount + 1))
+	w := big.Int{}
+	w.Add(&t, one) // w = (t+1)
 
-	if w < it.initial[0] {
+	tNot := big.Int{}
+	tNot.Not(&t) // ^t
+
+	tNotNeg := big.Int{}
+	tNotNeg.Neg(&tNot) // -^t
+
+	tmp := big.Int{}
+	tmp.Set(&tNot).And(&tmp, &tNotNeg).Sub(&tmp, one) // (^t & -^t) - 1
+	tmp.Rsh(&tmp, trailingZeroCount+1)                // ((^t & -^t) - 1) >> (trailingZeroCount + 1)
+
+	w.Or(&w, &tmp) // w = (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
+
+	if w.Cmp(&it.initial) == -1 {
+		// if w < it.initial
 		// We won't advance the iterator in this case.
 		return false
+
 	}
 
-	it.current[0] = w
+	it.current = &w
 	return true
 }
 
 // Value returns the current value of the iterator.
-func (it *PermutationIterator) Value() uint64 {
-	return it.current[0]
+func (it *PermutationIterator) Value() *big.Int {
+	return it.current
 }

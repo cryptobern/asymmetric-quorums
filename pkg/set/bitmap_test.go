@@ -1,7 +1,7 @@
 package set
 
 import (
-	"math"
+	"math/big"
 	"math/rand"
 	"testing"
 
@@ -421,37 +421,46 @@ func TestBitmapPowersetIteratorEarlyExit(t *testing.T) {
 }
 
 func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
-	set := NewBitmap(1, 2, 8, 128)
-	sizeFilter := 3
-	expected := []Bitmap{
-		*NewBitmap(1, 2, 8),
-		*NewBitmap(1, 2, 128),
-		*NewBitmap(1, 8, 128),
-		*NewBitmap(2, 8, 128),
+	// Less than 64 items
+	{
+		set := NewBitmap(1, 2, 8, 128)
+		sizeFilter := 3
+		expected := []Bitmap{
+			*NewBitmap(1, 2, 8),
+			*NewBitmap(1, 2, 128),
+			*NewBitmap(1, 8, 128),
+			*NewBitmap(2, 8, 128),
+		}
+
+		out := make([]Bitmap, 0)
+		// Collect all values
+		collector := func(subset *Bitmap) bool {
+			out = append(out, *subset)
+			return true
+		}
+		set.PowersetSubsetOfSizeIterator(collector, sizeFilter)
+
+		checkSlicesOfBitmapsAreEqual(t, expected, out)
 	}
 
-	out := make([]Bitmap, 0)
-	// Collect all values
-	collector := func(subset *Bitmap) bool {
-		out = append(out, *subset)
-		return true
-	}
-	set.PowersetSubsetOfSizeIterator(collector, sizeFilter)
+	// More than 64 items
+	{
+		set := NewBitmap()
+		for i := 0; i < 128; i++ {
+			set.Add(uint64(i))
+		}
+		sizeFilter := 3
 
-	checkSlicesOfBitmapsAreEqual(t, expected, out)
-}
+		count := 0
+		counter := func(subset *Bitmap) bool {
+			count++
+			return true
+		}
+		// \binom(128, 3) = 341_376
+		set.PowersetSubsetOfSizeIterator(counter, sizeFilter)
+		assert.Equal(t, 341_376, count)
 
-func TestBitmapPowersetSubsetOfSizeIteratorPanics(t *testing.T) {
-	set := NewBitmap()
-	for i := 0; i < 65; i++ {
-		set.Add(uint64(i))
 	}
-	sizeFilter := 3
-
-	noop := func(subset *Bitmap) bool {
-		return true
-	}
-	assert.Panics(t, func() { set.PowersetSubsetOfSizeIterator(noop, sizeFilter) })
 }
 
 func TestBitmapGrow(t *testing.T) {
@@ -712,34 +721,45 @@ func checkSlicesOfBitmapsAreEqual(t *testing.T, expected []Bitmap, other []Bitma
 }
 
 func TestNewPermutationIterator(t *testing.T) {
+
 	it := NewPermutationIterator(1)
-	assert.Equal(t, uint64(1), it.initial[0])
+	expected := big.NewInt(1)
+	assert.Equal(t, 0, it.initial.Cmp(expected))
+	assert.Nil(t, it.current)
+
+	it = NewPermutationIterator(3)
+	expected = big.NewInt(1 + 2 + 4)
+	assert.Equal(t, 0, it.initial.Cmp(expected))
+	assert.Nil(t, it.current)
 
 	it = NewPermutationIterator(5)
-	assert.Equal(t, uint64(1+2+4+8+16), it.initial[0])
+	expected = big.NewInt(1 + 2 + 4 + 8 + 16)
+	assert.Equal(t, 0, it.initial.Cmp(expected))
+	assert.Nil(t, it.current)
 
 	it = NewPermutationIterator(10)
-	assert.Equal(t, uint64(1+2+4+8+16+32+64+128+256+512), it.initial[0])
+	expected = big.NewInt(1 + 2 + 4 + 8 + 16 + 32 + 64 + 128 + 256 + 512)
+	assert.Equal(t, 0, it.initial.Cmp(expected))
+	assert.Nil(t, it.current)
 }
 
 func TestPermutationIteratorNext(t *testing.T) {
 	// Starting with 0b0...01
 	{
-		it := PermutationIterator{initial: []uint64{1}}
+		it := PermutationIterator{initial: *big.NewInt(1)}
 
-		expected := uint64(1)
-		for i := 0; i < 64; i++ {
+		expected := big.NewInt(1)
+		for i := 0; i < 256; i++ {
 			assert.True(t, it.Next())
-			assert.Equal(t, expected, it.Value())
-			expected = expected << 1
+			assert.Equal(t, 0, it.Value().Cmp(expected))
+			expected.Lsh(expected, 1)
 		}
-		assert.False(t, it.Next())
 	}
 
 	// Starting with 0b0...0111
 	{
-		it := PermutationIterator{initial: []uint64{7}}
-		expected := []uint64{
+		it := PermutationIterator{initial: *big.NewInt(7)}
+		expected := []int64{
 			0b000111,
 			0b001011,
 			0b001101,
@@ -760,20 +780,27 @@ func TestPermutationIteratorNext(t *testing.T) {
 		}
 		for i := 0; i < len(expected); i++ {
 			assert.True(t, it.Next())
-			assert.Equal(t, expected[i], it.Value())
+			assert.Equal(t, 0, it.Value().Cmp(big.NewInt(expected[i])))
 		}
 	}
 
 	// Starting with 0b01...1
 	{
-		var start uint64 = math.MaxUint64 - 9223372036854775808
-		it := PermutationIterator{initial: []uint64{start}}
+		// 2^63 - 1
+		start := big.NewInt(9223372036854775807)
+		it := PermutationIterator{initial: *start}
 		for i := 0; i < 64; i++ {
 			assert.True(t, it.Next())
 
-			expected := math.MaxUint64 - uint64(math.Pow(2, float64(64-i-1)))
-			assert.Equal(t, expected, it.Value())
+			expected := big.NewInt(1)
+			expected.Lsh(expected, 64).Sub(expected, big.NewInt(1)) // 2^64 - 1 (== max.Uint64)
+
+			difference := big.NewInt(1)
+			difference.Lsh(difference, uint(64-i-1)) // 2^{64 - i - 1}
+
+			expected.Sub(expected, difference) // expected = math.MaxUint64 - 2^{64 - i - 1}
+
+			assert.Equal(t, 0, it.Value().Cmp(expected))
 		}
-		assert.False(t, it.Next())
 	}
 }
