@@ -10,6 +10,7 @@ import (
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -19,11 +20,11 @@ const systemFile = "system-sb.json"
 func main() {
 	// Evaluate time it takes to B3-check the various systems in SB's system config.
 	// Mirrors what is done by `src/plot_time_graph.py` in her repo.
-	timeB3CheckOfSBSystems()
+	// timeB3CheckOfSBSystems()
 
 	// This one serves to evaluate a sytem which takes a reasonable time to B3-check,
 	// i.e. a few seconds, to take a look at e.g. its flame graph.
-	// evaluateOneSystem()
+	evaluateOneSystem()
 }
 
 func evaluateOneSystem() {
@@ -35,7 +36,7 @@ func evaluateOneSystem() {
 	defer pprof.StopCPUProfile()
 
 	// The system we care about
-	systemID := "SBSymmetricExample20Nodes"
+	systemID := "SBSymmetricExample20NodesAdapted3"
 
 	log.Println("Reading system dictionary")
 	systemDictionary, err := parser.ParseAsymmetricSystemDictionary(systemFile)
@@ -65,10 +66,13 @@ func evaluateOneSystem() {
 	b3Result := b3checker.Check(*universe, expandedSystem)
 
 	log.Printf("B3: %v", b3Result)
+
+	log.Println("Constructing tolerated system")
+	_ = guild.FindToleratedSystem(*universe, expandedSystem)
 }
 
 func timeB3CheckOfSBSystems() {
-	repeatB3 := 10
+	repeatB3 := 1
 
 	durations := make(map[string]int64)
 
@@ -111,11 +115,11 @@ func timeB3CheckOfSBSystems() {
 		}
 		durations[fmt.Sprintf("%s.check_b3", systemID)] = time.Now().Sub(now).Microseconds() / int64(repeatB3)
 
-		//log.Println("Constructing tolerated system")
+		log.Println("Constructing tolerated system")
 
-		//now = time.Now()
-		//_ = guild.FindToleratedSystem(*universe, expandedSystem)
-		//durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now)
+		now = time.Now()
+		_ = guild.FindToleratedSystem(*universe, expandedSystem)
+		durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now).Microseconds()
 	}
 
 	for key, time := range durations {
