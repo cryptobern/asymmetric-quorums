@@ -40,8 +40,11 @@ test:
 
 benchmark:
   stage: test
+  before_script:
+    - go install golang.org/x/perf/cmd/benchstat@latest
   script:
     - go test -run='^$' -bench='Benchmark.*' -benchmem -count=10 ./... | tee all.benchmark
+    - benchstat all.benchmark
   artifacts:
     paths:
       - all.benchmark
