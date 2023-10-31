@@ -494,15 +494,18 @@ func position(item uint64) (int, int) {
 	return int(index), int(offset)
 }
 
-// PermutationIterator iterates over the permutations of a 64-bit bit sequence in
+// PermutationIterator iterates over the permutations of a bit sequence in
 // lexicographic order.
 //
-// E.g. if the starting bit sequence is 0b0...01011, the next value will be 0b0...01100
-// followed by 0b0...01101, then 0b0...01110, and so on.
+// E.g. if the starting bit sequence is 0b1011, the next value will be 0b1100
+// followed by 0b1101, then 0b1110, 0b10011 and so on.
 //
 // If starting with a bit sequence where the `k` least-significant bits are set to `1` while
-// all other bits are set to `0`, this can be used to generate all permutations of 64-bit
+// all other bits are set to `0`, this can be used to generate all permutations of n-bit
 // sequences where `k` bits are set, in order.
+//
+// This iterator will not terminate on its own. It is up to the caller to stop calling `.Next()`
+// at some point.
 //
 // Based on https://graphics.stanford.edu/~seander/bithacks.html#NextBitPermutation.
 type PermutationIterator struct {
@@ -548,8 +551,9 @@ func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
 
 // Next advances the iterator.
 //
-// The returned boolean indicates whether a new value can be consumed by
-// calling .Value() still, or whether the end of the sequence was reached.
+// After calling this method, the new value can be accessed using [Value].
+//
+// The returned value is always `true`.
 func (it *PermutationIterator) Next() bool {
 	if it.current == nil {
 		it.current = &it.initial
@@ -578,13 +582,6 @@ func (it *PermutationIterator) Next() bool {
 	it.tmp.Rsh(it.tmp, trailingZeroCount+1)                      // ((^t & -^t) - 1) >> (trailingZeroCount + 1)
 
 	it.w.Or(it.w, it.tmp) // w = (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
-
-	if it.w.Cmp(&it.initial) == -1 {
-		// if w < it.initial
-		// We won't advance the iterator in this case.
-		return false
-
-	}
 
 	it.current = it.w
 	return true
