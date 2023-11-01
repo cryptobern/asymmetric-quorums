@@ -8,7 +8,7 @@ used for.
 
 **File**: `symmetric.json`
 
-**Description**: 'Symmetric' quorums for universe sizes between 10 and 40. Each
+**Description**: 'Symmetric' quorums for universe sizes between 10 and 20. Each
 participant's failprone system is a `n/3`-out-of-`n` threshold selector over
 all processes.
 
@@ -18,7 +18,7 @@ all processes.
 
 **Source**: Generated from `quorum-generator` with:
 ```
-python generate.py -n 10 -n 16 -n 22 -n 28 -n 34 -n 40 > symmetric.json
+python generate.py -n 10 -n 11 -n 12 -n 13 -n 14 -n 15 -n 16 -n 17 -n 18 -n 19 -n 20 > symmetric.json
 ```
 
 ## Stellar
