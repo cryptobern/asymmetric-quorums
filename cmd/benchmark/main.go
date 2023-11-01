@@ -15,7 +15,7 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-const systemFile = "system-sb.json"
+const systemFile = "pkg/testdata/system-sb.json"
 
 func main() {
 	// Evaluate time it takes to B3-check the various systems in SB's system config.
