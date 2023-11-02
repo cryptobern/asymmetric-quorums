@@ -22,11 +22,11 @@ var systems = []string{
 	"SYMMETRIC_11",
 	"SYMMETRIC_12",
 	"SYMMETRIC_13",
-	"SYMMETRIC_14",
-	"SYMMETRIC_15",
-	"SYMMETRIC_16",
-	"SYMMETRIC_17",
-	"SYMMETRIC_18",
+	// "SYMMETRIC_14",
+	// "SYMMETRIC_15",
+	// "SYMMETRIC_16",
+	// "SYMMETRIC_17",
+	// "SYMMETRIC_18",
 	// "SYMMETRIC_19",
 }
 
@@ -53,39 +53,50 @@ func main() {
 
 		native, universe := prepareSystem(systemID, jsonSystem)
 
-		//b3Time := timeB3(native, *universe)
-		//fmt.Printf("%s,b3,%d\n", systemID, b3Time)
+		b3Times := timeB3(native, *universe)
+		for _, time := range b3Times {
+			fmt.Printf("%s,b3,%d\n", systemID, time)
+		}
 
-		toleratedTime := timeToleratedSystem(native, *universe)
-		fmt.Printf("%s,tolerated_system,%d\n", systemID, toleratedTime)
+		//toleratedTimes := timeToleratedSystem(native, *universe)
+		//for _, time := range toleratedTimes {
+		//	fmt.Printf("%s,tolerated_system,%d\n", systemID, time)
+		//}
 	}
 }
 
-func timeB3(native system.ExplicitAsymmetric, universe process.Set) int64 {
+func timeB3(native system.ExplicitAsymmetric, universe process.Set) []int64 {
 	log.Printf("\tTiming B3")
 
-	now := time.Now()
+	durations := make([]int64, 0)
+
 	for i := 0; i < repeatB3; i++ {
+		now := time.Now()
 		b3Result := b3checker.Check(universe, native)
 		if !b3Result {
 			log.Fatal("Error: B3 condition did not hold for system")
 		}
-		log.Print(".")
+		delta := time.Now().Sub(now).Microseconds() / int64(repeatB3)
+		durations = append(durations, delta)
 	}
 
-	return time.Now().Sub(now).Microseconds() / int64(repeatB3)
+	return durations
 }
 
-func timeToleratedSystem(native system.ExplicitAsymmetric, universe process.Set) int64 {
+func timeToleratedSystem(native system.ExplicitAsymmetric, universe process.Set) []int64 {
 	log.Println("\tTiming Tolerated System Generation")
 
-	now := time.Now()
+	durations := make([]int64, 0)
+
 	for i := 0; i < repeatToleratedSystem; i++ {
+		now := time.Now()
 		_ = guild.FindToleratedSystem(universe, native)
-		log.Print(".")
+		delta := time.Now().Sub(now).Microseconds() / int64(repeatToleratedSystem)
+
+		durations = append(durations, delta)
 	}
 
-	return time.Now().Sub(now).Microseconds() / int64(repeatToleratedSystem)
+	return durations
 }
 
 func parseSystemDictionary() parser.AsymmetricFailproneSystemDictionary {

@@ -21,7 +21,11 @@ def plot_performance(df: pd.DataFrame):
     for operation, label in [("b3", "B3"), ("tolerated_system", "Tolerated System")]:
         df_subset = df[df["operation"] == operation]
 
-        ax.plot("n", "duration_seconds", data=df_subset, label=label)
+        ax.errorbar(
+                x="n", y="mean_duration_seconds", yerr="std_duration_seconds",
+                fmt=".--",
+                data=df_subset, label=label
+        )
 
     ax.set_title("Execution time of operations on symmetric quorum systems with N > 3F")
 
@@ -44,6 +48,15 @@ def get_data():
     df["n"] = n
 
     df["duration_seconds"] = df["duration_microseconds"] / 1_000_000
+
+    df = df \
+            .groupby(["n", "system", "operation"]) \
+            .agg({
+                "duration_seconds": ["mean", "std"],
+            }) \
+            .reset_index()
+
+    df.columns = ["n", "system", "operation", "mean_duration_seconds", "std_duration_seconds"]
 
     return df
 
