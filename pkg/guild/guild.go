@@ -95,15 +95,8 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 
 	overwhelming := NewOverwhelming()
 
-	//total := 0
-	//withGuild := 0
 	universe.PowersetIterator(
 		func(faultyProcesses *process.Set) bool {
-			// total++
-			// if total%1000 == 0 {
-			// 	log.Printf("So far: %d/%d have lead to guild. Cache size: %d", withGuild, total, overwhelming.Size())
-			// }
-
 			// If we know that this faulty set can't lead to a guild, skip it
 			if !overwhelming.PermitsGuild(faultyProcesses) {
 				return true
