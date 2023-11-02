@@ -36,16 +36,19 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 		asymmetricSystemFailproneSets = append(asymmetricSystemFailproneSets, system.FailproneSets.Items())
 	}
 
-	// There is no need to check all O(n^2) combinations of the cartesian product,
-	// as that would a) check every combination twice and b) check each set against
-	// itself.
+	// There is no need to check all n^2 combinations of the cartesian product of
+	// asymmetricFailproneSystem with itself, as that would a) check every combination
+	// twice and b) check each set against itself.
 	for i := 0; i < len(asymmetricSystemFailproneSets); i++ {
 		systemAFailproneSets := asymmetricSystemFailproneSets[i]
 		for j := i + 1; j < len(asymmetricSystemFailproneSets); j++ {
 			systemBFailproneSets := asymmetricSystemFailproneSets[j]
 
+			// Importantly, here we do need to check all n^2 combinations, as systemAFailproneSets and
+			// systemBFailproneSets are two different sets.
 			for _, explicitA := range systemAFailproneSets {
 				setA := explicitA.ProcessSet()
+
 				for _, explicitB := range systemBFailproneSets {
 					setB := explicitB.ProcessSet()
 
