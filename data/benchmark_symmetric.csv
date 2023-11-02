@@ -1,0 +1,14 @@
+system,operation,duration_microseconds
+SYMMETRIC_10,b3,42654
+SYMMETRIC_11,b3,143933
+SYMMETRIC_12,b3,446009
+SYMMETRIC_13,b3,15188728
+SYMMETRIC_10,tolerated_system,839
+SYMMETRIC_11,tolerated_system,1506
+SYMMETRIC_12,tolerated_system,3127
+SYMMETRIC_13,tolerated_system,22675
+SYMMETRIC_14,tolerated_system,56280
+SYMMETRIC_15,tolerated_system,135927
+SYMMETRIC_16,tolerated_system,1279628
+SYMMETRIC_17,tolerated_system,3311733
+SYMMETRIC_18,tolerated_system,9177042

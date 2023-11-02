@@ -4,8 +4,7 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
-	"runtime/pprof"
+	"slices"
 	"time"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
@@ -15,114 +14,114 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
-const systemFile = "pkg/testdata/system-sb.json"
+const systemFile = "pkg/testdata/symmetric.json"
 
-func main() {
-	// Evaluate time it takes to B3-check the various systems in SB's system config.
-	// Mirrors what is done by `src/plot_time_graph.py` in her repo.
-	// timeB3CheckOfSBSystems()
-
-	// This one serves to evaluate a sytem which takes a reasonable time to B3-check,
-	// i.e. a few seconds, to take a look at e.g. its flame graph.
-	evaluateOneSystem()
+// Limit to only processing these systems
+var systems = []string{
+	"SYMMETRIC_10",
+	"SYMMETRIC_11",
+	"SYMMETRIC_12",
+	"SYMMETRIC_13",
+	"SYMMETRIC_14",
+	"SYMMETRIC_15",
+	"SYMMETRIC_16",
+	"SYMMETRIC_17",
+	"SYMMETRIC_18",
+	// "SYMMETRIC_19",
 }
 
-func evaluateOneSystem() {
-	profileFile, err := os.Create("benchmark.cpuprofile")
-	if err != nil {
-		log.Fatalf("Unable to create CPU profile file: %v", err)
+// How many times to repeat B3 measurements
+const repeatB3 = 10
+
+const repeatToleratedSystem = 10
+
+type systemDictionary map[string]system.ExplicitAsymmetric
+
+func main() {
+	jsonSystemDict := parseSystemDictionary()
+
+	fmt.Println("system,operation,duration_microseconds")
+	for _, systemID := range systems {
+		jsonSystem, ok := jsonSystemDict.Systems[systemID]
+		if !ok {
+			log.Fatalf("System %s not found in system dictionary", systemID)
+		}
+
+		if !slices.Contains(systems, systemID) {
+			continue
+		}
+
+		native, universe := prepareSystem(systemID, jsonSystem)
+
+		//b3Time := timeB3(native, *universe)
+		//fmt.Printf("%s,b3,%d\n", systemID, b3Time)
+
+		toleratedTime := timeToleratedSystem(native, *universe)
+		fmt.Printf("%s,tolerated_system,%d\n", systemID, toleratedTime)
 	}
-	pprof.StartCPUProfile(profileFile)
-	defer pprof.StopCPUProfile()
+}
 
-	// The system we care about
-	systemID := "SBSymmetricExample20NodesAdapted3"
+func timeB3(native system.ExplicitAsymmetric, universe process.Set) int64 {
+	log.Printf("\tTiming B3")
 
-	log.Println("Reading system dictionary")
+	now := time.Now()
+	for i := 0; i < repeatB3; i++ {
+		b3Result := b3checker.Check(universe, native)
+		if !b3Result {
+			log.Fatal("Error: B3 condition did not hold for system")
+		}
+		log.Print(".")
+	}
+
+	return time.Now().Sub(now).Microseconds() / int64(repeatB3)
+}
+
+func timeToleratedSystem(native system.ExplicitAsymmetric, universe process.Set) int64 {
+	log.Println("\tTiming Tolerated System Generation")
+
+	now := time.Now()
+	for i := 0; i < repeatToleratedSystem; i++ {
+		_ = guild.FindToleratedSystem(universe, native)
+		log.Print(".")
+	}
+
+	return time.Now().Sub(now).Microseconds() / int64(repeatToleratedSystem)
+}
+
+func parseSystemDictionary() parser.AsymmetricFailproneSystemDictionary {
+	log.Println("Parsing system dictionary JSON")
 	systemDictionary, err := parser.ParseAsymmetricSystemDictionary(systemFile)
 	if err != nil {
 		log.Fatalf("Error parsing system file: %v", err)
 	}
 
-	jsonSystem, ok := systemDictionary.Systems[systemID]
-	if !ok {
-		log.Fatalf("Did not find system %s in system dictionary", systemID)
-	}
+	return systemDictionary
+}
 
-	log.Println("Expanding system")
+func prepareSystem(systemID string, jsonSystem parser.AsymmetricFailproneSystem) (system.ExplicitAsymmetric, *process.Set) {
+	log.Printf("Handling system: %s", systemID)
+	log.Println("\tConverting to native")
 	native, _ := jsonSystem.ToNative(nil)
+
+	log.Println("\tExpanding to explicit system")
 	expandedSystem := make(system.ExplicitAsymmetric)
 	for id, symmetricSystem := range native {
 		expandedSystem[id] = symmetricSystem.ToExplicit()
 	}
 
+	log.Println("\tConstructing universe")
 	// Construct universe based on what we find
 	universe := process.NewSet()
 	for proc := range expandedSystem {
 		universe.Add(&process.TestProcess{ManualID: proc})
 	}
 
-	log.Println("Evaluating B3 condition")
-	b3Result := b3checker.Check(*universe, expandedSystem)
-
-	log.Printf("B3: %v", b3Result)
-
-	log.Println("Constructing tolerated system")
-	_ = guild.FindToleratedSystem(*universe, expandedSystem)
+	return expandedSystem, universe
 }
 
-func timeB3CheckOfSBSystems() {
-	repeatB3 := 1
+// 	log.Println("Constructing tolerated system")
 
-	durations := make(map[string]int64)
-
-	log.Println("Parsing system dictionary JSON")
-	now := time.Now()
-	systemDictionary, err := parser.ParseAsymmetricSystemDictionary(systemFile)
-	durations["parse_system_dict"] = time.Now().Sub(now).Microseconds()
-	if err != nil {
-		log.Fatalf("Error parsing system file: %v", err)
-	}
-
-	for systemID, jsonSystem := range systemDictionary.Systems {
-		log.Printf("Timing system %s", systemID)
-
-		log.Println("Converting to native")
-		now = time.Now()
-		native, _ := jsonSystem.ToNative(nil)
-		durations[fmt.Sprintf("%s.to_native", systemID)] = time.Now().Sub(now).Microseconds()
-
-		log.Println("Expanding to explicit system")
-		now = time.Now()
-		expandedSystem := make(system.ExplicitAsymmetric)
-		for id, symmetricSystem := range native {
-			expandedSystem[id] = symmetricSystem.ToExplicit()
-		}
-		durations[fmt.Sprintf("%s.expand", systemID)] = time.Now().Sub(now).Microseconds()
-
-		log.Println("Checking B3")
-
-		// Construct universe based on what we find
-		universe := process.NewSet()
-		for proc := range expandedSystem {
-			universe.Add(&process.TestProcess{ManualID: proc})
-		}
-
-		now = time.Now()
-		for i := 0; i < repeatB3; i++ {
-			b3Result := b3checker.Check(*universe, expandedSystem)
-			log.Printf("B3: %v", b3Result)
-		}
-		durations[fmt.Sprintf("%s.check_b3", systemID)] = time.Now().Sub(now).Microseconds() / int64(repeatB3)
-
-		log.Println("Constructing tolerated system")
-
-		now = time.Now()
-		_ = guild.FindToleratedSystem(*universe, expandedSystem)
-		durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now).Microseconds()
-	}
-
-	for key, time := range durations {
-		fmt.Printf("%s,%v\n", key, time)
-	}
-}
+// 	now = time.Now()
+// 	_ = guild.FindToleratedSystem(*universe, expandedSystem)
+// 	durations[fmt.Sprintf("%s.tolerated_system", systemID)] = time.Now().Sub(now).Microseconds()
+// }
