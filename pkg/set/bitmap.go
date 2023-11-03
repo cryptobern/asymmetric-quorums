@@ -22,6 +22,11 @@ type Bitmap struct {
 	frozen  bool
 }
 
+// Bitmaps foo
+func (set *Bitmap) Bitmaps() []uint64 {
+	return set.bitmaps
+}
+
 // NewBitmap initializes a new set.
 func NewBitmap(items ...uint64) *Bitmap {
 	// Allocate at least a single uint64

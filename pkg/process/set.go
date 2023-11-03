@@ -62,6 +62,11 @@ type Set struct {
 	inner set.Bitmap
 }
 
+// Inner foo
+func (set *Set) Inner() *set.Bitmap {
+	return &set.inner
+}
+
 // TODO tests for `process.Set` type
 
 // NewSet initializes a new `Set`.
