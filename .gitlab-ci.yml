@@ -15,7 +15,7 @@ lint:
 test:
   stage: test
   before_script:
-    - go install github.com/boumenot/gocover-cobertura
+    - go install github.com/boumenot/gocover-cobertura@latest
     - go install gotest.tools/gotestsum@latest
   script:
     # Execute tests, testing for data races at the same time.
