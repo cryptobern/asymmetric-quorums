@@ -23,7 +23,7 @@ test:
     - gotestsum --junitfile junit.xml --junitfile-testcase-classname relative -- -race -coverprofile=coverage.profile $(go list ./... | grep -v /vendor/)
     - go tool cover -html coverage.profile -o coverage.html
       # Cobertura-style coverage report for coverage visualization in MRs
-    - go run github.com/boumenot/gocover-cobertura < coverage.profile > coverage.xml
+    - go run github.com/boumenot/gocover-cobertura@latest < coverage.profile > coverage.xml
       # Overall coverage percentage. Replacing `total:` with something more likely to be unique.
     - go tool cover -func=coverage.profile | sed -n -e 's/total:/Total coverage:/p'
       # Regex to find the overall coverage percentage
