@@ -62,14 +62,6 @@ type Set struct {
 	inner set.Bitmap
 }
 
-// Inner provides direct access to the process set's underlying bitmap set.
-//
-// This should be treated as read-only access. If any changes are made, there are no 
-// guarantees as to the set's correct behaviour.
-func (set *Set) Inner() *set.Bitmap {
-	return &set.inner
-}
-
 // TODO tests for `process.Set` type
 
 // NewSet initializes a new `Set`.
@@ -98,6 +90,14 @@ func NewFrozenSet(processes ...Process) *Set {
 func NewSetWithCapacity(capacity int, processes ...Process) *Set {
 	// TODO Fixme actually use capacity
 	return NewSet(processes...)
+}
+
+// Inner provides direct access to the process set's underlying bitmap set.
+//
+// This should be treated as read-only access. If any changes are made, there are no
+// guarantees as to the set's correct behaviour.
+func (processSet *Set) Inner() *set.Bitmap {
+	return &processSet.inner
 }
 
 // Add adds processes to the set.
