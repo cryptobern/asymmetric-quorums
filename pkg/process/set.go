@@ -62,7 +62,10 @@ type Set struct {
 	inner set.Bitmap
 }
 
-// Inner foo
+// Inner provides direct access to the process set's underlying bitmap set.
+//
+// This should be treated as read-only access. If any changes are made, there are no 
+// guarantees as to the set's correct behaviour.
 func (set *Set) Inner() *set.Bitmap {
 	return &set.inner
 }

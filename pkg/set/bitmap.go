@@ -22,7 +22,10 @@ type Bitmap struct {
 	frozen  bool
 }
 
-// Bitmaps foo
+// Bitmaps provides direct access to the bitmap's underlying slice of uint64s.
+//
+// This should be treated as read-only access. If any changes are made, there are no
+// guarantees as to the set's correct behaviour.
 func (set *Bitmap) Bitmaps() []uint64 {
 	return set.bitmaps
 }
