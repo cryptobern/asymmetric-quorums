@@ -46,17 +46,17 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 
 			// Importantly, here we do need to check all n^2 combinations, as systemAFailproneSets and
 			// systemBFailproneSets are two different sets.
-			for _, explicitA := range systemAFailproneSets {
-				setA := explicitA.ProcessSet()
+			for _, explicitAUnion := range systemAFailproneSets {
+				setAUnion := explicitAUnion.ProcessSet()
 
-				for _, explicitB := range systemBFailproneSets {
-					setB := explicitB.ProcessSet()
+				for _, explicitBUnion := range systemBFailproneSets {
+					setBUnion := explicitBUnion.ProcessSet()
 
 					// Consider all possible unions of one failprone set of
 					// systemA and one set of systemB
 					union.Wipe()
-					union.InplaceUnion(setA)
-					union.InplaceUnion(setB)
+					union.InplaceUnion(setAUnion)
+					union.InplaceUnion(setBUnion)
 
 					// Calculate the set of processes which is needed to
 					// completely span the universe in conjunction with the
@@ -67,17 +67,18 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) boo
 
 					// See if there is a set in both symmetric systems which covers
 					// the difference.
-					for _, explicitA := range systemAFailproneSets {
-						setA := explicitA.ProcessSet()
-						if !difference.IsSubsetOf(setA) {
+					for _, explicitAIntersection := range systemAFailproneSets {
+						setAIntersection := explicitAIntersection.ProcessSet()
+						if !difference.IsSubsetOf(setAIntersection) {
 							// If setA already doesn't cover the difference then
 							// there is no need to check further
 							continue
 						}
 
-						for _, explicitB := range systemBFailproneSets {
-							setB := explicitB.ProcessSet()
-							if difference.IsSubsetOf(setB) {
+						for _, explicitBIntersection := range systemBFailproneSets {
+							setBIntersection := explicitBIntersection.ProcessSet()
+							if difference.IsSubsetOf(setBIntersection) {
+								// fmt.Printf("Following sets of processes %d and %d cover the universe:\n\tUnion of %s and %s\n\tIntersection of %s and %s\n", i, j, setAUnion, setBUnion, setAIntersection, setBIntersection)
 								// Intersection of setA and setB covers the difference
 								return false
 							}
