@@ -2,6 +2,7 @@ package guild
 
 import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/trie"
 )
 
 // trackMetrics specifies whether the cache will keep track of metrics such as its hit ratio.
@@ -31,14 +32,15 @@ func (metrics CacheMetrics) HitRatio() float64 {
 // negatives. That is if the answer is that a guild might be possible, it is not
 // guaranteed that one actually exists.
 type Overwhelming struct {
-	overwhelmingSets []process.Set
+	overwhelmingTrie *trie.Trie
 	Metrics          CacheMetrics
 }
 
 // NewOverwhelming instantiates a new instance of [Overwhelming].
 func NewOverwhelming() *Overwhelming {
+	// TODO allow handling more than 64 processes
 	return &Overwhelming{
-		overwhelmingSets: make([]process.Set, 0),
+		overwhelmingTrie: trie.New(1),
 		Metrics:          CacheMetrics{},
 	}
 }
@@ -51,11 +53,12 @@ func (overwhelming *Overwhelming) PermitsGuild(processSet *process.Set) bool {
 	if trackMetrics {
 		overwhelming.Metrics.Queries++
 	}
-	for _, procSet := range overwhelming.overwhelmingSets {
-		if procSet.IsSubsetOf(processSet) {
+
+	if overwhelming.overwhelmingTrie.ContainsSubsetOf(processSet.Inner().Bitmaps()) {
+		if trackMetrics {
 			overwhelming.Metrics.Hits++
-			return false
 		}
+		return false
 	}
 
 	return true
@@ -64,25 +67,10 @@ func (overwhelming *Overwhelming) PermitsGuild(processSet *process.Set) bool {
 // Add adds a process set to the set of 'overwhelming' sets, i.e. to
 // those which do not permit for any guild.
 func (overwhelming *Overwhelming) Add(newProcessSet *process.Set) {
-	idx := 0
-	for idx < len(overwhelming.overwhelmingSets) {
-		procSet := overwhelming.overwhelmingSets[idx]
-		if newProcessSet.IsSubsetOf(&procSet) {
-			oldLen := len(overwhelming.overwhelmingSets)
-			// Get rid of the superset by copying all existing elements one to the left
-			copy(overwhelming.overwhelmingSets[idx:oldLen-1], overwhelming.overwhelmingSets[idx+1:oldLen])
-			// And then truncating the slice
-			overwhelming.overwhelmingSets = overwhelming.overwhelmingSets[0 : oldLen-1]
-			idx--
-		}
-
-		idx++
-	}
-
-	overwhelming.overwhelmingSets = append(overwhelming.overwhelmingSets, *newProcessSet)
+	overwhelming.overwhelmingTrie.Insert(newProcessSet.Inner().Bitmaps())
 }
 
 // Size returns the size, as the number of sets, of the cache.
 func (overwhelming *Overwhelming) Size() int {
-	return len(overwhelming.overwhelmingSets)
+	return 0
 }

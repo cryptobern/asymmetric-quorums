@@ -68,6 +68,11 @@ func (node *Node) IsLeaf() bool {
 // Walker defines the type of function which can be used to walk the tree's nodes.
 type Walker func(node *Node) bool
 
+// IsEmpty returns true if the trie does not store any bitmaps yet.
+func (trie *Trie) IsEmpty() bool {
+	return trie.root.IsLeaf()
+}
+
 // Insert adds the bit sequence defined by the uint64 slice to the trie.
 //
 // The bit sequence will be traversed starting at the least significant bit.
@@ -123,6 +128,60 @@ func (trie *Trie) Contains(value []uint64) bool {
 	return true
 }
 
+// ContainsSubsetOf checks whether the trie contains any bitmap which is a subset of
+// `values`.
+//
+// A bitmap `A` is a subset of a bitmap `B` if, for every bit of `A` which has value `1`,
+// the corresponding bit of `B` also has value `1`. Equivalently if, for every bit of `B`
+// which has value `0`, the corresponding bit of `A` also has value `0`.
+// Expressed as bitwise operations:
+// - A is a subset of B <=> A | B = B
+// - A is a subset of B <=> A & B = A.
+//
+// As an example, `0b001001` is a subset of `0b101011`.
+func (trie *Trie) ContainsSubsetOf(value []uint64) bool {
+	if len(value) != trie.itemLength {
+		panic(fmt.Sprintf("Got bitmap of invalid length %d, expected %d", len(value), trie.itemLength))
+	}
+
+	if trie.IsEmpty() {
+		return false
+	}
+
+	return trie.containsSubsetOfWalk(trie.root, value, 0)
+}
+
+func (trie *Trie) containsSubsetOfWalk(node *Node, value []uint64, index int) bool {
+	// If we have reached a leaf node, we found a subset of `value`.
+	if node.IsLeaf() {
+		return true
+	}
+
+	// Else we'll walk further.
+	outerIdx, innerIdx := position(index)
+
+	mask := uint64(0x01) << innerIdx
+	bit := (value[outerIdx] & mask) >> innerIdx
+
+	// We'll always check the tree along the `0` edge
+	if node.children[0] != nil {
+		if trie.containsSubsetOfWalk(node.children[0], value, index+1) {
+			return true
+		}
+	}
+
+	// If the to-be-checked bitmap's current bit is 1, we further check along the `1` edge.
+	if bit == 1 {
+		if node.children[1] != nil {
+			if trie.containsSubsetOfWalk(node.children[1], value, index+1) {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
 // ContainsSupersetOf checks whether the trie contains any bitmap which is a superset of
 // `values`.
 //
@@ -137,6 +196,10 @@ func (trie *Trie) Contains(value []uint64) bool {
 func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
 	if len(value) != trie.itemLength {
 		panic(fmt.Sprintf("Got bitmap of invalid length %d, expected %d", len(value), trie.itemLength))
+	}
+
+	if trie.IsEmpty() {
+		return false
 	}
 
 	return trie.containsSupersetOfWalk(trie.root, value, 0)

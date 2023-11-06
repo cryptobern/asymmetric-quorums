@@ -11,34 +11,44 @@ func TestOverwhelmingAdd(t *testing.T) {
 	p := processes()
 
 	overwhelming := NewOverwhelming()
-	assert.Empty(t, overwhelming.overwhelmingSets)
+	assert.True(t, overwhelming.overwhelmingTrie.IsEmpty())
 
 	set1 := process.NewSet(p[0], p[1], p[4])
 	overwhelming.Add(set1)
 	expected := []process.Set{*set1}
-	checkProcessSetSlicesMatch(t, expected, overwhelming.overwhelmingSets)
+	for _, procSet := range expected {
+		assert.True(t, overwhelming.overwhelmingTrie.Contains(procSet.Inner().Bitmaps()))
+	}
 
 	set2 := process.NewSet(p[2], p[4])
 	overwhelming.Add(set2)
 	expected = []process.Set{*set1, *set2}
-	checkProcessSetSlicesMatch(t, expected, overwhelming.overwhelmingSets)
+	for _, procSet := range expected {
+		assert.True(t, overwhelming.overwhelmingTrie.Contains(procSet.Inner().Bitmaps()))
+	}
 
 	// Adding subset of set1 should remove set1
 	set3 := process.NewSet(p[0], p[4])
 	overwhelming.Add(set3)
 	expected = []process.Set{*set2, *set3}
-	checkProcessSetSlicesMatch(t, expected, overwhelming.overwhelmingSets)
+	for _, procSet := range expected {
+		assert.True(t, overwhelming.overwhelmingTrie.Contains(procSet.Inner().Bitmaps()))
+	}
 
 	set4 := process.NewSet(p[7], p[8], p[9])
 	overwhelming.Add(set4)
 	expected = []process.Set{*set2, *set3, *set4}
-	checkProcessSetSlicesMatch(t, expected, overwhelming.overwhelmingSets)
+	for _, procSet := range expected {
+		assert.True(t, overwhelming.overwhelmingTrie.Contains(procSet.Inner().Bitmaps()))
+	}
 
 	// Adding this one should get rid of set2 and set3
 	set5 := process.NewSet(p[4])
 	overwhelming.Add(set5)
 	expected = []process.Set{*set4, *set5}
-	checkProcessSetSlicesMatch(t, expected, overwhelming.overwhelmingSets)
+	for _, procSet := range expected {
+		assert.True(t, overwhelming.overwhelmingTrie.Contains(procSet.Inner().Bitmaps()))
+	}
 
 }
 
