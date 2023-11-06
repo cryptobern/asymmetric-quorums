@@ -7,8 +7,9 @@ import pandas as pd
 
 INPUT_FILES = {
         "data/benchmark_symmetric.csv": "original",
-        "data/benchmark_symmetric_trie.csv": "trie",
-        # "data/benchmark_symmetric_trie_nocache.csv": "trie + no cache",
+        "data/benchmark_symmetric_trie_slicecache.csv": "trie + slice cache",
+        "data/benchmark_symmetric_trie_nocache.csv": "trie - cache",
+        "data/benchmark_symmetric_triecache.csv": "trie + trie cache",
 }
 OUTPUT_FILE = "plots/benchmark_symmetric.png"
 

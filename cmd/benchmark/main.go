@@ -22,12 +22,12 @@ var systems = []string{
 	"SYMMETRIC_11",
 	"SYMMETRIC_12",
 	"SYMMETRIC_13",
-	// "SYMMETRIC_14",
-	// "SYMMETRIC_15",
-	// "SYMMETRIC_16",
-	// "SYMMETRIC_17",
-	// "SYMMETRIC_18",
-	// "SYMMETRIC_19",
+	"SYMMETRIC_14",
+	"SYMMETRIC_15",
+	"SYMMETRIC_16",
+	"SYMMETRIC_17",
+	"SYMMETRIC_18",
+	"SYMMETRIC_19",
 }
 
 // How many times to repeat B3 measurements
@@ -53,15 +53,15 @@ func main() {
 
 		native, universe := prepareSystem(systemID, jsonSystem)
 
-		b3Times := timeB3(native, *universe)
-		for _, time := range b3Times {
-			fmt.Printf("%s,b3,%d\n", systemID, time)
-		}
-
-		//toleratedTimes := timeToleratedSystem(native, *universe)
-		//for _, time := range toleratedTimes {
-		//	fmt.Printf("%s,tolerated_system,%d\n", systemID, time)
+		//b3Times := timeB3(native, *universe)
+		//for _, time := range b3Times {
+		//	fmt.Printf("%s,b3,%d\n", systemID, time)
 		//}
+
+		toleratedTimes := timeToleratedSystem(native, *universe)
+		for _, time := range toleratedTimes {
+			fmt.Printf("%s,tolerated_system,%d\n", systemID, time)
+		}
 	}
 }
 
