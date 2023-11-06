@@ -154,7 +154,7 @@ func (trie *Trie) containsSupersetOfWalk(node *Node, value []uint64, index int) 
 	mask := uint64(0x01) << innerIdx
 	bit := (value[outerIdx] & mask) >> innerIdx
 
-	// We'll always check the three along the `1` edge
+	// We'll always check the tree along the `1` edge
 	if node.children[1] != nil {
 		if trie.containsSupersetOfWalk(node.children[1], value, index+1) {
 			return true
