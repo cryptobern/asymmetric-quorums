@@ -93,14 +93,14 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Generic[process.Set] {
 	toleratedSystem := set.NewGeneric[process.Set](process.SetHasher)
 
-	overwhelming := NewOverwhelming()
+	//overwhelming := NewOverwhelming()
 
 	universe.PowersetIterator(
 		func(faultyProcesses *process.Set) bool {
 			// If we know that this faulty set can't lead to a guild, skip it
-			if !overwhelming.PermitsGuild(faultyProcesses) {
-				return true
-			}
+			//if !overwhelming.PermitsGuild(faultyProcesses) {
+			//	return true
+			//}
 
 			guild := Find(universe, *faultyProcesses, asymmetricFailproneSystem)
 			if !guild.processes.IsEmpty() {
@@ -109,7 +109,7 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 				toleratedSystem.Add(*toleratedSet)
 			} else {
 				// If we failed to find a guild, add it to the cache
-				overwhelming.Add(faultyProcesses)
+				//overwhelming.Add(faultyProcesses)
 			}
 
 			return true

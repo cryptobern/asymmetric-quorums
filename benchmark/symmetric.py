@@ -5,7 +5,11 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-INPUT_FILE = "data/benchmark_symmetric.csv"
+INPUT_FILES = {
+        "data/benchmark_symmetric.csv": "original",
+        "data/benchmark_symmetric_trie.csv": "trie",
+        # "data/benchmark_symmetric_trie_nocache.csv": "trie + no cache",
+}
 OUTPUT_FILE = "plots/benchmark_symmetric.png"
 
 def main():
@@ -18,14 +22,21 @@ def plot_performance(df: pd.DataFrame):
     fig.add_subplot(1, 1, 1)
     ax = fig.axes[0]
 
-    for operation, label in [("b3", "B3"), ("tolerated_system", "Tolerated System")]:
-        df_subset = df[df["operation"] == operation]
+    unique_series = np.unique(df["series"])
 
-        ax.errorbar(
-                x="n", y="mean_duration_seconds", yerr="std_duration_seconds",
-                fmt=".--",
-                data=df_subset, label=label
-        )
+    for operation, label in [("b3", "B3"), ("tolerated_system", "Tolerated System")]:
+        for series in unique_series:
+            df_subset = df[(df["operation"] == operation) & (df["series"] == series)]
+            if len(df_subset) == 0:
+                continue
+
+            plot_label = f"{label} ({series})"
+
+            ax.errorbar(
+                    x="n", y="mean_duration_seconds", yerr="std_duration_seconds",
+                    fmt=".--",
+                    data=df_subset, label=plot_label
+            )
 
     ax.set_title("Execution time of operations on symmetric quorum systems with N > 3F")
 
@@ -41,7 +52,13 @@ def plot_performance(df: pd.DataFrame):
 
 
 def get_data():
-    df = pd.read_csv(INPUT_FILE)
+    df = pd.DataFrame()
+
+    for input_file, series in INPUT_FILES.items():
+        df_local = pd.read_csv(input_file)
+        df_local["series"] = series
+
+        df = pd.concat([df, df_local])
 
     n = df["system"]
     n = n.apply(lambda x: int(x.split("_")[-1]))
@@ -50,13 +67,15 @@ def get_data():
     df["duration_seconds"] = df["duration_microseconds"] / 1_000_000
 
     df = df \
-            .groupby(["n", "system", "operation"]) \
+            .groupby(["n", "system", "operation", "series"]) \
             .agg({
                 "duration_seconds": ["mean", "std"],
             }) \
             .reset_index()
 
-    df.columns = ["n", "system", "operation", "mean_duration_seconds", "std_duration_seconds"]
+    df.columns = ["n", "system", "operation", "series", "mean_duration_seconds", "std_duration_seconds"]
+
+    print(df)
 
     return df
 
