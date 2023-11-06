@@ -54,6 +54,20 @@ type Node struct {
 	children [fanout]*Node
 }
 
+// IsLeaf returns whether the node is a leaf node.
+func (node *Node) IsLeaf() bool {
+	for _, child := range node.children {
+		if child != nil {
+			return false
+		}
+	}
+
+	return true
+}
+
+// Walker defines the type of function which can be used to walk the tree's nodes.
+type Walker func(node *Node) bool
+
 // Insert adds the bit sequence defined by the uint64 slice to the trie.
 //
 // The bit sequence will be traversed starting at the least significant bit.
@@ -121,5 +135,52 @@ func (trie *Trie) Contains(value []uint64) bool {
 //
 // As an example, `0b101101` is a superset of `0b001001`.
 func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
+	if len(value) != trie.itemLength {
+		panic(fmt.Sprintf("Got bitmap of invalid length %d, expected %d", len(value), trie.itemLength))
+	}
+
+	return trie.containsSupersetOfWalk(trie.root, value, 0)
+}
+
+func (trie *Trie) containsSupersetOfWalk(node *Node, value []uint64, index int) bool {
+	// If we have reached a leaf node, we found a superset of `value`.
+	if node.IsLeaf() {
+		return true
+	}
+
+	// Else we'll walk further.
+	outerIdx, innerIdx := position(index)
+
+	mask := uint64(0x01) << innerIdx
+	bit := (value[outerIdx] & mask) >> innerIdx
+
+	// We'll always check the three along the `1` edge
+	if node.children[1] != nil {
+		if trie.containsSupersetOfWalk(node.children[1], value, index+1) {
+			return true
+		}
+	}
+
+	// If the to-be-checked bitmap's current bit is 0, we further check along the `0` edge.
+	if bit == 0 {
+		if node.children[0] != nil {
+			if trie.containsSupersetOfWalk(node.children[0], value, index+1) {
+				return true
+			}
+		}
+	}
+
 	return false
+}
+
+// position converts a bitmap's index into an appropriate two-tuple index.
+//
+// The first return value is the outer index, which is the offset of the appropriate
+// uint64 in the slice. The second return value is the inner index, which is the
+// offset of the bit within that uint64.
+func position(index int) (int, int) {
+	outer := index / 64
+	inner := index % 64
+
+	return outer, inner
 }
