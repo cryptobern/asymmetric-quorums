@@ -243,7 +243,7 @@ func (processSet *Set) ItemIDs() []ID {
 	return out
 }
 
-func (processSet *Set) String() string {
+func (processSet Set) String() string {
 	return processSet.inner.String()
 }
 
