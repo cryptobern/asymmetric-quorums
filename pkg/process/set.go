@@ -92,6 +92,13 @@ func NewSetWithCapacity(capacity int, processes ...Process) *Set {
 	return NewSet(processes...)
 }
 
+// Clone creates an independent copy of the process set.
+func (processSet *Set) Clone() *Set {
+	clonedInner := processSet.inner.Clone()
+
+	return &Set{*clonedInner}
+}
+
 // Inner provides direct access to the process set's underlying bitmap set.
 //
 // This should be treated as read-only access. If any changes are made, there are no

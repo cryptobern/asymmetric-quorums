@@ -44,6 +44,17 @@ func TestNewBitmapWithCapacity(t *testing.T) {
 	}
 }
 
+func TestBitmapClone(t *testing.T) {
+	set := NewBitmap(1, 2, 64)
+	clone := set.Clone()
+	assert.True(t, set.IsEqual(clone))
+
+	clone.Add(128)
+	assert.Equal(t, 3, set.Size())
+	assert.Equal(t, 4, clone.Size())
+	assert.False(t, set.IsEqual(clone))
+}
+
 func TestBitmapSize(t *testing.T) {
 	set := NewBitmap()
 	assert.Equal(t, 0, set.Size())

@@ -55,6 +55,16 @@ func NewBitmapWithCapacity(upper uint64, items ...uint64) *Bitmap {
 	return set
 }
 
+// Clone creates an independent copy of the bitmap set.
+func (set *Bitmap) Clone() *Bitmap {
+	clonedInner := make([]uint64, len(set.bitmaps))
+	copy(clonedInner, set.bitmaps)
+
+	return &Bitmap{
+		bitmaps: clonedInner,
+	}
+}
+
 // Items returns a slice of all items contained in the set.
 func (set *Bitmap) Items() []uint64 {
 	out := make([]uint64, 0, set.Size())
