@@ -93,33 +93,28 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Generic[process.Set] {
 	toleratedSystem := set.NewGeneric[process.Set](process.SetHasher)
 
-	overwhelming := NewOverwhelming()
+	// Rather than walking over the whole universe, we use a tree-based representation
+	// where we can discard whole subtrees if they are of no interest.
+	// Important: This relies on process IDs being consecutive in the range 1...n.
+	n := universe.Size()
+	processor := func(faultyProcesses *process.Set) bool {
+		guild := Find(universe, *faultyProcesses, asymmetricFailproneSystem)
 
-	count := 0
-	cacheHit := 0
-	universe.PowersetIterator(
-		func(faultyProcesses *process.Set) bool {
-			count++
+		if guild.processes.IsEmpty() {
+			// We failed to find a guild for this set of faulty processes.
+			// Skip the whole subtree below here.
+			return false
+		}
 
-			// If we know that this faulty set can't lead to a guild, skip it
-			if !overwhelming.PermitsGuild(faultyProcesses) {
-				cacheHit++
-				return true
-			}
+		toleratedSet := universe.Difference(&guild.processes)
+		toleratedSystem.Add(*toleratedSet)
 
-			guild := Find(universe, *faultyProcesses, asymmetricFailproneSystem)
-			if !guild.processes.IsEmpty() {
-				// withGuild++
-				toleratedSet := universe.Difference(&guild.processes)
-				toleratedSystem.Add(*toleratedSet)
-			} else {
-				// If we failed to find a guild, add it to the cache
-				overwhelming.Add(faultyProcesses)
-			}
+		// We found a tree. Walk the subtree further down.
+		return true
 
-			return true
-		},
-	)
+	}
+
+	process.WalkPowersetTree(uint(n), processor)
 
 	if toleratedSystem.IsEmpty() {
 		toleratedSystem.Add(*process.NewFrozenSet())

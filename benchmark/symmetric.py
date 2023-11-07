@@ -10,6 +10,7 @@ INPUT_FILES = {
         "data/benchmark_symmetric_trie_slicecache.csv": "trie + slice cache",
         "data/benchmark_symmetric_trie_nocache.csv": "trie - cache",
         "data/benchmark_symmetric_triecache.csv": "trie + trie cache",
+        "data/benchmark_symmetric_powerset_tree.csv": "powerset tree",
 }
 OUTPUT_FILE = "plots/benchmark_symmetric.png"
 
