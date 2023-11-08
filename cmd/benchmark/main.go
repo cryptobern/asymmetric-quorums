@@ -28,6 +28,9 @@ var systems = []string{
 	"SYMMETRIC_17",
 	"SYMMETRIC_18",
 	"SYMMETRIC_19",
+	"SYMMETRIC_20",
+	"SYMMETRIC_21",
+	"SYMMETRIC_22",
 }
 
 // How many times to repeat B3 measurements

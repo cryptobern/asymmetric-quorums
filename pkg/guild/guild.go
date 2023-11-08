@@ -93,7 +93,7 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Generic[process.Set] {
 	toleratedSystem := set.NewGeneric[process.Set](process.SetHasher)
 
-	// count := 0
+	//count := 0
 	// skipped := 0
 	// total := int(math.Pow(2, float64(universe.Size())))
 
@@ -102,16 +102,16 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 	// Important: This relies on process IDs being consecutive in the range 1...n.
 	n := uint(universe.Size())
 	processor := func(faultyProcesses *process.Set, depth uint) bool {
-		// if count%100_000 == 0 {
-		// 	remaining := total - count - skipped
-		// 	skipRatio := int(math.Round(100 * float64(skipped) / float64(total)))
-		// 	doneRatio := int(math.Round(100 * float64(count+skipped) / float64(total)))
-		// 	log.Printf("Iteration %d", count)
-		// 	log.Printf("\tSkipped: %d (%d%%)", skipped, skipRatio)
-		// 	log.Printf("\tRemaining: %d (%d%%)", remaining, doneRatio)
-		// }
+		//if count%100_000 == 0 {
+		//	// 	remaining := total - count - skipped
+		//	// 	skipRatio := int(math.Round(100 * float64(skipped) / float64(total)))
+		//	// 	doneRatio := int(math.Round(100 * float64(count+skipped) / float64(total)))
+		//	log.Printf("Iteration %d", count)
+		//	// 	log.Printf("\tSkipped: %d (%d%%)", skipped, skipRatio)
+		//	// 	log.Printf("\tRemaining: %d (%d%%)", remaining, doneRatio)
+		//}
 
-		// count++
+		//count++
 		guild := Find(universe, *faultyProcesses, asymmetricFailproneSystem)
 
 		if guild.processes.IsEmpty() {
