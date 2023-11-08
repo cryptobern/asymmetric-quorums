@@ -93,14 +93,29 @@ func Find(universe process.Set, faulty process.Set, asymmetricFailproneSystem sy
 func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.ExplicitAsymmetric) *set.Generic[process.Set] {
 	toleratedSystem := set.NewGeneric[process.Set](process.SetHasher)
 
+	// count := 0
+	// skipped := 0
+	// total := int(math.Pow(2, float64(universe.Size())))
+
 	// Rather than walking over the whole universe, we use a tree-based representation
 	// where we can discard whole subtrees if they are of no interest.
 	// Important: This relies on process IDs being consecutive in the range 1...n.
-	n := universe.Size()
-	processor := func(faultyProcesses *process.Set) bool {
+	n := uint(universe.Size())
+	processor := func(faultyProcesses *process.Set, depth uint) bool {
+		// if count%100_000 == 0 {
+		// 	remaining := total - count - skipped
+		// 	skipRatio := int(math.Round(100 * float64(skipped) / float64(total)))
+		// 	doneRatio := int(math.Round(100 * float64(count+skipped) / float64(total)))
+		// 	log.Printf("Iteration %d", count)
+		// 	log.Printf("\tSkipped: %d (%d%%)", skipped, skipRatio)
+		// 	log.Printf("\tRemaining: %d (%d%%)", remaining, doneRatio)
+		// }
+
+		// count++
 		guild := Find(universe, *faultyProcesses, asymmetricFailproneSystem)
 
 		if guild.processes.IsEmpty() {
+			// skipped += int(2*math.Pow(2, float64(n-depth))) - 2
 			// We failed to find a guild for this set of faulty processes.
 			// Skip the whole subtree below here.
 			return false
@@ -114,7 +129,7 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 
 	}
 
-	process.WalkPowersetTree(uint(n), processor)
+	process.WalkPowersetTree(n, processor)
 
 	if toleratedSystem.IsEmpty() {
 		toleratedSystem.Add(*process.NewFrozenSet())

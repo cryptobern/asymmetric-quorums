@@ -17,16 +17,16 @@ package process
 //
 // In the example above, if `process`, when invoked with the set `{1}` were to return false,
 // it would never be invoked with the sets `{1, 2}`, `{1, 3}` and `{1, 2, 3}` respectively.
-func WalkPowersetTree(n uint, process func(subset *Set) bool) {
+func WalkPowersetTree(n uint, process func(subset *Set, depth uint) bool) {
 	walkPowersetTree(n, 0, *NewSet(), process, false)
 }
 
-func walkPowersetTree(n uint, depth uint, currentSet Set, process func(subset *Set) bool, viaRightEdge bool) {
+func walkPowersetTree(n uint, depth uint, currentSet Set, process func(subset *Set, depth uint) bool, viaRightEdge bool) {
 	// We skipp calling `process` if we got here via a right edge,
 	// as in this case it was already called with the same set before.
 	if !viaRightEdge {
 		// Don't walk subtree if `process` returns false
-		if !process(&currentSet) {
+		if !process(&currentSet, depth) {
 			return
 		}
 	}
