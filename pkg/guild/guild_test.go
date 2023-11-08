@@ -171,7 +171,6 @@ func TestFindToleratedSystemWithTestVectors(t *testing.T) {
 		testVector, ok := testVectors[systemID]
 		if !ok {
 			assert.FailNowf(t, "Unable to find test vector", "Unable to find test vector for system %s", systemID)
-			assert.FailNowf(t, "Unable to find test vector", "Unable to find test vector for system %s", systemID)
 		}
 		nativeSystem, _ := jsonSystem.ToNative(nil)
 		expandedSystem := make(system.ExplicitAsymmetric)
