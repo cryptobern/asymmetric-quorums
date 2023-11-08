@@ -191,6 +191,12 @@ func TestContainsSupersetOf(t *testing.T) {
 	// c with additional bits
 	assert.False(t, trie.ContainsSupersetOf([]uint64{0b1110111}))
 
+	// c, but the last (least-significant) bit prevents it from being a subset
+	assert.False(t, trie.ContainsSupersetOf([]uint64{0b1110111}))
+
+	// c, but the first (most-significant) bit prevents it from being a subset
+	assert.False(t, trie.ContainsSupersetOf([]uint64{0b1110110 | (1 << 63)}))
+
 	// Subsets of none
 	assert.False(t, trie.ContainsSupersetOf([]uint64{math.MaxUint64}))
 }
@@ -208,6 +214,10 @@ func FuzzContainsSupersetOf(f *testing.F) {
 	f.Add(uint64(math.MaxUint64))
 	f.Add(uint64(424242))
 	f.Add(uint64(123015901533123))
+	// most-significant bit differs from contained element
+	f.Add(uint64(15496322593302759013 | (1 << 63)))
+	// least-significant bit differs from contained element
+	f.Add(uint64(2263095960471627340 | 1))
 
 	f.Fuzz(func(t *testing.T, value uint64) {
 		// Expected output: True if, for any x in trie's stored items, x|value == x
@@ -249,6 +259,9 @@ func TestContainsSubsetOf(t *testing.T) {
 
 	// Superset of b
 	assert.False(t, trie.ContainsSubsetOf([]uint64{0b0010010}))
+
+	// b but least-significant bit prevents there from being a subset
+	assert.False(t, trie.ContainsSubsetOf([]uint64{0b0110010}))
 
 	// Superset of c
 	assert.False(t, trie.ContainsSubsetOf([]uint64{0b0110010}))

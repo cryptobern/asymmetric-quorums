@@ -46,6 +46,7 @@ type Trie struct {
 // stackFrame keeps track of variables used by trie traversal algorithms.
 type stackFrame struct {
 	node  *Node
+	depth int
 	index int
 }
 
@@ -68,8 +69,8 @@ type Node struct {
 
 // IsLeaf returns whether the node is a leaf node.
 func (node *Node) IsLeaf() bool {
-	for _, child := range node.children {
-		if child != nil {
+	for i := 0; i < fanout; i++ {
+		if node.children[i] != nil {
 			return false
 		}
 	}
@@ -235,6 +236,8 @@ func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
 		panic("Tree's stack was not empty")
 	}
 
+	maxDepth := trie.itemLength * 64
+
 	// Rather than implementing the tree walk by recursion, we use a custom stack.
 	//
 	// This prevents recursion overhead for deep trees, and vastly simplifies analysis
@@ -242,13 +245,14 @@ func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
 	trie.walkStack.Push(stackFrame{
 		node:  trie.root,
 		index: 0,
+		depth: 0,
 	})
 
 	for trie.walkStack.Size() > 0 {
 		args := trie.walkStack.Pop()
 
 		// If we have reached a leaf node, we found a superset of `value`.
-		if args.node.IsLeaf() {
+		if args.depth == maxDepth {
 			trie.walkStack.Clear()
 			return true
 		}
@@ -264,6 +268,7 @@ func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
 			trie.walkStack.Push(stackFrame{
 				node:  args.node.children[1],
 				index: args.index + 1,
+				depth: args.depth + 1,
 			})
 		}
 
@@ -273,6 +278,7 @@ func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
 				trie.walkStack.Push(stackFrame{
 					node:  args.node.children[0],
 					index: args.index + 1,
+					depth: args.depth + 1,
 				})
 			}
 		}
