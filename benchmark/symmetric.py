@@ -13,16 +13,18 @@ INPUT_FILES = {
         "data/benchmark_symmetric_trie_nocache.csv": "trie_no_cache",
         "data/benchmark_symmetric_triecache.csv": "trie_trie_cache",
         "data/benchmark_symmetric_powerset_tree.csv": "powerset_tree",
+        "data/benchmark_symmetric_powerset_tree_norecurse.csv": "powerset_tree_norecurse",
 }
 OUTPUT_FILE = "plots/benchmark_symmetric.png"
 
 SERIES = {
-        ("b3", "original"):                       { "label": "B3",                                   "color": "blue" },
-        ("tolerated_system", "original"):         { "label": "Tolerated System",                     "color": "blue" },
-        ("tolerated_system", "trie_slice_cache"): { "label": "Tolerated System (Trie, slice cache)", "color": "red" },
-        ("tolerated_system", "trie_no_cache"):    { "label": "Tolerated System (Trie, no cache)",    "color": "orange" },
-        ("tolerated_system", "trie_trie_cache"):  { "label": "Tolerated System (Trie, trie cache)",  "color": "yellow" },
-        ("tolerated_system", "powerset_tree"):    { "label": "Tolerated System (Powerset tree)",     "color": "green" },
+        ("b3", "original"):                              { "label": "B3",                                             "color": "blue" },
+        ("tolerated_system", "original"):                { "label": "Tolerated System",                               "color": "blue" },
+        ("tolerated_system", "trie_slice_cache"):        { "label": "Tolerated System (Trie, slice cache)",           "color": "red" },
+        ("tolerated_system", "trie_no_cache"):           { "label": "Tolerated System (Trie, no cache)",              "color": "orange" },
+        ("tolerated_system", "trie_trie_cache"):         { "label": "Tolerated System (Trie, trie cache)",            "color": "yellow" },
+        ("tolerated_system", "powerset_tree"):           { "label": "Tolerated System (Powerset tree)",               "color": "green" },
+        ("tolerated_system", "powerset_tree_norecurse"): { "label": "Tolerated System (Powerset tree, no recursion)", "color": "lime" },
 }
 
 def main():

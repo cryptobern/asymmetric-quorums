@@ -37,3 +37,8 @@ func (stack *Stack[T]) Pop() T {
 
 	return out
 }
+
+// Clear empties the stack.
+func (stack *Stack[T]) Clear() {
+	stack.items = stack.items[0:0]
+}

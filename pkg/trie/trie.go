@@ -18,6 +18,8 @@ package trie
 
 import (
 	"fmt"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/stack"
 )
 
 // fanout is the fanout factor of the trie, that is the (maximum) number of child nodes a node can have.
@@ -36,6 +38,15 @@ type Trie struct {
 	root       *Node
 	nodeCount  int
 	itemLength int
+	// We keep one shared version of the stack, to prevent having to allocate
+	// a new one ever time one of the trie's methods is invoked.
+	walkStack stack.Stack[stackFrame]
+}
+
+// stackFrame keeps track of variables used by trie traversal algorithms.
+type stackFrame struct {
+	node  *Node
+	index int
 }
 
 // New initializes a new instance of [Trie].
@@ -46,6 +57,7 @@ func New(itemLength int) *Trie {
 	return &Trie{
 		root:       &Node{},
 		itemLength: itemLength,
+		walkStack:  *stack.New[stackFrame](itemLength * 64),
 	}
 }
 
@@ -148,37 +160,54 @@ func (trie *Trie) ContainsSubsetOf(value []uint64) bool {
 		return false
 	}
 
-	return trie.containsSubsetOfWalk(trie.root, value, 0)
-}
-
-func (trie *Trie) containsSubsetOfWalk(node *Node, value []uint64, index int) bool {
-	// If we have reached a leaf node, we found a subset of `value`.
-	if node.IsLeaf() {
-		return true
+	if trie.walkStack.Size() != 0 {
+		panic("Tree's stack was not empty")
 	}
 
-	// Else we'll walk further.
-	outerIdx, innerIdx := position(index)
+	// Rather than implementing the tree walk by recursion, we use a custom stack.
+	//
+	// This prevents recursion overhead for deep trees, and vastly simplifies analysis
+	// of CPU profiles.
+	trie.walkStack.Push(stackFrame{
+		node:  trie.root,
+		index: 0,
+	})
 
-	mask := uint64(0x01) << innerIdx
-	bit := (value[outerIdx] & mask) >> innerIdx
+	for trie.walkStack.Size() > 0 {
+		args := trie.walkStack.Pop()
 
-	// We'll always check the tree along the `0` edge
-	if node.children[0] != nil {
-		if trie.containsSubsetOfWalk(node.children[0], value, index+1) {
+		// If we have reached a leaf node, we found a subset of `value`.
+		if args.node.IsLeaf() {
+			trie.walkStack.Clear()
 			return true
 		}
-	}
 
-	// If the to-be-checked bitmap's current bit is 1, we further check along the `1` edge.
-	if bit == 1 {
-		if node.children[1] != nil {
-			if trie.containsSubsetOfWalk(node.children[1], value, index+1) {
-				return true
+		// Else we'll walk further.
+		outerIdx, innerIdx := position(args.index)
+
+		mask := uint64(0x01) << innerIdx
+		bit := (value[outerIdx] & mask) >> innerIdx
+
+		// We'll always check the tree along the `0` edge
+		if args.node.children[0] != nil {
+			trie.walkStack.Push(stackFrame{
+				node:  args.node.children[0],
+				index: args.index + 1,
+			})
+		}
+
+		// If the to-be-checked bitmap's current bit is 1, we further check along the `1` edge.
+		if bit == 1 {
+			if args.node.children[1] != nil {
+				trie.walkStack.Push(stackFrame{
+					node:  args.node.children[1],
+					index: args.index + 1,
+				})
 			}
 		}
-	}
 
+	}
+	trie.walkStack.Clear()
 	return false
 }
 
@@ -202,37 +231,55 @@ func (trie *Trie) ContainsSupersetOf(value []uint64) bool {
 		return false
 	}
 
-	return trie.containsSupersetOfWalk(trie.root, value, 0)
-}
-
-func (trie *Trie) containsSupersetOfWalk(node *Node, value []uint64, index int) bool {
-	// If we have reached a leaf node, we found a superset of `value`.
-	if node.IsLeaf() {
-		return true
+	if trie.walkStack.Size() != 0 {
+		panic("Tree's stack was not empty")
 	}
 
-	// Else we'll walk further.
-	outerIdx, innerIdx := position(index)
+	// Rather than implementing the tree walk by recursion, we use a custom stack.
+	//
+	// This prevents recursion overhead for deep trees, and vastly simplifies analysis
+	// of CPU profiles.
+	trie.walkStack.Push(stackFrame{
+		node:  trie.root,
+		index: 0,
+	})
 
-	mask := uint64(0x01) << innerIdx
-	bit := (value[outerIdx] & mask) >> innerIdx
+	for trie.walkStack.Size() > 0 {
+		args := trie.walkStack.Pop()
 
-	// We'll always check the tree along the `1` edge
-	if node.children[1] != nil {
-		if trie.containsSupersetOfWalk(node.children[1], value, index+1) {
+		// If we have reached a leaf node, we found a superset of `value`.
+		if args.node.IsLeaf() {
+			trie.walkStack.Clear()
 			return true
 		}
-	}
 
-	// If the to-be-checked bitmap's current bit is 0, we further check along the `0` edge.
-	if bit == 0 {
-		if node.children[0] != nil {
-			if trie.containsSupersetOfWalk(node.children[0], value, index+1) {
-				return true
+		// Else we'll walk further.
+		outerIdx, innerIdx := position(args.index)
+
+		mask := uint64(0x01) << innerIdx
+		bit := (value[outerIdx] & mask) >> innerIdx
+
+		// We'll always check the tree along the `1` edge
+		if args.node.children[1] != nil {
+			trie.walkStack.Push(stackFrame{
+				node:  args.node.children[1],
+				index: args.index + 1,
+			})
+		}
+
+		// If the to-be-checked bitmap's current bit is 0, we further check along the `0` edge.
+		if bit == 0 {
+			if args.node.children[0] != nil {
+				trie.walkStack.Push(stackFrame{
+					node:  args.node.children[0],
+					index: args.index + 1,
+				})
 			}
 		}
+
 	}
 
+	trie.walkStack.Clear()
 	return false
 }
 
