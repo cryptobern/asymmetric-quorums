@@ -124,7 +124,7 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 		toleratedSet := universe.Difference(&guild.processes)
 		toleratedSystem.Add(*toleratedSet)
 
-		// We found a tree. Walk the subtree further down.
+		// We found a guild. Walk the subtree further down.
 		return true
 
 	}
