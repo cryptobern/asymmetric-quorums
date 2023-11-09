@@ -18,13 +18,14 @@ INPUT_FILES = {
 OUTPUT_FILE = "plots/benchmark_symmetric.png"
 
 SERIES = {
-        ("b3", "original"):                              { "label": "B3",                                             "color": "blue" },
-        ("tolerated_system", "original"):                { "label": "Tolerated System",                               "color": "blue" },
-        ("tolerated_system", "trie_slice_cache"):        { "label": "Tolerated System (Trie, slice cache)",           "color": "red" },
-        ("tolerated_system", "trie_no_cache"):           { "label": "Tolerated System (Trie, no cache)",              "color": "orange" },
-        ("tolerated_system", "trie_trie_cache"):         { "label": "Tolerated System (Trie, trie cache)",            "color": "yellow" },
-        ("tolerated_system", "powerset_tree"):           { "label": "Tolerated System (Powerset tree)",               "color": "green" },
-        ("tolerated_system", "powerset_tree_norecurse"): { "label": "Tolerated System (Powerset tree, no recursion)", "color": "lime" },
+        ("b3", "original"):                              { "label": "B3",                                             "marker": "s", "color": "blue" },
+        ("tolerated_system", "original"):                { "label": "Tolerated System",                               "marker": "o", "color": "blue" },
+        ("tolerated_system", "trie_slice_cache"):        { "label": "Tolerated System (Trie, slice cache)",           "marker": "o", "color": "red" },
+        ("tolerated_system", "trie_no_cache"):           { "label": "Tolerated System (Trie, no cache)",              "marker": "o", "color": "orange" },
+        ("tolerated_system", "trie_trie_cache"):         { "label": "Tolerated System (Trie, trie cache)",            "marker": "o", "color": "yellow" },
+        ("tolerated_system", "powerset_tree"):           { "label": "Tolerated System (Powerset tree)",               "marker": "o", "color": "green" },
+        ("tolerated_system", "powerset_tree_norecurse"): { "label": "Tolerated System (Powerset tree, no recursion)", "marker": "o", "color": "lime" },
+        ("find_guild", "powerset_tree_norecurse"):       { "label": "Find Guild",                                     "marker": ".", "color": "lime", "plot": False },
 }
 
 def main():
@@ -40,14 +41,17 @@ def plot_performance(df: pd.DataFrame, predict_params: Dict):
     ax = fig.axes[0]
 
     unique_series = np.unique(df["series"])
+    unique_operations = np.unique(df["operation"])
 
-    for operation, label in [("b3", "B3"), ("tolerated_system", "Tolerated System")]:
+    for operation in unique_operations:
         for series in unique_series:
             df_subset = df[(df["operation"] == operation) & (df["series"] == series)]
             if len(df_subset) == 0:
                 continue
 
             meta = SERIES[(operation, series)]
+            if not meta.get("plot", True):
+                continue
 
             label = meta["label"]
 
@@ -65,7 +69,8 @@ def plot_performance(df: pd.DataFrame, predict_params: Dict):
                     x="n",
                     y="mean_duration_seconds",
                     # yerr="std_duration_seconds",
-                    fmt=".--",
+                    marker=meta["marker"],
+                    linestyle="--",
                     data=df_subset,
                     label=label,
                     color=meta["color"],
