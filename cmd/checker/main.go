@@ -4,12 +4,12 @@ package main
 import (
 	"fmt"
 	"log"
-	"sort"
 
 	"github.com/alecthomas/kong"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/prettyprint"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
@@ -48,19 +48,6 @@ func loadSystem(file string, name *string) (system.ExplicitAsymmetric, *process.
 	jsonSystem := loadSystemFromFile(file, name)
 
 	nativeSystem, pidMap := jsonSystem.ToNative(nil)
-	log.Println("Mapping of process names:")
-
-	numericalIDs := make([]int, 0)
-	for _, identity := range pidMap.Identities() {
-		numericalIDs = append(numericalIDs, int(identity.ID()))
-	}
-	sort.Ints(numericalIDs)
-
-	for _, pid := range numericalIDs {
-		identity := pidMap.FromNumericalOrPanic(process.ID(pid))
-		log.Printf("\t %s => %d", identity.Identity, identity.ID())
-	}
-
 	log.Println("Expanding system to explicit one")
 	expandedSystem := make(system.ExplicitAsymmetric)
 	for id, symmetricSystem := range nativeSystem {
@@ -94,7 +81,7 @@ func (b *b3Cmd) Run() error {
 		log.Printf("Success: B3 condition holds")
 	} else {
 		log.Printf("Error: B3 condition does not hold. Condition is violated by:")
-		fmt.Println(b3checker.PrettyPrintViolation(violation, pidMap))
+		fmt.Println(prettyprint.Violation(violation, pidMap))
 	}
 
 	_ = pidMap

@@ -2,11 +2,8 @@
 package b3checker
 
 import (
-	"fmt"
-
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
@@ -24,29 +21,6 @@ type B3Violation struct {
 	ProcessTwo       process.ID
 	UnionSets        []*process.Set
 	IntersectionSets []*process.Set
-}
-
-// PrettyPrintViolation pretty-prints the B3 violation in a human-readable
-// format, including support for mapping process IDs back to their original
-// names.
-func PrettyPrintViolation(violation *B3Violation, pidMap parser.ProcessIdentityMap) string {
-	procOne := fmt.Sprintf("(PID = %d, Name = %s)", violation.ProcessOne, pidMap.FromNumericalOrPanic(violation.ProcessOne).Identity)
-	procTwo := fmt.Sprintf("(PID = %d, Name = %s)", violation.ProcessTwo, pidMap.FromNumericalOrPanic(violation.ProcessTwo).Identity)
-
-	out := ""
-	out += "(\n"
-	out += fmt.Sprintf("\t%s   // %s\n", violation.UnionSets[0], procOne)
-	out += "\t∪\n"
-	out += fmt.Sprintf("\t%s   // %s\n", violation.UnionSets[1], procTwo)
-	out += ")\n"
-	out += "∪\n"
-	out += "(\n"
-	out += fmt.Sprintf("\t%s   // %s\n", violation.IntersectionSets[0], procOne)
-	out += "\t∩\n"
-	out += fmt.Sprintf("\t%s   // %s\n", violation.IntersectionSets[1], procTwo)
-	out += ")\n"
-
-	return out
 }
 
 // Check verifies whether the B3 condition holds for the passed asymmetric
