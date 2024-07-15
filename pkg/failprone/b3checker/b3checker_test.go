@@ -28,11 +28,13 @@ func newThreshold(t *testing.T, anyOf int, processes ...process.Process) *thresh
 
 func TestCheck(t *testing.T) {
 	universe, asymmetricSystem := ct19Example1(t)
-	assert.True(t, Check(universe, asymmetricSystem))
+	result, _ := Check(universe, asymmetricSystem)
+	assert.True(t, result)
 
 	// Paper claims that it 'is easy to verify that B3(F_B) holds', but it doesn't actually hold. (:
 	universe, asymmetricSystem = ct19Example2(t)
-	assert.False(t, Check(universe, asymmetricSystem))
+	result, _ = Check(universe, asymmetricSystem)
+	assert.False(t, result)
 }
 
 func TestCheckWithTestVectors(t *testing.T) {
@@ -58,7 +60,7 @@ func TestCheckWithTestVectors(t *testing.T) {
 			expandedSystem[id] = symmetricSystem.ToExplicit()
 		}
 
-		b3Result := Check(testVector.NativeUniverse(), expandedSystem)
+		b3Result, _ := Check(testVector.NativeUniverse(), expandedSystem)
 
 		assert.Equal(t, testVector.B3, b3Result, "Expected B3 results for system %s to match. Own result: %v, test vector: %v", systemID, b3Result, testVector.B3)
 	}
@@ -83,7 +85,7 @@ func BenchmarkCheck(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_ = Check(*universe, expandedSystem)
+		_, _ = Check(*universe, expandedSystem)
 	}
 }
 

@@ -75,7 +75,7 @@ func timeB3(native system.ExplicitAsymmetric, universe process.Set) []int64 {
 
 	for i := 0; i < repeatB3; i++ {
 		now := time.Now()
-		b3Result := b3checker.Check(universe, native)
+		b3Result, _ := b3checker.Check(universe, native)
 		if !b3Result {
 			log.Fatal("Error: B3 condition did not hold for system")
 		}

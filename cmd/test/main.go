@@ -89,7 +89,7 @@ func main() {
 
 		native, universe := prepareSystem(systemID, jsonSystem)
 
-		b3Result := b3checker.Check(*universe, native)
+		b3Result, _ := b3checker.Check(*universe, native)
 		if !b3Result {
 			log.Fatalf("Error: B3 condition did not hold for system")
 		}

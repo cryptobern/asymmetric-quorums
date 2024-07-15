@@ -90,7 +90,7 @@ func main() {
 	}
 
 	log.Println("Checking B3 condition")
-	b3 := b3checker.Check(*universe, expandedSystem)
+	b3, _ := b3checker.Check(*universe, expandedSystem)
 	log.Printf("B3: %v", b3)
 
 	log.Println("Constructing tolerated system")
