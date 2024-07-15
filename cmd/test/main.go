@@ -2,16 +2,11 @@
 package main
 
 import (
-	"bufio"
-	"fmt"
 	"log"
-	"math"
-	"os"
-	"runtime/pprof"
-	"time"
-	"unsafe"
 
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -75,24 +70,15 @@ type Node struct {
 }
 
 func main() {
-	systemDict, err := parser.ParseAsymmetricSystemDictionary("pkg/testdata/symmetric.json")
+	systemDict, err := parser.ParseAsymmetricSystemDictionary("pkg/testdata/senn.json")
 	//jsonSystem, err := parser.ParseAsymmetricSystem("pkg/testdata/stellar.json")
 	if err != nil {
 		log.Fatalf("Error parsing dictionary: %v", err)
 	}
 
 	systems := []string{
-		//"SYMMETRIC_10",
-		//"SYMMETRIC_11",
-		//"SYMMETRIC_12",
-		//"SYMMETRIC_13",
-		//"SYMMETRIC_14",
-		//"SYMMETRIC_15",
-		//"SYMMETRIC_16",
-		//"SYMMETRIC_17",
-		//"SYMMETRIC_18",
-		//"SYMMETRIC_19",
-		"SYMMETRIC_20",
+		"network_partition",
+		"network_partition_collapsed",
 	}
 
 	for _, systemID := range systems {
@@ -101,115 +87,40 @@ func main() {
 			log.Fatal("Did not find system in dict")
 		}
 
-		log.Printf("Analyzing system: %s", systemID)
-		analyze(jsonSystem)
+		native, universe := prepareSystem(systemID, jsonSystem)
+
+		b3Result := b3checker.Check(*universe, native)
+		if !b3Result {
+			log.Fatalf("Error: B3 condition did not hold for system")
+		}
+		log.Println("\tB3 check succeeded")
+
+		ts := guild.FindToleratedSystem(*universe, native)
+		log.Printf("\tFound tolerated system: %+v", ts)
 		log.Println()
 	}
-
-	f, err := os.Create("tree.memprofile")
-	if err != nil {
-		log.Fatal("could not create memory profile: ", err)
-	}
-	defer f.Close()
-	//runtime.GC()
-	if err := pprof.WriteHeapProfile(f); err != nil {
-		log.Fatal("could not write memory profile: ", err)
-	}
-
-	fmt.Println("Hit enter to exit")
-	reader := bufio.NewReader(os.Stdin)
-	reader.ReadString('\n')
 }
 
-func analyze(jsonSystem parser.AsymmetricFailproneSystem) {
-	native, _ := jsonSystem.ToNative(nil)
+func prepareSystem(systemID string, jsonSystem parser.AsymmetricFailproneSystem) (system.ExplicitAsymmetric, *process.Set) {
+	log.Printf("Handling system: %s", systemID)
+	native, pidMap := jsonSystem.ToNative(nil)
+	log.Println("\tProcess name mapping:")
+	for _, identity := range pidMap.Identities() {
+		log.Printf("\t\t %s => %d", identity.Identity, identity.ID())
+	}
 
+	log.Println("\tExpanding to explicit system")
 	expandedSystem := make(system.ExplicitAsymmetric)
 	for id, symmetricSystem := range native {
 		expandedSystem[id] = symmetricSystem.ToExplicit()
 	}
 
+	log.Println("\tConstructing universe")
 	// Construct universe based on what we find
 	universe := process.NewSet()
 	for proc := range expandedSystem {
 		universe.Add(&process.TestProcess{ManualID: proc})
 	}
 
-	t := Trie{}
-	t.root = &Node{}
-
-	procCount := 0
-	mapCount := 0
-	log.Println("Inserting elements into bitmap")
-	now := time.Now()
-	for _, symSystem := range expandedSystem {
-		procCount++
-		for _, explicit := range symSystem.FailproneSets.Items() {
-			uints := explicit.ProcessSet().Inner().Bitmaps()
-
-			if len(uints) != 1 {
-				log.Fatalf("Got bitmap set with more than one uint64")
-			}
-
-			mapCount++
-			t.Insert(uints[0])
-		}
-	}
-	dur := time.Now().Sub(now).Seconds()
-	log.Printf("Took %f seconds to add %d items across %d processes", dur, mapCount, procCount)
-
-	nodeSize := int(unsafe.Sizeof(Node{}))
-
-	nodeCountBound := mapCount * 64
-	nodeMemBound := nodeCountBound * nodeSize
-	log.Printf("Memory usage upper bound: At most %d nodes (@%d B each) = %d", nodeCountBound, nodeSize, nodeMemBound)
-
-	nodeCountActual := t.nodeCount
-	nodeMemActual := nodeCountActual * nodeSize
-	log.Printf("Actual memory usage: %d nodes (@%d B each) = %d", nodeCountActual, nodeSize, nodeMemActual)
-
-	compression := int(math.Round(100 * float64(nodeMemActual) / float64(nodeMemBound)))
-	log.Printf("Ratio: %d%%", compression)
-
-	visits := make(map[int][]int)
-	fill := make(map[int][]int)
-
-	callback := func(n *Node, depth int) {
-		visits[depth] = append(visits[depth], n.visited)
-
-		usage := 0
-		if n.one != nil {
-			usage++
-		}
-		if n.zero != nil {
-			usage++
-		}
-		fill[depth] = append(fill[depth], usage)
-	}
-	Walk(&t, callback)
-
-	visitsAvg := make(map[int]float64)
-	fillAvg := make(map[int]float64)
-
-	for depth, values := range visits {
-		sum := 0
-		for _, x := range values {
-			sum += x
-		}
-
-		visitsAvg[depth] = float64(sum) / float64(len(values))
-	}
-
-	for depth, values := range fill {
-		sum := 0
-		for _, x := range values {
-			sum += x
-		}
-
-		fillAvg[depth] = float64(sum) / float64(len(values))
-	}
-
-	for depth := 0; depth <= 64; depth++ {
-		log.Printf("Depth %d: Avg visits = %f, Avg Fill = %f", depth, visitsAvg[depth], fillAvg[depth])
-	}
+	return expandedSystem, universe
 }

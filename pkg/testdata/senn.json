@@ -1,0 +1,28 @@
+{
+	"network_partition": [
+		{ "PubKey": "A1", "FailProneSystem": [["B1", "B2", "B3"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]] },
+		{ "PubKey": "A2", "FailProneSystem": [["B1", "B2", "B3"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]] },
+		{ "PubKey": "A3", "FailProneSystem": [["B1", "B2", "B3"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]] },
+
+		{ "PubKey": "B1", "FailProneSystem": [["A1", "A2", "A3"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]] },
+		{ "PubKey": "B2", "FailProneSystem": [["A1", "A2", "A3"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]] },
+		{ "PubKey": "B3", "FailProneSystem": [["A1", "A2", "A3"], ["C1", "C2", "C3"], ["D1", "D2", "D3"]] },
+
+		{ "PubKey": "C1", "FailProneSystem": [["A1", "A2", "A3"], ["B1", "B2", "B3"], ["D1", "D2", "D3"]] },
+		{ "PubKey": "C2", "FailProneSystem": [["A1", "A2", "A3"], ["B1", "B2", "B3"], ["D1", "D2", "D3"]] },
+		{ "PubKey": "C3", "FailProneSystem": [["A1", "A2", "A3"], ["B1", "B2", "B3"], ["D1", "D2", "D3"]] },
+
+		{ "PubKey": "D1", "FailProneSystem": [["A1", "A2", "A3"], ["B1", "B2", "B3"], ["C1", "C2", "C3"]] },
+		{ "PubKey": "D2", "FailProneSystem": [["A1", "A2", "A3"], ["B1", "B2", "B3"], ["C1", "C2", "C3"]] },
+		{ "PubKey": "D3", "FailProneSystem": [["A1", "A2", "A3"], ["B1", "B2", "B3"], ["C1", "C2", "C3"]] }
+	],
+	"network_partition_collapsed": [
+		{ "PubKey": "A", "FailProneSystem": [["B"], ["C"], ["D"]] },
+
+		{ "PubKey": "B", "FailProneSystem": [["A"], ["C"], ["D"]] },
+
+		{ "PubKey": "C", "FailProneSystem": [["A"], ["B"], ["D"]] },
+
+		{ "PubKey": "D", "FailProneSystem": [["A"], ["B"], ["C"]] }
+	]
+}
