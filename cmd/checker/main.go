@@ -8,6 +8,7 @@ import (
 	"github.com/alecthomas/kong"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/prettyprint"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -75,6 +76,7 @@ type b3Cmd struct {
 func (b *b3Cmd) Run() error {
 	system, universe, pidMap := loadSystem(b.File, b.Name)
 
+	log.Println("Checking B3 condition")
 	result, violation := b3checker.Check(*universe, system)
 
 	if result {
@@ -95,5 +97,17 @@ type toleratedSystemCmd struct {
 }
 
 func (ts *toleratedSystemCmd) Run() error {
-	return fmt.Errorf("Error: Not implemented yet")
+	system, universe, pidMap := loadSystem(ts.File, ts.Name)
+
+	log.Println("Finding tolerated system")
+	tolerated := guild.FindToleratedSystem(*universe, system)
+
+	log.Println("Found tolerated system")
+	fmt.Println("{")
+	for _, pset := range tolerated.Items() {
+		fmt.Printf("\t%s,\n", prettyprint.ProcessSet(&pset, pidMap))
+	}
+	fmt.Println("}")
+
+	return nil
 }
