@@ -1,5 +1,6 @@
 {   
 	"CT19Example1": [ 
+		{"_meta": true, "comment": "CT19, F_A."},
 		{"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
 		{"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
 		{"PubKey" : "3", "FailProneSystem": {"select": 2, "out-of":[{"select": 1, "out-of":[1,2]}, {"select": 1, "out-of":[4,5]}]}},
@@ -8,6 +9,7 @@
 	],
 
 	"CT19Example1Explicit": [ 
+		{"_meta": true, "comment": "CT19, F_A. Expanded."},
 		{"PubKey" : "1", "FailProneSystem": [[2],[3],[4],[5]]},
 		{"PubKey" : "2", "FailProneSystem": [[1],[3],[4],[5]]},
 		{"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
@@ -16,6 +18,7 @@
 	],
 
 	"CT19Example1Mixed": [ 
+		{"_meta": true, "comment": "CT19, F_A. Expanded and threshold mixed."},
 		{"PubKey" : "1", "FailProneSystem":  {"select": 1, "out-of":[2,3,4,5]}},
 		{"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
 		{"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
@@ -24,6 +27,7 @@
 	],
 
 	"CT19Example2":[
+		{"_meta": true, "comment": "F_B in broadcast chapter of CT19. Faulty version (https://arxiv.org/pdf/1906.09314v1)."},
 		{"PubKey" : "1", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6]}},
 		{"PubKey" : "2", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6]}},
 		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
@@ -32,16 +36,8 @@
 		{"PubKey" : "6", "FailProneSystem": {"select" : 2, "out-of" : [1, {"select": 1, "out-of":[2,3,4,5]}]}}
 	],
 
-	"CT19Example2SBAdaptation":[
-		{"PubKey" : "1", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6]}},
-		{"PubKey" : "2", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6]}},
-		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
-		{"PubKey" : "4", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,5]}, 6]}},
-		{"PubKey" : "5", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 1, "out-of":[1,2,3,4]}, 6]}},
-		{"PubKey" : "6", "FailProneSystem": {"select" : 1, "out-of" : [{"select": 1, "out-of":[2,3,4,5]}]}}
-	],
-
-	"CT19Example2Version2":[
+	"CT19Example2Fixed":[
+		{"_meta": true, "comment": "F_C (/not/ F_B!) in broadcast chapter of CT19. Correct version (https://arxiv.org/pdf/1906.09314)."},
 		{"PubKey" : "1", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[2,4,5]}, 6]}},
 		{"PubKey" : "2", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[3,4,5]}, 6]}},
 		{"PubKey" : "3", "FailProneSystem": {"select" : 2, "out-of" : [{"select": 2, "out-of":[1,4,5]}, 6]}},
@@ -57,16 +53,6 @@
 		{"PubKey" : "4", "FailProneSystem": [[1,6], [2,6], [3,6], [5,6]]},
 		{"PubKey" : "5", "FailProneSystem": [[1,6], [2,6], [3,6], [4,6]]},
 		{"PubKey" : "6", "FailProneSystem": [[1,3]]}
-	],
-
-	"SBExample1":[
-		{"PubKey" : "Process1", "FailProneSystem": {"select" : 3, "out-of" : ["Process2","Process3","Process4","Process5"]}},
-		{"PubKey" : "Process2", "FailProneSystem": {"select" : 3, "out-of" : ["Process3","Process4","Process5","Process6"]}},
-		{"PubKey" : "Process3", "FailProneSystem": {"select" : 3, "out-of" : ["Process4","Process5","Process6","Process7"]}},
-		{"PubKey" : "Process4", "FailProneSystem": {"select" : 3, "out-of" : ["Process1","Process2","Process3","Process5"]}},
-		{"PubKey" : "Process5", "FailProneSystem": {"select" : 3, "out-of" : ["Process1","Process2","Process3","Process4"]}},
-		{"PubKey" : "Process6", "FailProneSystem": {"select" : 3, "out-of" : ["Process2","Process3","Process4","Process5"]}},
-		{"PubKey" : "Process7", "FailProneSystem": {"select" : 3, "out-of" : ["Process3","Process4","Process5","Process6"]}}
 	],
 
 	"CT19PresentationExample":[
@@ -124,8 +110,6 @@
 		{"PubKey" : "7", "FailProneSystem": [["3","4","5"]]  },
 		{"PubKey" : "8", "FailProneSystem": [["4","5","6"]]  }
 	],
-
-
 
 	"StrangersBlogAsym1": [ 
 		{"PubKey": "1", "FailProneSystem": {"select": 1, "out-of": [3, 4, 5] }},
