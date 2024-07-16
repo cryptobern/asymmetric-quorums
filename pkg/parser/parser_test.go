@@ -11,7 +11,7 @@ func TestParseAsymmetricSystemDictionary(t *testing.T) {
 	data := `
 {
 	"Foo": [{"PubKey": "1", "FailProneSystem": [[1, 2]]}],
-	"Bar": [{"PubKey": "2", "FailProneSystem": [[1, 2]]}]
+	"Bar": [{"_meta": true, "comment": "Hi :)"}, {"PubKey": "2", "FailProneSystem": [[1, 2]]}]
 }
 `
 	tmpfile := checkedCreateTempfile(t, "system_dict.json", []byte(data))
@@ -40,6 +40,7 @@ func TestParseAsymmetricSystem(t *testing.T) {
 	data := `
 [ 
   {"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
+  {"_meta": true, "comment": "Foo bar baz"},
   {"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
   {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
   {"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},

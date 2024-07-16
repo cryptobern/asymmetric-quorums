@@ -6,10 +6,26 @@
 	"type": "array",
 	"minItems": 1,
 	"items": {
-		"$ref": "#/$defs/process"
+		"anyOf": [
+			{ "$ref": "#/$defs/process" },
+			{ "$ref": "#/$defs/meta" }
+		]
 	},
 
 	"$defs": {
+		"meta": {
+			"type": "object",
+			"$comment": "Non-required information about a failprone system such as comments or timestamps.",
+			"required": ["_meta"],
+			"properties": {
+				"_meta": {
+					"type": "boolean"
+				},
+				"comment": { 
+					"type": "string"
+				}
+			}
+		},
 		"process": {
 			"type": "object",
 			"$comment": "QuorumSystem is not required, unless FailProneSystem is the empty system. That validation is handled in the parser.",

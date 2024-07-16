@@ -64,13 +64,48 @@ func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error
 	//   { "select": 1, "out-of": [...] },
 	//   { "select": 2, "out-of": [...] },
 	// ]
-	// Where the JSON array contains one entry per process, which can be
-	// unmarshaled into the `Process` type.
+	// Where the JSON array contains entries of either type `Process` or
+	// `Meta`, so we have to be able to handle either.
 	//
-	var processes []Process
-	err := json.Unmarshal(b, &processes)
+	// To do this, the only way I have found is to first deserialize into []interface{},
+	// serialize each entry back into []byte, then try whether it can be
+	// deserialized into either Meta or Process.
+	// Ugly, I know.
+	processes := make([]Process, 0)
+
+	var entries []interface{}
+	err := json.Unmarshal(b, &entries)
 	if err != nil {
 		return err
+	}
+
+	for _, entry := range entries {
+		// Try to parse as Meta entry first
+		entryBytes, err := json.Marshal(entry)
+		if err != nil {
+			return err
+		}
+
+		var m Meta
+		err = json.Unmarshal(entryBytes, &m)
+		if err != nil {
+			return err
+		}
+
+		if m.Meta != nil {
+			continue
+		}
+
+		// If it was not a Meta entry, it's gotta be a Process one.
+		var p Process
+		err = json.Unmarshal(entryBytes, &p)
+		if err != nil {
+			return err
+		}
+
+		if err == nil {
+			processes = append(processes, p)
+		}
 	}
 
 	asymmetricSystem.Processes = processes
@@ -146,6 +181,14 @@ func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses
 	for idx := 0; idx < len(asymmetricSystem.Processes); idx++ {
 		asymmetricSystem.Processes[idx].AssignProcessIDs(lookup)
 	}
+}
+
+// Meta is non-required meta information about a system
+type Meta struct {
+	// We use a pointer so we can check whether it was present during
+	// deserialization.
+	Meta    *bool `json:"_meta"`
+	Comment string
 }
 
 // Process is the specification of a single process in the system.

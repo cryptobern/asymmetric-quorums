@@ -1,5 +1,9 @@
 [
 	{
+		"_meta": true,
+		"comment": "This comment is for explaining details of the system"
+	},
+	{
 		"PubKey": "1",
 		"FailProneSystem": {"select": 1, "out-of":[
 			2,3,4,5,

@@ -37,6 +37,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 [ 
   {"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},
   {"PubKey" : "2", "FailProneSystem": {"select": 1, "out-of":[1,3,4,5]}},
+  {"_meta": true, "comment": "This is a test"},
   {"PubKey" : "3", "FailProneSystem": [[1,4],[1,5],[2,4],[2,5]]},
   {"PubKey" : "4", "FailProneSystem": {"select": 1, "out-of":[1,2,3,5]}},
   {"PubKey" : "5", "FailProneSystem": {"select": 2, "out-of":[2,4]}}
