@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/doublylinkedlist"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/stack"
 )
 
 // Generic is an implementation of a mathematical set atop a hash map.
@@ -59,6 +60,19 @@ func NewGenericWithCapacity[T any](hasher ItemHasher[T], capacity int, items ...
 	set.Add(items...)
 
 	return &set
+}
+
+// Clone todo including tests
+func (set *Generic[T]) Clone() *Generic[T] {
+	out := NewGenericWithCapacity[T](set.hasher, set.Size())
+
+	itemIter := set.items.Iterator()
+	for itemIter.Next() {
+		// This isn't really a deep clone, so will fail if we have nested sets...
+		out.Add(itemIter.Value())
+	}
+
+	return out
 }
 
 // Items returns a slice of all items contained in the set.
@@ -365,6 +379,67 @@ func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic
 		if !cont {
 			return
 		}
+	}
+}
+
+// WalkPowersetTree foo
+func (set *Generic[T]) WalkPowersetTree(process func(subset *Generic[T], depth uint) bool) {
+	// Rather than implementing the tree walk by recursion, which would be more elegant,
+	// we use a custom stack.
+	//
+	// On the one hand this prevents having to pay the cost of recursion if the
+	// size of the universe becomes large. More importantly it vastly simplifies
+	// analysis of the code with e.g. profiling utilities, as the stack depth is
+	// much smaller.
+	type stackFrame struct {
+		depth        uint
+		currentSet   Generic[T]
+		viaRightEdge bool
+	}
+
+	stack := stack.New[stackFrame](64)
+	stack.Push(stackFrame{
+		depth:        0,
+		currentSet:   *NewGeneric[T](set.hasher),
+		viaRightEdge: false,
+	})
+
+	setItems := set.Items()
+	n := uint(len(setItems)) // Depth of the tree we traverse
+
+	for stack.Size() > 0 {
+		args := stack.Pop()
+
+		// We skip calling `process` if we got here via a right edge,
+		// as in this case it was already called with the same set before.
+		if !args.viaRightEdge {
+			// Don't walk subtree if `process` returns false
+			if !process(&args.currentSet, args.depth) {
+				continue
+			}
+		}
+
+		if args.depth == n {
+			// Reached a leaf node, nothing left to walk
+			continue
+		}
+
+		// Walk right subtree
+		stack.Push(stackFrame{
+			depth:        args.depth + 1,
+			currentSet:   args.currentSet,
+			viaRightEdge: true,
+		})
+
+		// Walk left subtree
+		setLeft := *args.currentSet.Clone()
+		setLeft.Add(setItems[args.depth])
+		stack.Push(stackFrame{
+			depth:        args.depth + 1,
+			currentSet:   setLeft,
+			viaRightEdge: false,
+		})
+
 	}
 }
 

@@ -42,10 +42,10 @@ func CheckAllPossibleFailproneSets(universe process.Set) {
 	universePowerset := set.NewGeneric[process.Set](process.SetHasher, universe.Powerset()...)
 	log.Printf("Got powerset of universe: %s", universePowerset)
 
-	count := 0
 	b3Yes := 0
+	largest := 0
 
-	processor := func(subset *set.Generic[process.Set]) bool {
+	processor := func(subset *set.Generic[process.Set], depth uint) bool {
 		explicitSets := make([]explicit.Explicit, 0, subset.Size())
 		setIt := subset.Iterator()
 		for setIt.Next() {
@@ -55,15 +55,17 @@ func CheckAllPossibleFailproneSets(universe process.Set) {
 		failproneSystem := system.NewExplicitSymmetric(explicitSets...)
 		if Check(universe, failproneSystem) {
 			b3Yes++
-		}
-
-		count++
-		if count%1_000 == 0 {
-			log.Printf("Processed %d failprone sets (B3 held for: %d)", count, b3Yes)
+			if failproneSystem.FailproneSets.Size() > largest {
+				largest = failproneSystem.FailproneSets.Size()
+			}
+		} else {
+			// Skip anytyhing below
+			return false
 		}
 		return true
-	}
-	universePowerset.PowersetIterator(processor)
 
-	log.Printf("B3 held for %d out of %d failprone systems", b3Yes, count)
+	}
+	universePowerset.WalkPowersetTree(processor)
+
+	log.Printf("B3 held for %d failprone systems. Largest failprone system had %d elements.", b3Yes, largest)
 }
