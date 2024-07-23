@@ -120,7 +120,7 @@ func (it *Iterator[T]) Next() bool {
 // Remove removes the item the iterator currently points to from the list.
 //
 // After removal the iterator will point to the item to the left of
-// the one which was just removed. This permits save removal in a
+// the one which was just removed. This permits safe removal in a
 // `for it.Next() { ... }` loop.
 //
 // Will panic if the iterator is not pointing at an element of the list.
