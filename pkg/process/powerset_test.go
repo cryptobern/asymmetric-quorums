@@ -23,7 +23,7 @@ func TestWalkPowersetTree(t *testing.T) {
 		expected.Add(*NewSet(&p[0], &p[1], &p[2])) // {1, 2, 3}
 
 		out := set.NewGeneric[Set](SetHasher)
-		collector := func(subset *Set, depth uint) bool {
+		collector := func(subset *Set, _ uint) bool {
 			out.Add(*subset)
 
 			return true
@@ -49,7 +49,7 @@ func TestWalkPowersetTree(t *testing.T) {
 		expected.Add(*NewSet(&p[1], &p[2], &p[3])) // {2, 3, 4}
 
 		out := set.NewGeneric[Set](SetHasher)
-		collector := func(subset *Set, depth uint) bool {
+		collector := func(subset *Set, _ uint) bool {
 			out.Add(*subset)
 
 			if subset.Size() == 1 && subset.Contains(&p[0]) {
@@ -69,7 +69,7 @@ func TestWalkPowersetTree(t *testing.T) {
 		expected.Add(*NewSet()) // {}
 
 		out := set.NewGeneric[Set](SetHasher)
-		collector := func(subset *Set, depth uint) bool {
+		collector := func(subset *Set, _ uint) bool {
 			out.Add(*subset)
 
 			return false

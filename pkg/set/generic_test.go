@@ -504,7 +504,7 @@ func BenchmarkGenericPowersetSubsetOfSizeIterator(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		// Discard all values
-		processor := func(subset *Generic[int]) bool {
+		processor := func(_ *Generic[int]) bool {
 			return true
 		}
 

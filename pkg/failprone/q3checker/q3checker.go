@@ -45,7 +45,7 @@ func CheckAllPossibleFailproneSets(universe process.Set) {
 	b3Yes := 0
 	largest := 0
 
-	processor := func(subset *set.Generic[process.Set], depth uint) bool {
+	processor := func(subset *set.Generic[process.Set], _ uint) bool {
 		explicitSets := make([]explicit.Explicit, 0, subset.Size())
 		setIt := subset.Iterator()
 		for setIt.Next() {

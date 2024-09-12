@@ -73,7 +73,7 @@ func (cache *CoverCache) Add(newProcessSet *process.Set) {
 	for idx < len(cache.sets) {
 		setInCache := cache.sets[idx]
 		if setInCache.IsSubsetOf(newProcessSet) {
-			// If the set we are adding is a superset of an existing 
+			// If the set we are adding is a superset of an existing
 			// set in the cache, get rid of the old one.
 			oldLen := len(cache.sets)
 			// Get rid of the subset by copying all existing elements one to the left

@@ -87,7 +87,7 @@ func NewFrozenSet(processes ...Process) *Set {
 }
 
 // NewSetWithCapacity intializes a new `Set` with a capacity hint.
-func NewSetWithCapacity(capacity int, processes ...Process) *Set {
+func NewSetWithCapacity(_ int, processes ...Process) *Set {
 	// TODO Fixme actually use capacity
 	return NewSet(processes...)
 }

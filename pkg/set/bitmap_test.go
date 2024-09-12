@@ -463,7 +463,7 @@ func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
 		sizeFilter := 3
 
 		count := 0
-		counter := func(subset *Bitmap) bool {
+		counter := func(_ *Bitmap) bool {
 			count++
 			return true
 		}
@@ -688,7 +688,7 @@ func BenchmarkBitmapPowersetSubsetOfSizeIterator(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		// Discard all values
-		processor := func(subset *Bitmap) bool {
+		processor := func(_ *Bitmap) bool {
 			return true
 		}
 
