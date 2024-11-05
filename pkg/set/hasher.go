@@ -33,14 +33,17 @@ const GuildDomainSeparation = 0x07
 // NestedDomainSeparation specifies the domain separation byte for nested selectors
 const NestedDomainSeparation = 0x08
 
+// NestedUnionDomainSeparation specifies the domain separation byte for nested-union selectors.
+const NestedUnionDomainSeparation = 0x09
+
 // BitmapSetDomainSeparation specifies the domain separation byte for bitmap sets.
-const BitmapSetDomainSeparation = 0x09
+const BitmapSetDomainSeparation = 0x0A
 
 // ProcessSetDomainSeparation specifies the domain separation byte for process sets.
-const ProcessSetDomainSeparation = 0x0A
+const ProcessSetDomainSeparation = 0x0B
 
 // IdentityDomainSeparation specifies the domain separation byte for the parser's identity structs.
-const IdentityDomainSeparation = 0x0B
+const IdentityDomainSeparation = 0x0C
 
 // ItemHasher hashes an item of type `T` using the provided hash function.
 //

@@ -1,8 +1,10 @@
 package nested
 
 import (
+	"encoding/binary"
 	"fmt"
 	"hash"
+	"hash/fnv"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -21,7 +23,15 @@ type Union struct {
 
 // UnionHasher hashes `Union` instances.
 func UnionHasher(item Union, hashFn hash.Hash64) uint64 {
-	return 0
+	buf := make([]byte, 9)
+	buf[0] = set.NestedUnionDomainSeparation
+
+	innerHash := set.GenericHasher(item.inner, fnv.New64())
+	binary.LittleEndian.PutUint64(buf[1:9], innerHash)
+
+	hashFn.Write(buf)
+
+	return hashFn.Sum64()
 }
 
 // NewUnion creates a new union failprone system.
@@ -39,7 +49,7 @@ func (union *Union) Expand() *explicit.Set {
 	for _, inner := range union.inner.Items() {
 		explicits := inner.Expand()
 
-		explicitsProcesses := *set.NewGeneric[process.Set](process.SetHasher)
+		explicitsProcesses := *set.NewGeneric(process.SetHasher)
 		for _, explicit := range explicits.Items() {
 			tmp := explicit.ProcessSet()
 			explicitsProcesses.Add(*tmp)
@@ -57,6 +67,11 @@ func (union *Union) Expand() *explicit.Set {
 	}
 
 	return outExplicit
+}
+
+// Hash hashes the union instance.
+func (union *Union) Hash(hashFn hash.Hash64) uint64 {
+	return UnionHasher(*union, hashFn)
 }
 
 func (union Union) String() string {
