@@ -78,7 +78,11 @@ def _parse_stellar(stellar_config: List[Dict]):
         public_key = validator["publicKey"]
         quorum_set = validator["quorumSet"]
 
-        asymmetric_quorum_system.append(_parse_stellar_quorum_set(quorum_set, identity_map))
+        asymmetric_quorum_system.append({
+            "PubKey": identity_map.get_or_set(public_key),
+            "QuorumSystem": _parse_stellar_quorum_set(quorum_set, identity_map),
+            "FailProneSystem": {},
+            })
 
     return asymmetric_quorum_system
 
