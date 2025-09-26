@@ -97,7 +97,7 @@ type toleratedSystemCmd struct {
 	File    string  `arg:"" help:"JSON file containing system specification."`
 	Name    *string `arg:"" optional:"" help:"If system specification contains multiple systems, unique key of system to analyze."`
 	Maximal bool    `help:"Only include maximal subsets in the output."`
-	Json    bool    `help:"JSON-format the tolerated system output on STDOUT."`
+	JSON    bool    `help:"JSON-format the tolerated system output on STDOUT."`
 }
 
 func (ts *toleratedSystemCmd) Run() error {
@@ -111,7 +111,7 @@ func (ts *toleratedSystemCmd) Run() error {
 	}
 
 	log.Println("Found tolerated system")
-	if ts.Json {
+	if ts.JSON {
 		out, err := serializeToPrettyJSON(tolerated, pidMap)
 		if err != nil {
 			log.Printf("Error serializing tolerated system to JSON: %v", err)
