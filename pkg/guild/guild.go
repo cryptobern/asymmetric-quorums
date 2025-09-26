@@ -140,3 +140,31 @@ func FindToleratedSystem(universe process.Set, asymmetricFailproneSystem system.
 
 	return toleratedSystem
 }
+
+// ReduceToMaximalSubsets reduces a set of process subsets to only the maximal subsets thereof.
+func ReduceToMaximalSubsets(setSystem *set.Generic[process.Set]) *set.Generic[process.Set] {
+	out := set.NewGeneric[process.Set](process.SetHasher)
+
+	// O(n^2) approach where we just compare every set to every other.
+	sets := setSystem.Items()
+	for i := 0; i < len(sets); i++ {
+		wasSubset := false
+		for j := 0; j < len(sets); j++ {
+			if i == j {
+				// A set is a subset of itself, but we don't want to discard it for that :)
+				continue
+			}
+			// Need to start at 0 (rather than i), as is-subset-of is not transitive, so we must compare every set with every set!
+			if sets[i].IsSubsetOf(&sets[j]) {
+				wasSubset = true
+				break
+			}
+		}
+
+		if !wasSubset {
+			// Seems sets[i] was not a subset of any other set, so we'll keep it
+			out.Add(sets[i])
+		}
+	}
+	return out
+}

@@ -92,15 +92,21 @@ func (b *b3Cmd) Run() error {
 }
 
 type toleratedSystemCmd struct {
-	File string  `arg:"" help:"JSON file containing system specification."`
-	Name *string `arg:"" optional:"" help:"If system specification contains multiple systems, unique key of system to analyze."`
+	File    string  `arg:"" help:"JSON file containing system specification."`
+	Name    *string `arg:"" optional:"" help:"If system specification contains multiple systems, unique key of system to analyze."`
+	Maximal bool    `help:"Set to true to only include maximal subsets in the output."`
 }
 
 func (ts *toleratedSystemCmd) Run() error {
+	fmt.Printf("Maximal: %v\n", ts.Maximal)
 	system, universe, pidMap := loadSystem(ts.File, ts.Name)
 
 	log.Println("Finding tolerated system")
 	tolerated := guild.FindToleratedSystem(*universe, system)
+
+	if ts.Maximal {
+		tolerated = guild.ReduceToMaximalSubsets(tolerated)
+	}
 
 	log.Println("Found tolerated system")
 	fmt.Println("{")
