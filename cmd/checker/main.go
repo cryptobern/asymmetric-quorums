@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 
@@ -12,6 +13,7 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/prettyprint"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 func main() {
@@ -94,11 +96,11 @@ func (b *b3Cmd) Run() error {
 type toleratedSystemCmd struct {
 	File    string  `arg:"" help:"JSON file containing system specification."`
 	Name    *string `arg:"" optional:"" help:"If system specification contains multiple systems, unique key of system to analyze."`
-	Maximal bool    `help:"Set to true to only include maximal subsets in the output."`
+	Maximal bool    `help:"Only include maximal subsets in the output."`
+	Json    bool    `help:"JSON-format the tolerated system output on STDOUT."`
 }
 
 func (ts *toleratedSystemCmd) Run() error {
-	fmt.Printf("Maximal: %v\n", ts.Maximal)
 	system, universe, pidMap := loadSystem(ts.File, ts.Name)
 
 	log.Println("Finding tolerated system")
@@ -109,11 +111,50 @@ func (ts *toleratedSystemCmd) Run() error {
 	}
 
 	log.Println("Found tolerated system")
-	fmt.Println("{")
-	for _, pset := range tolerated.Items() {
-		fmt.Printf("\t%s,\n", prettyprint.ProcessSet(&pset, pidMap))
+	if ts.Json {
+		out, err := serializeToPrettyJSON(tolerated, pidMap)
+		if err != nil {
+			log.Printf("Error serializing tolerated system to JSON: %v", err)
+			return err
+		}
+		fmt.Println(string(out))
+	} else {
+		fmt.Println("{")
+		for _, pset := range tolerated.Items() {
+			fmt.Printf("\t%s,\n", prettyprint.ProcessSet(&pset, pidMap))
+		}
+		fmt.Println("}")
 	}
-	fmt.Println("}")
 
 	return nil
+}
+
+func serializeToPrettyJSON(tolerated *set.Generic[process.Set], pidMap parser.ProcessIdentityMap) ([]byte, error) {
+	initialJSON, err := json.Marshal(tolerated)
+
+	// At this point, this serialization does not yet use the human-readable process names,
+	// as the internal representation of processes does not have these available.
+	// With the new JSON package we'll be able to pass custom options (such as our PID map)
+	// in, to handle this cleanly. For now, we have to do the substitution by hand.
+	// The easiest (and hackiest) way to do so is to just deserialize it, substitute it all,
+	// then serialize it again. I know, I know. :)
+
+	var intermediate [][]int
+	err = json.Unmarshal(initialJSON, &intermediate)
+	if err != nil {
+		// This indicates the structure does not have the output we expect.
+		log.Panicf("Unable to deserialize intermediate JSON: %v", err)
+	}
+
+	out := make([][]string, 0, len(intermediate))
+	for _, quorumWithInts := range intermediate {
+		quorumWithStrings := make([]string, 0, len(quorumWithInts))
+		for _, x := range quorumWithInts {
+			quorumWithStrings = append(quorumWithStrings, pidMap.FromNumericalOrPanic(process.ID(x)).Identity)
+		}
+		out = append(out, quorumWithStrings)
+	}
+
+	// Having substituted all process IDs with their original names, we now simply marshal it once more.
+	return json.Marshal(out)
 }

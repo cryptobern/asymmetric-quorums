@@ -2,6 +2,7 @@ package process
 
 import (
 	"encoding/binary"
+	"encoding/json"
 	"hash"
 	"hash/fnv"
 	"math"
@@ -252,6 +253,11 @@ func (processSet *Set) ItemIDs() []ID {
 
 func (processSet Set) String() string {
 	return processSet.inner.String()
+}
+
+// MarshalJSON serializes the process set into a JSON string.
+func (processSet Set) MarshalJSON() ([]byte, error) {
+	return json.Marshal(processSet.ItemIDs())
 }
 
 // Freeze marks the process set as read-only.

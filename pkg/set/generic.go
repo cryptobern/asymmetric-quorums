@@ -2,6 +2,7 @@
 package set
 
 import (
+	"encoding/json"
 	"fmt"
 	"hash"
 	"hash/fnv"
@@ -466,6 +467,11 @@ func (set *Generic[T]) hashItem(item T) uint64 {
 	defer set.hash.Reset()
 
 	return set.hasher(item, set.hash)
+}
+
+// MarshalJSON serializes the set into a JSON string.
+func (set Generic[T]) MarshalJSON() ([]byte, error) {
+	return json.Marshal(set.items.Items())
 }
 
 // isIthBitSet returns true if the `i`-th bit of `x` is set.
