@@ -135,7 +135,7 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 	// to AssignNumericalIDsToProcesses above.
 	identities := lookup.Identities()
 	processes := make([]process.Process, 0, len(identities))
-	for i := 0; i < len(identities); i++ {
+	for i := range len(identities) {
 		processes = append(processes, &identities[i])
 	}
 	universe := process.NewSet(processes...)
@@ -269,6 +269,7 @@ func (selector *Selector) UnmarshalJSON(b []byte) error {
 	// The actual key and value types of the map don't matter, except
 	// they should not cover any of the other valid options. So e.g. a
 	// map[string][]int would be a bad idea as it'd cover ExplicitSelector.
+	// TODO I don't actually understand the need for this anymore.
 	var empty map[string]string
 	err := json.Unmarshal(b, &empty)
 	if err == nil {
@@ -283,27 +284,43 @@ func (selector *Selector) UnmarshalJSON(b []byte) error {
 		return nil
 	}
 
-	// Try parsing as a threshold selector
-	var threshold ThresholdSelector
-	err = json.Unmarshal(b, &threshold)
-	if err == nil {
-		selector.isEmpty = false
-		selector.threshold = &threshold
-		selector.explicit = nil
-		return nil
+	// At this point it could be either a threshold selector, or an explicit
+	// selector. We can guess which one it's supposed to be by checking whether
+	// it's a JSON hashmap (= threshold selector) or a JSON array (= explicit
+	// selector).
+
+	var detector any
+	err = json.Unmarshal(b, &detector)
+	if err != nil {
+		// Might not be valid JSON at all? Although that should have been caught
+		// much earlier by e.g. the JSON spec.
+		return fmt.Errorf("Failed to deserialize selector: %v", err)
 	}
 
-	// If it failed, retry as an explicit selector
-	var explicit ExplicitSelector
-	err = json.Unmarshal(b, &explicit)
-	if err == nil {
+	switch detector.(type) {
+	case []any:
+		var explicit ExplicitSelector
+		err := json.Unmarshal(b, &explicit)
+		if err != nil {
+			return fmt.Errorf("Failed to deserialize `%s` to explicit selector: %v", b, err)
+		}
 		selector.isEmpty = false
 		selector.explicit = &explicit
 		selector.threshold = nil
 		return nil
+	case map[string]any:
+		var threshold ThresholdSelector
+		err := json.Unmarshal(b, &threshold)
+		if err != nil {
+			return fmt.Errorf("Failed to deserialize `%s` to threshold selector: %v", b, err)
+		}
+		selector.isEmpty = false
+		selector.threshold = &threshold
+		selector.explicit = nil
+		return nil
+	default:
+		return fmt.Errorf("Failed to deserialize `%s` to selector: Looks like neither threshold nor explicit", b)
 	}
-
-	return err
 }
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
@@ -345,12 +362,17 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 	}
 	*selector = ThresholdSelector(selectorCopy)
 
+	if selector.Select < 0 {
+		return fmt.Errorf("Cannot select negative number of elements")
+	}
+
 	if selector.Select > len(selector.OutOf) {
-		return fmt.Errorf(
-			"cannot select %d elements out of array of %d elements",
+		err := fmt.Errorf(
+			"Cannot select %d elements out of array of %d elements",
 			selector.Select,
 			len(selector.OutOf),
 		)
+		return err
 	}
 
 	// Before returning we want to unset the OutOf field so we don't carry
@@ -505,7 +527,7 @@ func (selector *ExplicitSelector) ToNative() failprone.Failprone {
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
 func (selector *ExplicitSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	for _, processSet := range selector.ProcessSets {
-		for i := 0; i < len(processSet); i++ {
+		for i := range processSet {
 			processSet[i].id = lookup.FromStringOrPanic(processSet[i].Identity).id
 		}
 	}
@@ -648,7 +670,7 @@ func (id *Identity) String() string {
 func identitiesToProcesses(input []Identity) []process.Process {
 	output := make([]process.Process, len(input))
 
-	for i := 0; i < len(input); i++ {
+	for i := range input {
 		output[i] = &input[i]
 	}
 

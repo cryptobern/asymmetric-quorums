@@ -462,6 +462,13 @@ func TestThresholdSelectorUnmarshalError(t *testing.T) {
 		err := json.Unmarshal([]byte(data), &selector)
 		assert.Error(t, err)
 	}
+
+	// Negative `select` value
+	{
+		data := `{"select": -1, "out-of": [1, { "select": 1, "out-of": [4, 5, 6]}]}`
+		err := json.Unmarshal([]byte(data), &selector)
+		assert.Error(t, err)
+	}
 }
 
 func TestNestedThresholdSelectorUnmarshal(t *testing.T) {
