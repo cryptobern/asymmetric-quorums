@@ -540,7 +540,7 @@ func TestThresholdSelectorToNative(t *testing.T) {
 		}
 		expected := checkedThreshold(t, 3, &p[0], &p[1], &p[2], &p[3], &p[4])
 
-		native := selector.ToNative()
+		native := selector.ToNativeFailprone()
 		assert.IsType(t, native, threshold.Threshold{})
 		nativeCast := native.(threshold.Threshold)
 		assert.True(t, expected.Equal(&nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
@@ -562,7 +562,7 @@ func TestThresholdSelectorToNative(t *testing.T) {
 			checkedThreshold(t, 1, &p[6], &p[7]),
 		)
 
-		native := selector.ToNative()
+		native := selector.ToNativeFailprone()
 		assert.IsType(t, native, &nested.Nested{})
 		nativeCast := native.(*nested.Nested)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
@@ -586,7 +586,7 @@ func TestThresholdSelectorToNative(t *testing.T) {
 			explicit.New(&p[5]),
 		)
 
-		native := selector.ToNative()
+		native := selector.ToNativeFailprone()
 		assert.IsType(t, native, &nested.Nested{})
 		nativeCast := native.(*nested.Nested)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
@@ -666,7 +666,7 @@ func TestExplicitSelectorToNative(t *testing.T) {
 		}}
 		expected := explicit.New(&p1, &p2)
 
-		native := selector.ToNative()
+		native := selector.ToNativeFailprone()
 		assert.IsType(t, native, explicit.Explicit{})
 		nativeCast := native.(explicit.Explicit)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
@@ -684,7 +684,7 @@ func TestExplicitSelectorToNative(t *testing.T) {
 			explicit.New(&p3, &p4),
 		)
 
-		native := selector.ToNative()
+		native := selector.ToNativeFailprone()
 		assert.IsType(t, native, &nested.Nested{})
 		nativeCast := native.(*nested.Nested)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)

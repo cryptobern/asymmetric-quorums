@@ -7,9 +7,7 @@ import (
 	"os"
 	"runtime/pprof"
 
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/b3checker"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
@@ -70,31 +68,23 @@ func main() {
 		log.Fatalf("Error parsing system file: %v", err)
 	}
 
-	log.Println("Converting JSON system to native system")
-	native, idMap := jsonSystem.ToNativeFailprone(nil)
+	log.Println("Converting JSON system to native quorum system")
+	native, idMap := jsonSystem.ToNativeQuorum(nil)
+	_ = native
+	_ = idMap
 
-	log.Println("Expanding native system to explicit system")
-
-	expandedSystem := make(system.ExplicitAsymmetric)
-	for id, symmetricSystem := range native {
-		// log.Printf("\tExpanding system %d of size %d\n", id, symmetricSystem.FailproneSets.Size())
-		expandedSystem[id] = symmetricSystem.ToExplicit()
-	}
-
-	analyze(expandedSystem, idMap)
-
-	// Construct universe based on what we find
-	universe := process.NewSet()
-	for proc := range expandedSystem {
-		universe.Add(&process.TestProcess{ManualID: proc})
-	}
-
-	log.Println("Checking B3 condition")
-	b3, _ := b3checker.Check(*universe, expandedSystem)
-	log.Printf("B3: %v", b3)
-
-	log.Println("Constructing tolerated system")
-	tolerated := guild.FindToleratedSystem(*universe, expandedSystem)
-	_ = tolerated
-	log.Println("Found tolerated system")
+	// // Construct universe based on what we find
+	// universe := process.NewSet()
+	// for proc := range expandedSystem {
+	// 	universe.Add(&process.TestProcess{ManualID: proc})
+	// }
+	//
+	// log.Println("Checking B3 condition")
+	// b3, _ := b3checker.Check(*universe, expandedSystem)
+	// log.Printf("B3: %v", b3)
+	//
+	// log.Println("Constructing tolerated system")
+	// tolerated := guild.FindToleratedSystem(*universe, expandedSystem)
+	// _ = tolerated
+	// log.Println("Found tolerated system")
 }

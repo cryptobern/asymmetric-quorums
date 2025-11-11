@@ -91,11 +91,23 @@ func exampleSystemNested() (System, []selector.Selector, []process.Process) {
 		processes = append(processes, &process.TestProcess{ManualID: i})
 	}
 
-	lower1a := selector.NewThreshold(2, processes[0:3]...)
-	lower1b := selector.NewThreshold(2, processes[3:6]...)
-	q1 := selector.NewNested(1, &lower1a, &lower1b)
+	lower1a, err := selector.NewThreshold(2, processes[0:3]...)
+	if err != nil {
+		panic(err)
+	}
+	lower1b, err := selector.NewThreshold(2, processes[3:6]...)
+	if err != nil {
+		panic(err)
+	}
+	q1, err := selector.NewNested(1, &lower1a, &lower1b)
+	if err != nil {
+		panic(err)
+	}
 
-	q2 := selector.NewThreshold(3, processes[6:]...)
+	q2, err := selector.NewThreshold(3, processes[6:]...)
+	if err != nil {
+		panic(err)
+	}
 
 	quorums := []selector.Selector{&q1, &q2}
 

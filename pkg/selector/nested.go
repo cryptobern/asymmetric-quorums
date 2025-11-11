@@ -1,6 +1,10 @@
 package selector
 
-import "gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+import (
+	"fmt"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+)
 
 // Nested is a predicate which enforces that a minimum number of nested
 // predicates hold.
@@ -10,8 +14,14 @@ type Nested struct {
 }
 
 // NewNested creates a new nested selector.
-func NewNested(anyOf int, inner ...Selector) Nested {
-	return Nested{anyOf, inner}
+//
+// An error is returned if anyOf is larger than the number of elements.
+func NewNested(anyOf int, inner ...Selector) (Nested, error) {
+	if anyOf > len(inner) {
+		return Nested{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner elements (%d)", anyOf, len(inner))
+	}
+
+	return Nested{anyOf, inner}, nil
 }
 
 // IsSatisfied returns true if at least anyOf of its inner predicates are

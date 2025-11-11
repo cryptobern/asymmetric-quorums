@@ -1,6 +1,10 @@
 package selector
 
-import "gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+import (
+	"fmt"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+)
 
 // Threshold is a predicate which enforces some number of processes to be
 // present.
@@ -10,8 +14,14 @@ type Threshold struct {
 }
 
 // NewThreshold creates a new threshold selector.
-func NewThreshold(anyOf int, processes ...process.Process) Threshold {
-	return Threshold{anyOf, process.NewFrozenSet(processes...)}
+//
+// An error is returned if anyOf is larger than the number of elements.
+func NewThreshold(anyOf int, processes ...process.Process) (Threshold, error) {
+	if anyOf > len(processes) {
+		return Threshold{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner elements (%d)", anyOf, len(processes))
+	}
+
+	return Threshold{anyOf, process.NewFrozenSet(processes...)}, nil
 }
 
 // IsSatisfied returns true if the input set intersects the selector's set in
