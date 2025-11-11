@@ -10,10 +10,4 @@ type Quorum interface {
 	// IsFulfilled checks whether the given list of processes fulfills the
 	// requirements of the quorum.
 	IsFulfilled(*process.Set) bool
-	// Contains checks whether the given process is part of the quorum
-	// definition.
-	Contains(process.Process) bool
-	// ContainsAny checks whether any of the given processes is
-	// part of the quorum definition.
-	ContainsAny(...process.Process) bool
 }

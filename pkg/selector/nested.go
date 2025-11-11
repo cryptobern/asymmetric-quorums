@@ -9,6 +9,11 @@ type Nested struct {
 	inner []Selector
 }
 
+// NewNested creates a new nested selector.
+func NewNested(anyOf int, inner ...Selector) Nested {
+	return Nested{anyOf, inner}
+}
+
 // IsSatisfied returns true if at least anyOf of its inner predicates are
 // satisfied by the input set.
 func (nested *Nested) IsSatisfied(processes *process.Set) bool {

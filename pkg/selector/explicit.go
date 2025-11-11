@@ -7,6 +7,11 @@ type Explicit struct {
 	processes *process.Set
 }
 
+// NewExplicit creates a new explicit selector.
+func NewExplicit(processes ...process.Process) Explicit {
+	return Explicit{process.NewFrozenSet(processes...)}
+}
+
 // IsSatisfied returns true if the input set is a superset of the required
 // processes.
 func (explicit *Explicit) IsSatisfied(processes *process.Set) bool {
