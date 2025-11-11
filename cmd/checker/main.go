@@ -22,7 +22,7 @@ func main() {
 	ctx.FatalIfErrorf(err)
 }
 
-func loadSystemFromFile(file string, name *string) parser.AsymmetricFailproneSystem {
+func loadSystemFromFile(file string, name *string) parser.AsymmetricSystem {
 	if name == nil {
 		log.Printf("Loading single quorum system from file %s", file)
 		jsonSystem, err := parser.ParseAsymmetricSystem(file)

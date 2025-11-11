@@ -18,12 +18,12 @@ import (
 
 // AsymmetricFailproneSystemDictionary is a collection of different asymmetric failprone systems.
 type AsymmetricFailproneSystemDictionary struct {
-	Systems map[string]AsymmetricFailproneSystem
+	Systems map[string]AsymmetricSystem
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of SystemConfiguration.
 func (config *AsymmetricFailproneSystemDictionary) UnmarshalJSON(b []byte) error {
-	var systems map[string]AsymmetricFailproneSystem
+	var systems map[string]AsymmetricSystem
 
 	err := json.Unmarshal(b, &systems)
 	if err != nil {
@@ -37,7 +37,7 @@ func (config *AsymmetricFailproneSystemDictionary) UnmarshalJSON(b []byte) error
 
 // GenerateProcessIdentityMap generates a unique mapping between the string
 // identities of processes and the numerical IDs required by internal data types.
-func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricFailproneSystem) ProcessIdentityMap {
+func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricSystem) ProcessIdentityMap {
 	lookup := NewProcessIdentityMap()
 	unusedID := 1
 	for _, proc := range asymmetricSystem.Processes {
@@ -51,14 +51,14 @@ func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricFailproneSystem) Pro
 	return lookup
 }
 
-// AsymmetricFailproneSystem is the specification of the global
-// asymmetric failprone system.
-type AsymmetricFailproneSystem struct {
+// AsymmetricSystem is the specification of the global asymmetric failprone
+// system.
+type AsymmetricSystem struct {
 	Processes []Process
 }
 
 // UnmarshalJSON deserializes a JSON string into an instance of AsymmetricFailproneSystem.
-func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error {
+func (asymmetricSystem *AsymmetricSystem) UnmarshalJSON(b []byte) error {
 	// Inbound JSON documents have the form:
 	// [
 	//   { "select": 1, "out-of": [...] },
@@ -120,7 +120,7 @@ func (asymmetricSystem *AsymmetricFailproneSystem) UnmarshalJSON(b []byte) error
 //
 // If no process identity map is supplied (i.e. `lookup` is left as `nil`), one is generated
 // by [GenerateProcessIdentityMap].
-func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdentityMap) (system.Asymmetric, ProcessIdentityMap) {
+func (asymmetricSystem *AsymmetricSystem) ToNative(lookup *ProcessIdentityMap) (system.Asymmetric, ProcessIdentityMap) {
 	out := make(system.Asymmetric)
 
 	if lookup == nil {
@@ -176,7 +176,7 @@ func (asymmetricSystem *AsymmetricFailproneSystem) ToNative(lookup *ProcessIdent
 // based on its unique string ID.
 //
 // This modifies `AsymmetricFailproneSystem.Processes` in-place.
-func (asymmetricSystem *AsymmetricFailproneSystem) AssignNumericalIDsToProcesses(lookup ProcessIdentityMap) {
+func (asymmetricSystem *AsymmetricSystem) AssignNumericalIDsToProcesses(lookup ProcessIdentityMap) {
 	// Propagate changed process IDs downwards
 	for idx := 0; idx < len(asymmetricSystem.Processes); idx++ {
 		asymmetricSystem.Processes[idx].AssignProcessIDs(lookup)

@@ -31,7 +31,7 @@ func TestSystemConfigurationUnmarshal(t *testing.T) {
 }
 
 func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
-	var system AsymmetricFailproneSystem
+	var system AsymmetricSystem
 
 	data := `
 [ 
@@ -76,7 +76,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 }
 
 func TestAsymmetricFailproneSystemToNative(t *testing.T) {
-	var asymSystem AsymmetricFailproneSystem
+	var asymSystem AsymmetricSystem
 	data := `
 [ 
   {"PubKey" : "1", "FailProneSystem": {"select": 1, "out-of":[2,3,4,5]}},

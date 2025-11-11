@@ -11,8 +11,8 @@ import (
 // This includes validation of the file contents against the JSON schema.
 //
 // If parsing fails, an error is returned.
-func ParseAsymmetricSystem(file string) (AsymmetricFailproneSystem, error) {
-	var system AsymmetricFailproneSystem
+func ParseAsymmetricSystem(file string) (AsymmetricSystem, error) {
+	var system AsymmetricSystem
 
 	validator := NewAsymmetricSystemValidator()
 

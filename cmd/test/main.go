@@ -101,7 +101,7 @@ func main() {
 	}
 }
 
-func prepareSystem(systemID string, jsonSystem parser.AsymmetricFailproneSystem) (system.ExplicitAsymmetric, *process.Set) {
+func prepareSystem(systemID string, jsonSystem parser.AsymmetricSystem) (system.ExplicitAsymmetric, *process.Set) {
 	log.Printf("Handling system: %s", systemID)
 	native, pidMap := jsonSystem.ToNative(nil)
 	log.Println("\tProcess name mapping:")
