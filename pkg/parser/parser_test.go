@@ -106,7 +106,7 @@ func BenchmarkAsymmetricSystemToNative(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = jsonSystem.ToNative(nil)
+		_, _ = jsonSystem.ToNativeFailprone(nil)
 	}
 }
 
@@ -114,7 +114,7 @@ func BenchmarkAsymmetricSystemExpand(b *testing.B) {
 	jsonSystem, err := ParseAsymmetricSystem("benchmark.json")
 	assert.NoError(b, err)
 
-	nativeSystem, _ := jsonSystem.ToNative(nil)
+	nativeSystem, _ := jsonSystem.ToNativeFailprone(nil)
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {

@@ -103,7 +103,7 @@ func main() {
 
 func prepareSystem(systemID string, jsonSystem parser.AsymmetricSystem) (system.ExplicitAsymmetric, *process.Set) {
 	log.Printf("Handling system: %s", systemID)
-	native, pidMap := jsonSystem.ToNative(nil)
+	native, pidMap := jsonSystem.ToNativeFailprone(nil)
 	log.Println("\tProcess name mapping:")
 	for _, identity := range pidMap.Identities() {
 		log.Printf("\t\t %s => %d", identity.Identity, identity.ID())

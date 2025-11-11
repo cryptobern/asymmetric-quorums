@@ -90,7 +90,7 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 	`
 	err := json.Unmarshal([]byte(data), &asymSystem)
 	if assert.NoError(t, err) {
-		native, _ := asymSystem.ToNative(nil)
+		native, _ := asymSystem.ToNativeFailprone(nil)
 
 		p := []process.Process{
 			&Identity{Identity: "Placeholder", id: 0},

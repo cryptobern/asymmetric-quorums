@@ -113,14 +113,14 @@ func (asymmetricSystem *AsymmetricSystem) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// ToNative turns the parsed structure into a native asymmetric failprone system.
+// ToNativeFailprone turns the parsed structure into a native asymmetric failprone system.
 //
 // In addition to the native asymmetric system this will also retun the map used to map the
 // potentially arbitrary unique process IDs to numerical ones.
 //
 // If no process identity map is supplied (i.e. `lookup` is left as `nil`), one is generated
 // by [GenerateProcessIdentityMap].
-func (asymmetricSystem *AsymmetricSystem) ToNative(lookup *ProcessIdentityMap) (system.Asymmetric, ProcessIdentityMap) {
+func (asymmetricSystem *AsymmetricSystem) ToNativeFailprone(lookup *ProcessIdentityMap) (system.Asymmetric, ProcessIdentityMap) {
 	out := make(system.Asymmetric)
 
 	if lookup == nil {

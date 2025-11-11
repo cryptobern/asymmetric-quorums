@@ -30,7 +30,7 @@ func TestAsymmetricSystemExpandWithTestVectors(t *testing.T) {
 			assert.FailNowf(t, "Unable to find test vector", "Unable to find test vector for system %s", systemID)
 		}
 
-		nativeSystem, _ := jsonSystem.ToNative(nil)
+		nativeSystem, _ := jsonSystem.ToNativeFailprone(nil)
 		expandedSystem := make(system.ExplicitAsymmetric)
 		for id, symmetricSystem := range nativeSystem {
 			expandedSystem[id] = symmetricSystem.ToExplicit()

@@ -115,7 +115,7 @@ func parseSystemDictionary() parser.AsymmetricFailproneSystemDictionary {
 func prepareSystem(systemID string, jsonSystem parser.AsymmetricSystem) (system.ExplicitAsymmetric, *process.Set) {
 	log.Printf("Handling system: %s", systemID)
 	log.Println("\tConverting to native")
-	native, _ := jsonSystem.ToNative(nil)
+	native, _ := jsonSystem.ToNativeFailprone(nil)
 
 	log.Println("\tExpanding to explicit system")
 	expandedSystem := make(system.ExplicitAsymmetric)

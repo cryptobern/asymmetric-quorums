@@ -50,7 +50,7 @@ func loadSystemFromFile(file string, name *string) parser.AsymmetricSystem {
 func loadSystem(file string, name *string) (system.ExplicitAsymmetric, *process.Set, parser.ProcessIdentityMap) {
 	jsonSystem := loadSystemFromFile(file, name)
 
-	nativeSystem, pidMap := jsonSystem.ToNative(nil)
+	nativeSystem, pidMap := jsonSystem.ToNativeFailprone(nil)
 	log.Println("Expanding system to explicit one")
 	expandedSystem := make(system.ExplicitAsymmetric)
 	for id, symmetricSystem := range nativeSystem {

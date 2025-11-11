@@ -71,7 +71,7 @@ func main() {
 	}
 
 	log.Println("Converting JSON system to native system")
-	native, idMap := jsonSystem.ToNative(nil)
+	native, idMap := jsonSystem.ToNativeFailprone(nil)
 
 	log.Println("Expanding native system to explicit system")
 
