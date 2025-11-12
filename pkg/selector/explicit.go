@@ -17,3 +17,8 @@ func NewExplicit(processes ...process.Process) Explicit {
 func (explicit *Explicit) IsSatisfied(processes *process.Set) bool {
 	return explicit.processes.IsSubsetOf(processes)
 }
+
+// Equal compares two explicit selectors for equality.
+func (explicit *Explicit) Equal(other *Explicit) bool {
+	return explicit.processes.IsEqual(other.processes)
+}

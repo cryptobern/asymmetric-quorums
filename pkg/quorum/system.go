@@ -10,6 +10,11 @@ type System struct {
 	Quorums []selector.Selector
 }
 
+// NewSystem initializes a new symmetric quorum system.
+func NewSystem(selectors ...selector.Selector) System {
+	return System{selectors}
+}
+
 // IsQuorum checks whether the given set of processes constitutues a quorum of
 // the quorum system.
 //

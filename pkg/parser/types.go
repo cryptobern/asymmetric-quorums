@@ -137,7 +137,10 @@ func (asymmetricSystem *AsymmetricSystem) ToNativeQuorum(lookup *ProcessIdentity
 			panic(fmt.Sprintf("AsymmetricSystem.ToNativeQuorum: Encountered empty quorum system for process %s. Conversion from failprone system not yet implemented.", process.PubKey.String()))
 		}
 
-		// TODO continue here
+		native := process.QuorumSystem.ToNative()
+		_ = native
+		symmetricSystem := quorum.NewSystem(native)
+		out[process.PubKey.ID()] = symmetricSystem
 	}
 
 	return out, *lookup
@@ -278,9 +281,9 @@ type Selector struct {
 // ToNative turns the parsed structure into a native selector.
 func (selector *Selector) ToNative() nativeSelector.Selector {
 	if selector.explicit != nil {
-		return &nativeSelector.Explicit{}
+		return selector.explicit.ToNative()
 	} else if selector.threshold != nil {
-		return &nativeSelector.Threshold{}
+		return selector.threshold.ToNative()
 	}
 
 	panic(fmt.Sprintf(
@@ -308,7 +311,7 @@ func (selector *Selector) UnmarshalJSON(b []byte) error {
 	// Try parsing as an empty selector. If we don't do this then
 	// the first of the two cases below will happily Unmarshal the
 	// data into a null object of the respective type, which is less
-	// convenient to handle than if we can explicity note down that this happened.
+	// convenient to handle than if we can explicitly note down that this happened.
 	//
 	// The actual key and value types of the map don't matter, except
 	// they should not cover any of the other valid options. So e.g. a
@@ -454,6 +457,58 @@ func (selector *ThresholdSelector) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+// ToNative turns the parsed structure into a native threshold selector type.
+func (selector *ThresholdSelector) ToNative() nativeSelector.Selector {
+	if len(selector.OutOfThresholdSelectors) == 0 {
+		// This is a selector purely over processes, so we can return a single
+		// threshold selector over those.
+
+		processes := identitiesToProcesses(selector.OutOfProcesses)
+		sel, err := nativeSelector.NewThreshold(selector.Select, processes...)
+		if err != nil {
+			// An error is returned if anyOf > the number of inner items, which
+			// should be impossible due to the JSON spec. Something went wrong.
+			panic(fmt.Sprintf(
+				"ThresholdSelector.ToNative(): native.NewThreshold() returned error %v. No inner items?\n\tInner state: %+v",
+				err, selector,
+			))
+		}
+
+		return &sel
+	}
+
+	// Otherwise, we'll return a nested threshold selector over all processes and
+	// nested selectors it contains.
+	innerCount := len(selector.OutOfThresholdSelectors) + len(selector.OutOfProcesses)
+	inner := make([]nativeSelector.Selector, 0, innerCount)
+
+	// Add all nested threshold selectors
+	for _, threshSel := range selector.OutOfThresholdSelectors {
+		inner = append(inner, threshSel.ToNative())
+	}
+
+	// Then, all the direct processes as a single explicit selector each
+	for _, proc := range selector.OutOfProcesses {
+		// Mind loop variable scope as we use add a pointer to the slice.
+		procCopy := proc
+		tmp := nativeSelector.NewExplicit(&procCopy)
+		inner = append(inner, &tmp)
+	}
+
+	sel, err := nativeSelector.NewNested(selector.Select, inner...)
+
+	if err != nil {
+		// nested.New() returns an error only if anyOf exceeds the number of inner items.
+		// Due to the JSON schema we have at least one item, so this cannot happen.
+		panic(fmt.Sprintf(
+			"ThresholdSelector.ToNative(): native.NewNested() returned error %v. No inner items?\n\tInner state: %+v",
+			err, selector,
+		))
+	}
+
+	return &sel
+}
+
 // ToNativeFailprone turns the parsed structure into a native threshold selector type.
 func (selector *ThresholdSelector) ToNativeFailprone() failprone.Failprone {
 	if len(selector.OutOfThresholdSelectors) == 0 {
@@ -465,7 +520,7 @@ func (selector *ThresholdSelector) ToNativeFailprone() failprone.Failprone {
 			// threshold.New() returns an error only if anyOf exceeds the number of inner items.
 			// Due to the JSON schema we have at least one item, so this cannot happen.
 			panic(fmt.Sprintf(
-				"ThresholdSelector.ToNative(): threshold.New() returned error %v. No inner items?\n\tInner state: %+v",
+				"ThresholdSelector.ToNativeFailprone(): threshold.New() returned error %v. No inner items?\n\tInner state: %+v",
 				err, selector,
 			))
 		}
@@ -496,7 +551,7 @@ func (selector *ThresholdSelector) ToNativeFailprone() failprone.Failprone {
 		// nested.New() returns an error only if anyOf exceeds the number of inner items.
 		// Due to the JSON schema we have at least one item, so this cannot happen.
 		panic(fmt.Sprintf(
-			"ThresholdSelector.ToNative(): nested.New() returned error %v. No inner items?\n\tInner state: %+v",
+			"ThresholdSelector.ToNativeFailprone(): nested.New() returned error %v. No inner items?\n\tInner state: %+v",
 			err, selector,
 		))
 	}
