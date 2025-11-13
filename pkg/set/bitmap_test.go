@@ -212,6 +212,18 @@ func TestBitmapIntersection(t *testing.T) {
 	assert.True(t, intersection.IsEqual(expected))
 }
 
+func TestBitmapIntersectionSize(t *testing.T) {
+	setA := NewBitmap(1, 2, 63, 64, 1024)
+	setB := NewBitmap(1, 3, 64, 65, 65535)
+	expected := 2
+
+	assert.Equal(t, expected, setA.IntersectionSize(setB))
+	assert.Equal(t, expected, setB.IntersectionSize(setA))
+
+	assert.Equal(t, 5, setA.IntersectionSize(setA))
+	assert.Equal(t, 5, setB.IntersectionSize(setB))
+}
+
 func TestBitmapInplaceIntersection(t *testing.T) {
 	// setA is shorter
 	{

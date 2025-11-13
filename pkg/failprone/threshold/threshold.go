@@ -66,9 +66,8 @@ func (failprone Threshold) CanHandle(processes *process.Set) bool {
 		return false
 	}
 
-	// Otherwise we can handle them iff at most anyOf of our guesses failed.
-	intersection := failprone.processes.Intersection(processes)
-	return intersection.Size() <= int(failprone.anyOf)
+	// Otherwise, we can handle them iff at most anyOf of our guesses failed.
+	return failprone.processes.IntersectionSize(processes) <= failprone.anyOf
 }
 
 // Expand expands the failprone set into a failprone system.

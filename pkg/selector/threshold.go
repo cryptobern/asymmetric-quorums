@@ -28,8 +28,7 @@ func NewThreshold(anyOf int, processes ...process.Process) (Threshold, error) {
 // IsSatisfied returns true if the input set intersects the selector's set in
 // at least the required amount of processes.
 func (threshold *Threshold) IsSatisfied(processes *process.Set) bool {
-	intersection := threshold.processes.Intersection(processes)
-	return intersection.Size() >= threshold.anyOf
+	return threshold.processes.IntersectionSize(processes) >= threshold.anyOf
 }
 
 func (threshold Threshold) String() string {

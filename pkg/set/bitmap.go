@@ -240,19 +240,29 @@ func (set *Bitmap) InplaceUnion(other *Bitmap) {
 //
 // An element is in the intersection of two sets if it is present in both of the two sets.
 func (set *Bitmap) Intersection(other *Bitmap) *Bitmap {
-	longer := set
-	shorter := other
-	if len(set.bitmaps) < len(other.bitmaps) {
-		longer, shorter = shorter, longer
-	}
+	upto := min(len(set.bitmaps), len(other.bitmaps))
+	capacity := min(set.Capacity(), other.Capacity())
 
-	out := NewBitmapWithCapacity(shorter.Capacity())
+	out := NewBitmapWithCapacity(capacity)
 
-	for i := 0; i < len(shorter.bitmaps); i++ {
-		out.bitmaps[i] = shorter.bitmaps[i] & longer.bitmaps[i]
+	for i := range upto {
+		out.bitmaps[i] = set.bitmaps[i] & other.bitmaps[i]
 	}
 
 	return out
+}
+
+// IntersectionSize returns the size of the intersection of `set` and `other`.
+//
+// This method does not require allocation of heap memory.
+func (set *Bitmap) IntersectionSize(other *Bitmap) int {
+	size := 0
+	upto := min(len(set.bitmaps), len(other.bitmaps))
+	for i := range upto {
+		size += bits.OnesCount64(set.bitmaps[i] & other.bitmaps[i])
+	}
+
+	return size
 }
 
 // InplaceIntersection calculates the intersection of `set` and `other` in-place, by modifying `set`.

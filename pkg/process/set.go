@@ -140,6 +140,13 @@ func (processSet *Set) Intersection(other *Set) *Set {
 	return &Set{*inner}
 }
 
+// IntersectionSize calculates the size of the intersection of `set` and `other`.
+//
+// This method does not require allocation of heap memory.
+func (processSet *Set) IntersectionSize(other *Set) int {
+	return processSet.inner.IntersectionSize(&other.inner)
+}
+
 // Difference calculates the difference of `set` and `other`.
 func (processSet *Set) Difference(other *Set) *Set {
 	inner := processSet.inner.Difference(&other.inner)
