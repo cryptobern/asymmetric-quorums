@@ -7,12 +7,12 @@ from typing import Dict, List
 import requests
 
 
-STELLARBEAT_API = "https://api.stellarbeat.io"
-NODES_ENDPOINT = "/v1/nodes/"
+STELLARBEAT_API = "https://radar.withobsrvr.com"
+NODES_ENDPOINT = "/api/v1/nodes/"
 
 # Set to True to map validators' identities to an incrementing counter.
 # Set to False to use their public key fingerprints as identities.
-USE_INTEGER_IDENTITIES = True
+USE_INTEGER_IDENTITIES = False
 
 class IdentityMap():
     def __init__(self, map_to_integers: bool):
