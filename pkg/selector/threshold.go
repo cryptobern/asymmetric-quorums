@@ -2,6 +2,7 @@ package selector
 
 import (
 	"fmt"
+	"hash"
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -29,6 +30,11 @@ func NewThreshold(anyOf int, processes ...process.Process) (Threshold, error) {
 // at least the required amount of processes.
 func (threshold *Threshold) IsSatisfied(processes *process.Set) bool {
 	return threshold.processes.IntersectionSize(processes) >= threshold.anyOf
+}
+
+// Hash hashes the selector.
+func (threshold *Threshold) Hash(hashFn hash.Hash64) uint64 {
+	return ThresholdHasher(threshold, hashFn)
 }
 
 func (threshold Threshold) String() string {

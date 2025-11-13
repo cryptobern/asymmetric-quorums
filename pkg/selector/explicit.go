@@ -2,6 +2,7 @@ package selector
 
 import (
 	"fmt"
+	"hash"
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -26,6 +27,11 @@ func (explicit *Explicit) IsSatisfied(processes *process.Set) bool {
 // Equal compares two explicit selectors for equality.
 func (explicit *Explicit) Equal(other *Explicit) bool {
 	return explicit.processes.IsEqual(other.processes)
+}
+
+// Hash hashes the selector.
+func (explicit *Explicit) Hash(hashFn hash.Hash64) uint64 {
+	return ExplicitHasher(explicit, hashFn)
 }
 
 func (explicit Explicit) String() string {

@@ -45,6 +45,15 @@ const ProcessSetDomainSeparation = 0x0B
 // IdentityDomainSeparation specifies the domain separation byte for the parser's identity structs.
 const IdentityDomainSeparation = 0x0C
 
+// SelectorExplicitDomainSeparation specifies the domain separation byte for an explicit selector.
+const SelectorExplicitDomainSeparation = 0x0D
+
+// SelectorThresholdDomainSeparation specifies the domain separation byte for a threshold selector.
+const SelectorThresholdDomainSeparation = 0x0E
+
+// SelectorNestedDomainSeparation specifies the domain separation byte for a nested selector.
+const SelectorNestedDomainSeparation = 0x0F
+
 // ItemHasher hashes an item of type `T` using the provided hash function.
 //
 // It is essential that hash functions are deterministic. That is the output of the hash function

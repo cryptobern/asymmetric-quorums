@@ -2,6 +2,7 @@ package selector
 
 import (
 	"fmt"
+	"hash"
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
@@ -11,7 +12,7 @@ import (
 // predicates hold.
 type Nested struct {
 	anyOf int
-	inner []Selector
+	inner Set
 }
 
 // NewNested creates a new nested selector.
@@ -22,7 +23,7 @@ func NewNested(anyOf int, inner ...Selector) (Nested, error) {
 		return Nested{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner elements (%d)", anyOf, len(inner))
 	}
 
-	return Nested{anyOf, inner}, nil
+	return Nested{anyOf, *NewSet(inner...)}, nil
 }
 
 // IsSatisfied returns true if at least anyOf of its inner predicates are
@@ -30,7 +31,7 @@ func NewNested(anyOf int, inner ...Selector) (Nested, error) {
 func (nested *Nested) IsSatisfied(processes *process.Set) bool {
 	satisfied := 0
 
-	for _, sel := range nested.inner {
+	for _, sel := range nested.inner.Items() {
 		if sel.IsSatisfied(processes) {
 			satisfied++
 		}
@@ -43,9 +44,14 @@ func (nested *Nested) IsSatisfied(processes *process.Set) bool {
 	return false
 }
 
+// Hash hashes the selector.
+func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
+	return NestedHasher(nested, hashFn)
+}
+
 func (nested Nested) String() string {
-	innerStrings := make([]string, 0, len(nested.inner))
-	for _, inner := range nested.inner {
+	innerStrings := make([]string, 0, nested.inner.Size())
+	for _, inner := range nested.inner.Items() {
 		innerStrings = append(innerStrings, inner.String())
 	}
 
