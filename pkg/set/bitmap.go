@@ -12,7 +12,7 @@ import (
 // Bitmap is an implementation of a mathematical set atop a bitmap.
 //
 // Its operations are orders of magnitude faster than hash-based sets.
-// However it only supports storing 64-bit unsinged integers.
+// However, it only supports storing 64-bit unsigned integers.
 //
 // Its memory usage will be proportional to the largest integer stored.
 // As such it will be memory-efficient when the domain of integers is
@@ -71,7 +71,7 @@ func (set *Bitmap) Items() []uint64 {
 
 	for bitmapIdx, bitmap := range set.bitmaps {
 		mask := uint64(1)
-		for i := 0; i < 64; i++ {
+		for i := range 64 {
 			if (bitmap & mask) != 0 {
 				out = append(out, uint64(bitmapIdx*64+i))
 			}
@@ -223,12 +223,9 @@ func (set *Bitmap) InplaceUnion(other *Bitmap) {
 		panic("Set is frozen")
 	}
 
-	upto := len(set.bitmaps)
-	if len(other.bitmaps) < upto {
-		upto = len(other.bitmaps)
-	}
+	upto := min(len(other.bitmaps), len(set.bitmaps))
 
-	for i := 0; i < upto; i++ {
+	for i := range upto {
 		set.bitmaps[i] = set.bitmaps[i] | other.bitmaps[i]
 	}
 
@@ -241,7 +238,7 @@ func (set *Bitmap) InplaceUnion(other *Bitmap) {
 
 // Intersection returns a new set which is the intersection of `set` and `other`.
 //
-// An element is in the intersetion of two sets if it is present in both of the two sets.
+// An element is in the intersection of two sets if it is present in both of the two sets.
 func (set *Bitmap) Intersection(other *Bitmap) *Bitmap {
 	longer := set
 	shorter := other
@@ -264,12 +261,9 @@ func (set *Bitmap) InplaceIntersection(other *Bitmap) {
 		panic("Set is frozen")
 	}
 
-	upto := len(set.bitmaps)
-	if len(other.bitmaps) < upto {
-		upto = len(other.bitmaps)
-	}
+	upto := min(len(other.bitmaps), len(set.bitmaps))
 
-	for i := 0; i < upto; i++ {
+	for i := range upto {
 		set.bitmaps[i] = set.bitmaps[i] & other.bitmaps[i]
 	}
 
@@ -309,10 +303,7 @@ func (set *Bitmap) InplaceDifference(other *Bitmap) {
 		panic("Set is frozen")
 	}
 
-	upto := len(set.bitmaps)
-	if len(other.bitmaps) < upto {
-		upto = len(other.bitmaps)
-	}
+	upto := min(len(other.bitmaps), len(set.bitmaps))
 
 	for i := 0; i < upto; i++ {
 		set.bitmaps[i] = set.bitmaps[i] & (^other.bitmaps[i])
@@ -334,12 +325,9 @@ func (set *Bitmap) SymmetricDifference(other *Bitmap) *Bitmap {
 //
 // Set `A` is a subset of set `B` if all elements of `A` are contained in `B`.
 func (set *Bitmap) IsSubsetOf(other *Bitmap) bool {
-	upto := len(set.bitmaps)
-	if len(other.bitmaps) < upto {
-		upto = len(other.bitmaps)
-	}
+	upto := min(len(other.bitmaps), len(set.bitmaps))
 
-	for i := 0; i < upto; i++ {
+	for i := range upto {
 		// A \subset B <=> (A | B) == B
 		// As: If (A | B) == B, then A did not have any bits set which B did not also have set.
 		// Thus: A \subset B
@@ -403,7 +391,7 @@ func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 
 	items := set.Items()
 
-	for selector := uint(0); selector < powersetLength; selector++ {
+	for selector := range powersetLength {
 		// Could save some bytes by using a lower capacity if the rightmost
 		// element we will select (based on `selector`) is small enough, but... eh.
 		subset := NewBitmapWithCapacity(set.Capacity())
@@ -482,7 +470,7 @@ func (set Bitmap) String() string {
 	return fmt.Sprintf("{%s}", strings.Join(values, ", "))
 }
 
-// grow grows the bitmap so it can accomodate numbers up to `upper`.
+// Grow grows the bitmap so it can accommodate numbers up to `upper`.
 //
 // The actually allocated capacity can be slightly larger as it will be
 // rounded up to the nearest multiple of 64.

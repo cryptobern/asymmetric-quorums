@@ -4,3 +4,4 @@ IsSatisfied
 NewExplicit
 NewNested
 anyOf
+uint64s
