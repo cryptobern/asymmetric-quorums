@@ -20,7 +20,7 @@ func NewSet(sets ...Explicit) *Set {
 	return set.NewGeneric(Hasher, sets...)
 }
 
-// NewSetWithCapacity initialies a new `Set` with a capacity hint.
+// NewSetWithCapacity initializes a new `Set` with a capacity hint.
 func NewSetWithCapacity(capacity int) *Set {
 	return set.NewGenericWithCapacity(Hasher, capacity)
 }
@@ -89,7 +89,7 @@ func (failprone Explicit) String() string {
 	return fmt.Sprintf("Explicit{%s}", strings.Join(processIDs, ", "))
 }
 
-// Equal compoares two explicit selectors for equality.
+// Equal compares two explicit selectors for equality.
 func (failprone Explicit) Equal(other Explicit) bool {
 	return failprone.processes.IsEqual(other.processes)
 }
