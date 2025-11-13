@@ -2,6 +2,7 @@ package selector
 
 import (
 	"fmt"
+	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -29,4 +30,9 @@ func NewThreshold(anyOf int, processes ...process.Process) (Threshold, error) {
 func (threshold *Threshold) IsSatisfied(processes *process.Set) bool {
 	intersection := threshold.processes.Intersection(processes)
 	return intersection.Size() >= threshold.anyOf
+}
+
+func (threshold Threshold) String() string {
+	processIDs := process.SortedStringIDs(threshold.processes.Items())
+	return fmt.Sprintf("Threshold[%d]{%s}", threshold.anyOf, strings.Join(processIDs, ", "))
 }

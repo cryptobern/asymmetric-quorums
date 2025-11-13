@@ -73,6 +73,13 @@ func main() {
 	_ = native
 	_ = idMap
 
+	for proc, symmetric := range native {
+		fmt.Printf("Quorum system of process %d:\n", proc)
+		for _, quorum := range symmetric.Quorums {
+			fmt.Printf("\t- %s\n", quorum)
+		}
+	}
+
 	// // Construct universe based on what we find
 	// universe := process.NewSet()
 	// for proc := range expandedSystem {

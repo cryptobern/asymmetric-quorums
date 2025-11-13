@@ -2,6 +2,7 @@ package selector
 
 import (
 	"fmt"
+	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
@@ -40,4 +41,13 @@ func (nested *Nested) IsSatisfied(processes *process.Set) bool {
 	}
 
 	return false
+}
+
+func (nested Nested) String() string {
+	innerStrings := make([]string, 0, len(nested.inner))
+	for _, inner := range nested.inner {
+		innerStrings = append(innerStrings, inner.String())
+	}
+
+	return fmt.Sprintf("Nested[%d]{%s}", nested.anyOf, strings.Join(innerStrings, ", "))
 }

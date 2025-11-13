@@ -1,6 +1,11 @@
 package selector
 
-import "gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+import (
+	"fmt"
+	"strings"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+)
 
 // Explicit is a predicate which enforces a set of processes to be present.
 type Explicit struct {
@@ -21,4 +26,10 @@ func (explicit *Explicit) IsSatisfied(processes *process.Set) bool {
 // Equal compares two explicit selectors for equality.
 func (explicit *Explicit) Equal(other *Explicit) bool {
 	return explicit.processes.IsEqual(other.processes)
+}
+
+func (explicit Explicit) String() string {
+	processIDs := process.SortedStringIDs(explicit.processes.Items())
+
+	return fmt.Sprintf("Explicit{%s}", strings.Join(processIDs, ", "))
 }
