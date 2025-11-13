@@ -9,6 +9,7 @@ import (
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
@@ -36,6 +37,39 @@ func Hasher(item Guild, hashFn hash.Hash64) uint64 {
 	hashFn.Write(buf)
 
 	return hashFn.Sum64()
+}
+
+// ContainsGuild checks whether the `candidate` set of processes contains a
+// guild in some execution.
+//
+// Two values are returned. The first indicates whether the candidate set does
+// contain a guild in some execution, the second is the maximal guild it might
+// be in any execution.
+func ContainsGuild(asymmetricQuorumSystem quorum.AsymmetricSystem, candidate process.Set) (bool, *process.Set) {
+	guild := candidate.Clone()
+
+	for {
+		toRemove := process.NewSet()
+
+		for _, proc := range guild.Items() {
+			symmetricSystem := asymmetricQuorumSystem[proc.ID()]
+
+			if _, ok := symmetricSystem.IsQuorum(guild); !ok {
+				// This process isn't satisfied by the candidate guild, so will be evicted
+				toRemove.Add(proc)
+			}
+		}
+
+		guild.InplaceDifference(toRemove)
+
+		if toRemove.IsEmpty() {
+			// If we didn't remove any processes this iteration, the guild candidate
+			// is stable, and thus a guild.
+			break
+		}
+	}
+
+	return !guild.IsEmpty(), guild
 }
 
 // Find will find the maximal guild given the set of all processes, the set of

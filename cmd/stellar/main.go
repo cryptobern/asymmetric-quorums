@@ -4,12 +4,16 @@ package main
 import (
 	"fmt"
 	"log"
+	"math/rand"
 	"os"
 	"runtime/pprof"
+	"time"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/guild"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
@@ -55,13 +59,6 @@ func analyze(sys system.ExplicitAsymmetric, idMap parser.ProcessIdentityMap) {
 }
 
 func main() {
-	profileFile, err := os.Create("benchmark.cpuprofile")
-	if err != nil {
-		log.Fatalf("Unable to create CPU profile file: %v", err)
-	}
-	pprof.StartCPUProfile(profileFile)
-	defer pprof.StopCPUProfile()
-
 	log.Printf("Loading Stellar failprone system from %s", systemFile)
 	jsonSystem, err := parser.ParseAsymmetricSystem(systemFile)
 	if err != nil {
@@ -70,15 +67,9 @@ func main() {
 
 	log.Println("Converting JSON system to native quorum system")
 	native, idMap := jsonSystem.ToNativeQuorum(nil)
-	_ = native
 	_ = idMap
 
-	for proc, symmetric := range native {
-		fmt.Printf("Quorum system of process %d:\n", proc)
-		for _, quorum := range symmetric.Quorums {
-			fmt.Printf("\t- %s\n", quorum)
-		}
-	}
+	benchmarkGuildChecker(native)
 
 	// // Construct universe based on what we find
 	// universe := process.NewSet()
@@ -94,4 +85,71 @@ func main() {
 	// tolerated := guild.FindToleratedSystem(*universe, expandedSystem)
 	// _ = tolerated
 	// log.Println("Found tolerated system")
+}
+
+func benchmarkGuildChecker(system quorum.AsymmetricSystem) {
+	// How often to repeat the construction for each guild candidate
+	count := 1000
+
+	// How many guild candidates to check
+	repetitions := 1
+
+	// How many candidates permitted for a guild (just for curiosity)
+	hadGuild := 0
+
+	universe := process.NewSet()
+	for proc := range system {
+		universe.Add(&process.TestProcess{ManualID: proc})
+	}
+	processList := universe.Items()
+
+	timings := make([]int64, 0, repetitions)
+
+	// Get subset of universe of cardinality roughly 2/3 to check with
+	cardinality := universe.Size() * 2 / 3
+	candidateSet := process.NewSet()
+	candidateSet = universe.Clone()
+
+	for _ = range repetitions {
+		profileFile, err := os.Create("benchmark.cpuprofile")
+		if err != nil {
+			log.Fatalf("Unable to create CPU profile file: %v", err)
+		}
+		pprof.StartCPUProfile(profileFile)
+		defer pprof.StopCPUProfile()
+
+		candidateSet.Wipe()
+		for candidateSet.Size() < cardinality {
+			// Very inefficient as we will sample processes already part of the
+			// candidate set, but good enough for a benchmark.
+			i := rand.Intn(len(processList))
+			candidateSet.Add(processList[i])
+		}
+
+		// fmt.Printf("Got candidate guild with %d entries: %s\n", candidateSet.Size(), candidateSet)
+
+		start := time.Now()
+		for _ = range count - 1 {
+			// This is just to measure timings
+			guild.ContainsGuild(system, *candidateSet)
+		}
+		ok, _ := guild.ContainsGuild(system, *candidateSet)
+		end := time.Now()
+
+		elapsed := end.Sub(start)
+		timePerCall := elapsed.Microseconds() / int64(count)
+		timings = append(timings, timePerCall)
+
+		if ok {
+			hadGuild++
+		}
+	}
+
+	sum := int64(0)
+	for _, x := range timings {
+		sum += x
+	}
+	avg := float64(sum) / float64(len(timings))
+	fmt.Printf("%f us on average\n", avg)
+	fmt.Printf("%d / %d had a guild\n", hadGuild, repetitions)
 }
