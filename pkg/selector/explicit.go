@@ -6,7 +6,13 @@ import (
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
+
+// NewExplicitSet initializes a new set of explicit selectors.
+func NewExplicitSet(items ...Explicit) set.Generic[Explicit] {
+	return *set.NewGeneric(ExplicitHasher, items...)
+}
 
 // Explicit is a predicate which enforces a set of processes to be present.
 type Explicit struct {
@@ -40,4 +46,12 @@ func (explicit Explicit) String() string {
 	processIDs := process.SortedStringIDs(explicit.processes.Items())
 
 	return fmt.Sprintf("Explicit{%s}", strings.Join(processIDs, ", "))
+}
+
+// Expand expands the explicit selector.
+//
+// The expansion of an explicit selector is a set containing a single item, the
+// selector itself.
+func (explicit Explicit) Expand() set.Generic[Explicit] {
+	return NewExplicitSet(explicit)
 }

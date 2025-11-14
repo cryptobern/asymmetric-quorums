@@ -17,7 +17,8 @@ type Set = set.Generic[Explicit]
 
 // NewSet initializes a new `Set`.
 func NewSet(sets ...Explicit) *Set {
-	return set.NewGeneric(Hasher, sets...)
+	foo := set.NewGeneric(Hasher, sets...)
+	return foo
 }
 
 // NewSetWithCapacity initializes a new `Set` with a capacity hint.
