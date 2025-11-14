@@ -25,6 +25,8 @@ func (explicit Explicit) IsSatisfied(processes process.Set) bool {
 }
 
 // Equal compares two explicit selectors for equality.
+//
+// Two selectors are equal if they contain the same set of processes.
 func (explicit Explicit) Equal(other Explicit) bool {
 	return explicit.processes.IsEqual(&other.processes)
 }

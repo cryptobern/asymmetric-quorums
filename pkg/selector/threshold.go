@@ -32,6 +32,18 @@ func (threshold Threshold) IsSatisfied(processes process.Set) bool {
 	return threshold.processes.IntersectionSize(&processes) >= threshold.anyOf
 }
 
+// Equal compares two threshold selectors for equality.
+//
+// Two selectors are equal if they contain the same set of processes, and use
+// the same threshold value.
+func (threshold Threshold) Equal(other Threshold) bool {
+	if threshold.anyOf != other.anyOf {
+		return false
+	}
+
+	return threshold.processes.IsEqual(other.processes)
+}
+
 // Hash hashes the selector.
 func (threshold Threshold) Hash(hashFn hash.Hash64) uint64 {
 	return ThresholdHasher(threshold, hashFn)

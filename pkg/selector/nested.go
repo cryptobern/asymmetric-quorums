@@ -44,6 +44,18 @@ func (nested Nested) IsSatisfied(processes process.Set) bool {
 	return false
 }
 
+// Equal compares two nested selectors for equality.
+//
+// Two selectors are equal if they contain the same set of inner selectors, and
+// use the same threshold value.
+func (nested Nested) Equal(other Nested) bool {
+	if nested.anyOf != other.anyOf {
+		return false
+	}
+
+	return nested.inner.IsEqual(&other.inner)
+}
+
 // Hash hashes the selector.
 func (nested Nested) Hash(hashFn hash.Hash64) uint64 {
 	return NestedHasher(nested, hashFn)
