@@ -669,7 +669,7 @@ func TestExplicitSelectorToNative(t *testing.T) {
 
 		native := sel.ToNative()
 		assert.IsType(t, &selector.Explicit{}, native)
-		nativeCast := native.(*selector.Explicit)
+		nativeCast := *native.(*selector.Explicit)
 		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 

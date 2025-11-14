@@ -54,7 +54,7 @@ func ContainsGuild(asymmetricQuorumSystem quorum.AsymmetricSystem, candidate pro
 		for _, proc := range guild.Items() {
 			symmetricSystem := asymmetricQuorumSystem[proc.ID()]
 
-			if _, ok := symmetricSystem.IsQuorum(guild); !ok {
+			if _, ok := symmetricSystem.IsQuorum(*guild); !ok {
 				// This process isn't satisfied by the candidate guild, so will be evicted
 				toRemove.Add(proc)
 			}

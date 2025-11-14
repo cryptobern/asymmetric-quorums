@@ -15,11 +15,11 @@ func Hasher(item Selector, hashFn hash.Hash64) uint64 {
 }
 
 // ExplicitHasher hashes explicit selectors.
-func ExplicitHasher(item *Explicit, hashFn hash.Hash64) uint64 {
+func ExplicitHasher(item Explicit, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 9)
 	buf[0] = set.SelectorExplicitDomainSeparation
 
-	processesHash := process.SetHasher(*item.processes, fnv.New64())
+	processesHash := process.SetHasher(item.processes, fnv.New64())
 	binary.LittleEndian.PutUint64(buf[1:9], processesHash)
 
 	hashFn.Write(buf)
@@ -28,7 +28,7 @@ func ExplicitHasher(item *Explicit, hashFn hash.Hash64) uint64 {
 }
 
 // ThresholdHasher hashes explicit selectors.
-func ThresholdHasher(item *Threshold, hashFn hash.Hash64) uint64 {
+func ThresholdHasher(item Threshold, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 17)
 	buf[0] = set.SelectorThresholdDomainSeparation
 
@@ -43,7 +43,7 @@ func ThresholdHasher(item *Threshold, hashFn hash.Hash64) uint64 {
 }
 
 // NestedHasher hashes explicit selectors.
-func NestedHasher(item *Nested, hashFn hash.Hash64) uint64 {
+func NestedHasher(item Nested, hashFn hash.Hash64) uint64 {
 	buf := make([]byte, 17)
 	buf[0] = set.SelectorNestedDomainSeparation
 

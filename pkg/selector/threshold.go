@@ -28,12 +28,12 @@ func NewThreshold(anyOf int, processes ...process.Process) (Threshold, error) {
 
 // IsSatisfied returns true if the input set intersects the selector's set in
 // at least the required amount of processes.
-func (threshold *Threshold) IsSatisfied(processes *process.Set) bool {
-	return threshold.processes.IntersectionSize(processes) >= threshold.anyOf
+func (threshold Threshold) IsSatisfied(processes process.Set) bool {
+	return threshold.processes.IntersectionSize(&processes) >= threshold.anyOf
 }
 
 // Hash hashes the selector.
-func (threshold *Threshold) Hash(hashFn hash.Hash64) uint64 {
+func (threshold Threshold) Hash(hashFn hash.Hash64) uint64 {
 	return ThresholdHasher(threshold, hashFn)
 }
 

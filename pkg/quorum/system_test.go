@@ -13,17 +13,17 @@ func TestIsQuorum(t *testing.T) {
 		system, _, processes := exampleSystemExplicit()
 
 		// (0, 1, 3, 4) do not form a quorum
-		candidate := process.NewFrozenSet(processes[0], processes[1], processes[3], processes[4])
+		candidate := *process.NewFrozenSet(processes[0], processes[1], processes[3], processes[4])
 		_, ok := system.IsQuorum(candidate)
 		assert.False(t, ok)
 
 		// (3, 4, 5) do form a quorum
-		candidate = process.NewFrozenSet(processes[3], processes[4], processes[5])
+		candidate = *process.NewFrozenSet(processes[3], processes[4], processes[5])
 		_, ok = system.IsQuorum(candidate)
 		assert.True(t, ok)
 
 		// (0, 1, 2, 3, 4) do form a quorum
-		candidate = process.NewFrozenSet(processes[0], processes[1], processes[2], processes[3], processes[4])
+		candidate = *process.NewFrozenSet(processes[0], processes[1], processes[2], processes[3], processes[4])
 		_, ok = system.IsQuorum(candidate)
 		assert.True(t, ok)
 	}
@@ -38,33 +38,33 @@ func TestIsQuorum(t *testing.T) {
 		// )
 
 		// (1, 6, 8, 9) is a quorum.
-		candidate := process.NewFrozenSet(processes[0], processes[6], processes[8], processes[9])
+		candidate := *process.NewFrozenSet(processes[0], processes[6], processes[8], processes[9])
 		_, ok := system.IsQuorum(candidate)
 		assert.True(t, ok)
 
 		// (1, 8, 9) is not a quorum.
-		candidate = process.NewFrozenSet(processes[0], processes[8], processes[9])
+		candidate = *process.NewFrozenSet(processes[0], processes[8], processes[9])
 		_, ok = system.IsQuorum(candidate)
 		assert.False(t, ok)
 
 		// (0, 1, 6, 8) is a quorum.
-		candidate = process.NewFrozenSet(processes[0], processes[1], processes[6], processes[8])
+		candidate = *process.NewFrozenSet(processes[0], processes[1], processes[6], processes[8])
 		_, ok = system.IsQuorum(candidate)
 		assert.True(t, ok)
 
 		// (0, 6, 8) is not a quorum.
-		candidate = process.NewFrozenSet(processes[0], processes[6], processes[8])
+		candidate = *process.NewFrozenSet(processes[0], processes[6], processes[8])
 		_, ok = system.IsQuorum(candidate)
 		assert.False(t, ok)
 
 		// (0, 1, 6, 8, 9) is a quorum.
-		candidate = process.NewFrozenSet(processes[0], processes[1], processes[6], processes[8], processes[9])
+		candidate = *process.NewFrozenSet(processes[0], processes[1], processes[6], processes[8], processes[9])
 		_, ok = system.IsQuorum(candidate)
 		assert.True(t, ok)
 	}
 }
 
-func exampleSystemExplicit() (System, *selector.Set, []process.Process) {
+func exampleSystemExplicit() (System, selector.Set, []process.Process) {
 	processes := make([]process.Process, 0)
 	for i := range process.ID(10) {
 		processes = append(processes, &process.TestProcess{ManualID: i})
@@ -75,11 +75,11 @@ func exampleSystemExplicit() (System, *selector.Set, []process.Process) {
 	q3 := selector.NewExplicit(processes[6:]...)
 	quorums := selector.NewSet(&q1, &q2, &q3)
 
-	system := System{Quorums: *quorums}
+	system := System{Quorums: quorums}
 	return system, quorums, processes
 }
 
-func exampleSystemNested() (System, *selector.Set, []process.Process) {
+func exampleSystemNested() (System, selector.Set, []process.Process) {
 	processes := make([]process.Process, 0)
 	for i := range process.ID(10) {
 		processes = append(processes, &process.TestProcess{ManualID: i})
@@ -105,6 +105,6 @@ func exampleSystemNested() (System, *selector.Set, []process.Process) {
 
 	quorums := selector.NewSet(&q1, &q2)
 
-	system := System{Quorums: *quorums}
+	system := System{Quorums: quorums}
 	return system, quorums, processes
 }

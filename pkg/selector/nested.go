@@ -23,12 +23,12 @@ func NewNested(anyOf int, inner ...Selector) (Nested, error) {
 		return Nested{}, fmt.Errorf("anyOf (%d) cannot exceed number of inner elements (%d)", anyOf, len(inner))
 	}
 
-	return Nested{anyOf, *NewSet(inner...)}, nil
+	return Nested{anyOf, NewSet(inner...)}, nil
 }
 
 // IsSatisfied returns true if at least anyOf of its inner predicates are
 // satisfied by the input set.
-func (nested *Nested) IsSatisfied(processes *process.Set) bool {
+func (nested Nested) IsSatisfied(processes process.Set) bool {
 	satisfied := 0
 
 	for _, sel := range nested.inner.Items() {
@@ -45,7 +45,7 @@ func (nested *Nested) IsSatisfied(processes *process.Set) bool {
 }
 
 // Hash hashes the selector.
-func (nested *Nested) Hash(hashFn hash.Hash64) uint64 {
+func (nested Nested) Hash(hashFn hash.Hash64) uint64 {
 	return NestedHasher(nested, hashFn)
 }
 

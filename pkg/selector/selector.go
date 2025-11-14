@@ -15,15 +15,15 @@ import (
 type Set = set.Generic[Selector]
 
 // NewSet initializes a new `Set`.
-func NewSet(inner ...Selector) *Set {
-	return set.NewGeneric(Hasher, inner...)
+func NewSet(inner ...Selector) Set {
+	return *set.NewGeneric(Hasher, inner...)
 }
 
 // Selector is an arbitrary predicate on sets of processes which answers, for
 // any input set, whether it is satisfied by that set.
 type Selector interface {
 	// IsSatisfied returns whether the selector is satisfied by the set of processes.
-	IsSatisfied(*process.Set) bool
+	IsSatisfied(process.Set) bool
 
 	// Hash hashes the selector.
 	Hash(hashFn hash.Hash64) uint64

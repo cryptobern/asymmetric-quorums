@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"log"
 	"math/rand"
-	"os"
-	"runtime/pprof"
+	// "os"
+	// "runtime/pprof"
 	"time"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
@@ -92,7 +92,7 @@ func benchmarkGuildChecker(system quorum.AsymmetricSystem) {
 	count := 1000
 
 	// How many guild candidates to check
-	repetitions := 1
+	repetitions := 10
 
 	// How many candidates permitted for a guild (just for curiosity)
 	hadGuild := 0
@@ -111,12 +111,12 @@ func benchmarkGuildChecker(system quorum.AsymmetricSystem) {
 	candidateSet = universe.Clone()
 
 	for _ = range repetitions {
-		profileFile, err := os.Create("benchmark.cpuprofile")
-		if err != nil {
-			log.Fatalf("Unable to create CPU profile file: %v", err)
-		}
-		pprof.StartCPUProfile(profileFile)
-		defer pprof.StopCPUProfile()
+		// profileFile, err := os.Create("benchmark.cpuprofile")
+		// if err != nil {
+		// 	log.Fatalf("Unable to create CPU profile file: %v", err)
+		// }
+		// pprof.StartCPUProfile(profileFile)
+		// defer pprof.StopCPUProfile()
 
 		candidateSet.Wipe()
 		for candidateSet.Size() < cardinality {
