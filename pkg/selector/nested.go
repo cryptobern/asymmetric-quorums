@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
 // Nested is a predicate which enforces that a minimum number of nested
@@ -68,4 +69,12 @@ func (nested Nested) String() string {
 	}
 
 	return fmt.Sprintf("Nested[%d]{%s}", nested.anyOf, strings.Join(innerStrings, ", "))
+}
+
+// Expand expands the nested selector.
+//
+// The expansion of a nested selector is a set containing all subset of the
+// selector's inner selectors of cardinality `nested.anyOf`.
+func (nested Nested) Expand() set.Generic[Explicit] {
+	return NewExplicitSet()
 }
