@@ -101,8 +101,7 @@ func (nested *Nested) Expand() *explicit.Set {
 		// Now iterate over all subsets of cardinality `nested.anyOf` of `flattendedInner`:
 		flattendedInner.PowersetSubsetOfSizeIterator(
 			func(subset *set.Generic[set.Generic[process.Set]]) bool {
-				// CartesianUnion wants (and returns) pointers to its operands.
-				subsets := make([]*set.Generic[process.Set], 0)
+				subsets := make([]set.Generic[process.Set], 0)
 				items := subset.Items()
 				for idx := 0; idx < len(items); idx++ {
 					// We /must/ allocate item /in/ the loop
@@ -110,7 +109,7 @@ func (nested *Nested) Expand() *explicit.Set {
 					// variable gets reused and, as we take its address below, we'd end
 					// up with a slice containing n times the same pointer (and thus value)...
 					item := items[idx]
-					subsets = append(subsets, &item)
+					subsets = append(subsets, item)
 
 				}
 
@@ -118,7 +117,7 @@ func (nested *Nested) Expand() *explicit.Set {
 				union := process.SetCartesianUnion(subsets...)
 
 				// And add it to the output
-				out.InplaceUnion(union)
+				out.InplaceUnion(&union)
 
 				// Consume all elements
 				return true

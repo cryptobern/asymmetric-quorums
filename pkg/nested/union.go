@@ -45,7 +45,7 @@ func (union *Union) Expand() *explicit.Set {
 	// Set[Set[Explicit]].
 	// As we require a Set[Set[Set[Process]]] for the cartesian union below, we
 	// extract the `.processes` from each explicit set.
-	flattenedInner := make([]*set.Generic[process.Set], 0, 0)
+	flattenedInner := make([]set.Generic[process.Set], 0, 0)
 	for _, inner := range union.inner.Items() {
 		explicits := inner.Expand()
 
@@ -55,7 +55,7 @@ func (union *Union) Expand() *explicit.Set {
 			explicitsProcesses.Add(*tmp)
 		}
 
-		flattenedInner = append(flattenedInner, &explicitsProcesses)
+		flattenedInner = append(flattenedInner, explicitsProcesses)
 	}
 
 	out := process.SetCartesianUnion(flattenedInner...)

@@ -36,7 +36,7 @@ func TestNewFrozenSet(t *testing.T) {
 func TestSetCartesianUnion(t *testing.T) {
 	kOfAProcs, kOfBProcs, expectedProcs := fixtureSetCartesianUnion()
 
-	actual := SetCartesianUnion(kOfAProcs, kOfBProcs)
+	actual := SetCartesianUnion(*kOfAProcs, *kOfBProcs)
 	assert.True(t, actual.IsEqual(expectedProcs), "Expected %s to be equal to %s", actual, expectedProcs)
 }
 
@@ -45,7 +45,7 @@ func BenchmarkSetCartesianUnion(b *testing.B) {
 
 	b.ResetTimer()
 	for _ = range b.N {
-		SetCartesianUnion(kOfAProcs, kOfBProcs)
+		SetCartesianUnion(*kOfAProcs, *kOfBProcs)
 	}
 }
 
