@@ -29,4 +29,6 @@ type Selector interface {
 	Hash(hashFn hash.Hash64) uint64
 
 	fmt.Stringer
+
+	Expandable
 }

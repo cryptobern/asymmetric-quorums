@@ -57,9 +57,9 @@ func TestNestedIsSatisfied(t *testing.T) {
 	_ = ts
 	_ = es
 	// 2-of:
-	//   2-of: p1, p2, p3
-	//   all:  p4, p5
-	//   all:  p6
+	//   2-of: p0, p1, p2
+	//   all:  p3, p4
+	//   all:  p5
 
 	// Empty set
 	assert.False(t, selector.IsSatisfied(*process.NewSet()))
@@ -85,7 +85,41 @@ func TestNestedIsSatisfied(t *testing.T) {
 }
 
 func TestNestedExpand(t *testing.T) {
-	assert.Fail(t, "Not yet implemented")
+	ps, _, _, selector := nestedTestData(t)
+	// 2-of:
+	//   2-of: p0, p1, p2
+	//   all:  p3, p4
+	//   all:  p5
+
+	// Expanded: {
+	//   // 2-of {0, 1, 2} and {3, 4}
+	//   { 0, 1, 3, 4 },
+	//   { 0, 2, 3, 4 },
+	//   { 1, 2, 3, 4 },
+	//
+	//   // 2-of {0, 1, 2} and {5}
+	//   { 0, 1, 5 },
+	//   { 0, 2, 5 },
+	//   { 1, 2, 5 },
+	//
+	//   // {3, 4} and {5}
+	//   { 3, 4, 5 },
+	// }
+	expected := NewExplicitSet(
+		NewExplicit(ps[0], ps[1], ps[3], ps[4]),
+		NewExplicit(ps[0], ps[2], ps[3], ps[4]),
+		NewExplicit(ps[1], ps[2], ps[3], ps[4]),
+
+		NewExplicit(ps[0], ps[1], ps[5]),
+		NewExplicit(ps[0], ps[2], ps[5]),
+		NewExplicit(ps[1], ps[2], ps[5]),
+
+		NewExplicit(ps[3], ps[4], ps[5]),
+	)
+
+	actual := selector.Expand()
+
+	assert.True(t, actual.IsEqual(&expected), "Expected %s to be equal to %s", actual, expected)
 }
 
 func checkedNewNested(t *testing.T, anyOf int, inner ...Selector) Nested {
@@ -98,20 +132,20 @@ func checkedNewNested(t *testing.T, anyOf int, inner ...Selector) Nested {
 }
 
 func nestedTestData(t *testing.T) ([]process.Process, []Threshold, []Explicit, Nested) {
-	p1 := &process.TestProcess{ManualID: 0}
-	p2 := &process.TestProcess{ManualID: 1}
-	p3 := &process.TestProcess{ManualID: 2}
-	p4 := &process.TestProcess{ManualID: 3}
-	p5 := &process.TestProcess{ManualID: 4}
-	p6 := &process.TestProcess{ManualID: 5}
-	p7 := &process.TestProcess{ManualID: 6}
+	p0 := &process.TestProcess{ManualID: 0}
+	p1 := &process.TestProcess{ManualID: 1}
+	p2 := &process.TestProcess{ManualID: 2}
+	p3 := &process.TestProcess{ManualID: 3}
+	p4 := &process.TestProcess{ManualID: 4}
+	p5 := &process.TestProcess{ManualID: 5}
+	p6 := &process.TestProcess{ManualID: 6}
 
-	ps := []process.Process{p1, p2, p3, p4, p5, p6, p7}
+	ps := []process.Process{p0, p1, p2, p3, p4, p5, p6}
 
-	t1 := checkedNewThreshold(t, 2, p1, p2, p3)
-	e1 := NewExplicit(p4, p5)
-	e2 := NewExplicit(p6)
-	e3 := NewExplicit(p7)
+	t1 := checkedNewThreshold(t, 2, p0, p1, p2)
+	e1 := NewExplicit(p3, p4)
+	e2 := NewExplicit(p5)
+	e3 := NewExplicit(p6)
 
 	selector := checkedNewNested(t, 2, t1, e1, e2)
 

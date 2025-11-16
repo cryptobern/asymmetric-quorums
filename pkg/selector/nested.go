@@ -76,5 +76,52 @@ func (nested Nested) String() string {
 // The expansion of a nested selector is a set containing all subset of the
 // selector's inner selectors of cardinality `nested.anyOf`.
 func (nested Nested) Expand() set.Generic[Explicit] {
-	return NewExplicitSet()
+	// As a first step, expand all inner sets (potentially recursively), leading
+	// to a single set.Generic[set.Generic[Explicit]].
+	// As we'll require the actual processes, we'll extract the innermost
+	// explicit selector's processes, leading to a set.Generic[set.Generic[process.Set]].
+	flattenedInners := set.NewGeneric[set.Generic[process.Set]](set.GenericHasher[process.Set])
+
+	for _, inner := range nested.inner.Items() {
+		innerProcesses := set.NewGeneric(process.SetHasher)
+
+		innerAsExplicits := inner.Expand()
+		for _, explicit := range innerAsExplicits.Items() {
+			innerProcesses.Add(explicit.processes)
+		}
+
+		flattenedInners.Add(*innerProcesses)
+	}
+
+	fmt.Printf("After expansion: %s\n", flattenedInners)
+
+	outProcs := set.NewGeneric(process.SetHasher)
+	// OPTIMIZE consider handling 1-out-of specially, to not have to go via powerset iterator.
+
+	// Now iterate over all possible combinations of `nested.anyOf` of our inner
+	// (expanded) selectors.
+	flattenedInners.PowersetSubsetOfSizeIterator(
+		func(subset *set.Generic[set.Generic[process.Set]]) bool {
+
+			// Perform cartesian union over the combination...
+			cartesianUnion := process.SetCartesianUnion(subset.Items()...)
+
+			// ... and add the resulting process sets to the output set.
+			outProcs.InplaceUnion(&cartesianUnion)
+
+			// Consume all elements
+			return true
+		},
+		nested.anyOf,
+	)
+
+	// Lastly, convert the set of process sets to a set of explicit selectors, to
+	// conform with the interface.
+	out := NewExplicitSet()
+	for _, processSet := range outProcs.Items() {
+		// OPTIMIZE can be optimized away by having NewExplicitFromProcessSet method, if required
+		out.Add(NewExplicit(processSet.Items()...))
+	}
+
+	return out
 }
