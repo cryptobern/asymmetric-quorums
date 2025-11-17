@@ -1,8 +1,7 @@
 package system
 
 import (
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
@@ -16,12 +15,12 @@ import (
 // For a specific type of symmetric system which does support this, see
 // [ExplicitSymmetric] instead.
 type Symmetric struct {
-	FailproneSets set.Generic[failprone.Failprone]
+	FailproneSets set.Generic[selector.Selector]
 }
 
 // NewSymmetric initializes a new symmetric failprone system.
-func NewSymmetric(failproneSets ...failprone.Failprone) Symmetric {
-	sets := set.NewGeneric(failprone.Hasher, failproneSets...)
+func NewSymmetric(failproneSets ...selector.Selector) Symmetric {
+	sets := set.NewGeneric(selector.Hasher, failproneSets...)
 	return Symmetric{*sets}
 }
 
@@ -47,14 +46,15 @@ func (system *Symmetric) Equal(other *Symmetric) bool {
 
 // ToExplicit returns an equivalent explicit asymmetric failprone system.
 func (system *Symmetric) ToExplicit() ExplicitSymmetric {
-	explicitSets := explicit.NewSet()
+	explicitSets := selector.NewExplicitSet()
 
 	for _, set := range system.FailproneSets.Items() {
 		// Profiling showed that an in-place union here won't be beneficial,
 		// as the underlying hashmap then has to grow repeatedly, killing what
 		// performance is gained for having to allocate less memory.
-		explicitSets = explicitSets.Union(set.Expand())
+		tmp := set.Expand()
+		explicitSets = *explicitSets.Union(&tmp)
 	}
 
-	return NewExplicitSymmetricFromExplicitSet(*explicitSets)
+	return NewExplicitSymmetricFromExplicitSet(explicitSets)
 }

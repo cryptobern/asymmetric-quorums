@@ -6,10 +6,10 @@ import (
 	"os"
 	"strconv"
 
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
@@ -47,7 +47,7 @@ func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) sy
 			panic(fmt.Sprintf("Invalid process ID on top level of failprone system of test vectors: %s", processIDString))
 		}
 
-		failproneSets := make([]explicit.Explicit, 0)
+		failproneSets := make([]selector.Explicit, 0)
 		for _, jsonFailproneSet := range jsonSymmetricSystem {
 			processes := make([]process.Process, 0)
 
@@ -64,7 +64,7 @@ func (vector *Vector) NativeFailproneSystem(lookup parser.ProcessIdentityMap) sy
 				processes = append(processes, &proc)
 			}
 
-			failproneSets = append(failproneSets, explicit.New(processes...))
+			failproneSets = append(failproneSets, selector.NewExplicit(processes...))
 		}
 
 		out[process.ID(processID)] = system.NewExplicitSymmetric(failproneSets...)

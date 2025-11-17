@@ -7,13 +7,10 @@ import (
 	"hash"
 	"strconv"
 
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/quorum"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 	nativeSelector "gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
@@ -177,18 +174,19 @@ func (asymmetricSystem *AsymmetricSystem) ToNativeFailprone(lookup *ProcessIdent
 		if process.FailproneSystem.isEmpty {
 			// Process specifies a quorum system instead of a failprone system,
 			// so we'll construct the canonical failprone system.
-			expandedQuorum := process.QuorumSystem.ToNativeFailprone().Expand()
+			expandedQuorum := process.QuorumSystem.ToNative().Expand()
 
-			failproneSets := make([]nested.Expandable, 0, expandedQuorum.Size())
+			failproneSets := make([]selector.Selector, 0, expandedQuorum.Size())
 			for _, quorumSet := range expandedQuorum.Items() {
 				quorumProcesses := quorumSet.ProcessSet()
 
-				failproneProcesses := universe.Difference(quorumProcesses)
-				explicit := explicit.NewFromProcessSet(*failproneProcesses)
+				failproneProcesses := universe.Difference(&quorumProcesses)
+				explicit := selector.NewExplicitFromProcessSet(*failproneProcesses)
 				failproneSets = append(failproneSets, explicit)
 			}
 
-			nested, err := nested.New(1, failproneSets...)
+			// nested, err := nested.New(1, failproneSets...)
+			nested, err := selector.NewNested(1, failproneSets...)
 			if err != nil {
 				// Will only happen if anyOf > len(failproneSets) which must not be the case
 				panic(fmt.Sprintf("AsymmetricFailproneSystem.ToNative(): Error initializing nested selector: %v", err))
@@ -196,7 +194,7 @@ func (asymmetricSystem *AsymmetricSystem) ToNativeFailprone(lookup *ProcessIdent
 			symmetricFailproneSystem := system.NewSymmetric(nested)
 			out[process.PubKey.ID()] = symmetricFailproneSystem
 		} else {
-			native := process.FailproneSystem.ToNativeFailprone()
+			native := process.FailproneSystem.ToNative()
 			symmetricSystem := system.NewSymmetric(native)
 			out[process.PubKey.ID()] = symmetricSystem
 		}
@@ -288,20 +286,6 @@ func (selector *Selector) ToNative() nativeSelector.Selector {
 
 	panic(fmt.Sprintf(
 		"Selector.ToNative(): In invalid state %+v, is neither explicit nor threshold system.",
-		selector,
-	))
-}
-
-// ToNativeFailprone turns the parsed structure into a native failprone selector.
-func (selector *Selector) ToNativeFailprone() failprone.Failprone {
-	if selector.explicit != nil {
-		return selector.explicit.ToNativeFailprone()
-	} else if selector.threshold != nil {
-		return selector.threshold.ToNativeFailprone()
-	}
-
-	panic(fmt.Sprintf(
-		"Selector.ToNativeFailprone(): In invalid state %+v, is neither explicit nor threshold system.",
 		selector,
 	))
 }
@@ -509,56 +493,6 @@ func (selector *ThresholdSelector) ToNative() nativeSelector.Selector {
 	return &sel
 }
 
-// ToNativeFailprone turns the parsed structure into a native threshold selector type.
-func (selector *ThresholdSelector) ToNativeFailprone() failprone.Failprone {
-	if len(selector.OutOfThresholdSelectors) == 0 {
-		// If it's a threshold selector purely over processes, we'll return a single
-		// threshold selector, 'inlining' all the 1-out-of-1 explicit selectors.
-		processes := identitiesToProcesses(selector.OutOfProcesses)
-		sel, err := threshold.New(selector.Select, processes...)
-		if err != nil {
-			// threshold.New() returns an error only if anyOf exceeds the number of inner items.
-			// Due to the JSON schema we have at least one item, so this cannot happen.
-			panic(fmt.Sprintf(
-				"ThresholdSelector.ToNativeFailprone(): threshold.New() returned error %v. No inner items?\n\tInner state: %+v",
-				err, selector,
-			))
-		}
-
-		return sel
-	}
-
-	// Otherwise we return a nested threshold selector.
-	innerCount := len(selector.OutOfThresholdSelectors) + len(selector.OutOfProcesses)
-	inner := make([]nested.Expandable, 0, innerCount)
-
-	// First add all threshold selectors
-	for _, thresholdSelector := range selector.OutOfThresholdSelectors {
-		nativeThresholdSelector := thresholdSelector.ToNativeFailprone()
-		inner = append(inner, nativeThresholdSelector)
-	}
-
-	// And now all direct processes as single explicit selectors
-	for _, proc := range selector.OutOfProcesses {
-		// Mind loop variable scope as we use add a pointer to the slice.
-		procCopy := proc
-		inner = append(inner, explicit.New(&procCopy))
-	}
-
-	sel, err := nested.New(selector.Select, inner...)
-
-	if err != nil {
-		// nested.New() returns an error only if anyOf exceeds the number of inner items.
-		// Due to the JSON schema we have at least one item, so this cannot happen.
-		panic(fmt.Sprintf(
-			"ThresholdSelector.ToNativeFailprone(): nested.New() returned error %v. No inner items?\n\tInner state: %+v",
-			err, selector,
-		))
-	}
-
-	return sel
-}
-
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.
 func (selector *ThresholdSelector) AssignProcessIDs(lookup ProcessIdentityMap) {
 	// Assign process IDs of direct processes
@@ -623,38 +557,6 @@ func (selector *ExplicitSelector) ToNative() nativeSelector.Selector {
 
 	}
 	return &sel
-}
-
-// ToNativeFailprone turns the parsed structure into a native explicit selector type.
-//
-// May return either a single explicit.Explicit, or a 1-out-of-n nested.Nested
-// containing multiple explicit.Explicit depending on the number of sets.
-func (selector *ExplicitSelector) ToNativeFailprone() failprone.Failprone {
-	// If the selector contains a single process set only, we'll return an explicit selector.
-	if len(selector.ProcessSets) == 1 {
-		processes := identitiesToProcesses(selector.ProcessSets[0])
-		return explicit.New(processes...)
-	}
-
-	// Otherwise a 1-out-of-n nested selector containing explicit selectors.
-	explicits := make([]nested.Expandable, len(selector.ProcessSets))
-
-	for idx, identities := range selector.ProcessSets {
-		processes := identitiesToProcesses(identities)
-		explicits[idx] = explicit.New(processes...)
-	}
-
-	sel, err := nested.New(1, explicits...)
-	if err != nil {
-		// nested.New() returns an error only if anyOf exceeds the number of inner items.
-		// Due to the JSON schema we have at least one item, so this cannot happen.
-		panic(fmt.Sprintf(
-			"ExplicitSelector.ToNative(): nested.New() returned error %v. No inner items?\n\tInner state: %+v",
-			err, selector,
-		))
-
-	}
-	return sel
 }
 
 // AssignProcessIDs assigns numerical IDs to processes based on the supplied lookup table.

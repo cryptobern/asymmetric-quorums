@@ -6,10 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 )
@@ -113,10 +110,10 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			),
 			3: system.NewSymmetric(
 				checkedNested(t, 1,
-					explicit.New(p[1], p[4]),
-					explicit.New(p[1], p[5]),
-					explicit.New(p[2], p[4]),
-					explicit.New(p[2], p[5]),
+					selector.NewExplicit(p[1], p[4]),
+					selector.NewExplicit(p[1], p[5]),
+					selector.NewExplicit(p[2], p[4]),
+					selector.NewExplicit(p[2], p[5]),
 				),
 			),
 			4: system.NewSymmetric(
@@ -127,17 +124,17 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 			),
 			6: system.NewSymmetric(
 				checkedNested(t, 1,
-					explicit.New(p[2], p[3], p[5], p[7]),
-					explicit.New(p[2], p[3], p[4], p[7]),
-					explicit.New(p[1], p[3], p[5], p[7]),
-					explicit.New(p[1], p[3], p[4], p[7]),
+					selector.NewExplicit(p[2], p[3], p[5], p[7]),
+					selector.NewExplicit(p[2], p[3], p[4], p[7]),
+					selector.NewExplicit(p[1], p[3], p[5], p[7]),
+					selector.NewExplicit(p[1], p[3], p[4], p[7]),
 				),
 			),
 			7: system.NewSymmetric(
 				checkedNested(t, 1,
-					explicit.New(p[1], p[3], p[5], p[6], p[7]),
-					explicit.New(p[1], p[3], p[4], p[6], p[7]),
-					explicit.New(p[1], p[2], p[3], p[6], p[7]),
+					selector.NewExplicit(p[1], p[3], p[5], p[6], p[7]),
+					selector.NewExplicit(p[1], p[3], p[4], p[6], p[7]),
+					selector.NewExplicit(p[1], p[2], p[3], p[6], p[7]),
 				),
 			),
 		}
@@ -535,21 +532,21 @@ func TestThresholdSelectorToNative(t *testing.T) {
 
 	// Threshold selector over processes only
 	{
-		selector := ThresholdSelector{
+		sel := ThresholdSelector{
 			Select:         3,
 			OutOfProcesses: []Identity{p[0], p[1], p[2], p[3], p[4]},
 		}
 		expected := checkedThreshold(t, 3, &p[0], &p[1], &p[2], &p[3], &p[4])
 
-		native := selector.ToNativeFailprone()
-		assert.IsType(t, native, threshold.Threshold{})
-		nativeCast := native.(threshold.Threshold)
-		assert.True(t, expected.Equal(&nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
+		native := sel.ToNative()
+		assert.IsType(t, native, &selector.Threshold{})
+		nativeCast := native.(*selector.Threshold)
+		assert.True(t, expected.Equal(*nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 
 	// Nested threshold selectors
 	{
-		selector := ThresholdSelector{
+		sel := ThresholdSelector{
 			Select: 2,
 			OutOfThresholdSelectors: []ThresholdSelector{
 				{Select: 2, OutOfProcesses: []Identity{p[0], p[1], p[2]}},
@@ -563,15 +560,15 @@ func TestThresholdSelectorToNative(t *testing.T) {
 			checkedThreshold(t, 1, &p[6], &p[7]),
 		)
 
-		native := selector.ToNativeFailprone()
-		assert.IsType(t, native, &nested.Nested{})
-		nativeCast := native.(*nested.Nested)
-		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
+		native := sel.ToNative()
+		assert.IsType(t, native, &selector.Nested{})
+		nativeCast := native.(*selector.Nested)
+		assert.True(t, expected.Equal(*nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 
 	// Threshold selector over both nested and explicit processes
 	{
-		selector := ThresholdSelector{
+		sel := ThresholdSelector{
 			Select: 2,
 			OutOfThresholdSelectors: []ThresholdSelector{
 				{Select: 2, OutOfProcesses: []Identity{p[0], p[1], p[2]}},
@@ -582,15 +579,15 @@ func TestThresholdSelectorToNative(t *testing.T) {
 		expected := checkedNested(t, 2,
 			checkedThreshold(t, 2, &p[0], &p[1], &p[2]),
 			checkedThreshold(t, 2, &p[3], &p[4], &p[5]),
-			explicit.New(&p[2]),
-			explicit.New(&p[3]),
-			explicit.New(&p[5]),
+			selector.NewExplicit(&p[2]),
+			selector.NewExplicit(&p[3]),
+			selector.NewExplicit(&p[5]),
 		)
 
-		native := selector.ToNativeFailprone()
-		assert.IsType(t, native, &nested.Nested{})
-		nativeCast := native.(*nested.Nested)
-		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
+		native := sel.ToNative()
+		assert.IsType(t, native, &selector.Nested{})
+		nativeCast := native.(*selector.Nested)
+		assert.True(t, expected.Equal(*nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 }
 
@@ -602,7 +599,7 @@ func TestThresholdSelectorAssignProcessIDs(t *testing.T) {
 		{Identity: "3", id: 0},
 	}
 
-	selector := ThresholdSelector{
+	sel := ThresholdSelector{
 		Select:         3,
 		OutOfProcesses: []Identity{p[0], p[1]},
 		OutOfThresholdSelectors: []ThresholdSelector{
@@ -616,12 +613,12 @@ func TestThresholdSelectorAssignProcessIDs(t *testing.T) {
 		"2": 30,
 		"3": 40,
 	})
-	selector.AssignProcessIDs(lookup)
+	sel.AssignProcessIDs(lookup)
 
-	assert.Equal(t, process.ID(10), selector.OutOfProcesses[0].id)
-	assert.Equal(t, process.ID(20), selector.OutOfProcesses[1].id)
-	assert.Equal(t, process.ID(30), selector.OutOfThresholdSelectors[0].OutOfProcesses[0].id)
-	assert.Equal(t, process.ID(40), selector.OutOfThresholdSelectors[0].OutOfProcesses[1].id)
+	assert.Equal(t, process.ID(10), sel.OutOfProcesses[0].id)
+	assert.Equal(t, process.ID(20), sel.OutOfProcesses[1].id)
+	assert.Equal(t, process.ID(30), sel.OutOfThresholdSelectors[0].OutOfProcesses[0].id)
+	assert.Equal(t, process.ID(40), sel.OutOfThresholdSelectors[0].OutOfProcesses[1].id)
 }
 
 func TestExplicitSelectorUnmarshal(t *testing.T) {
@@ -681,7 +678,7 @@ func TestExplicitSelectorToNative(t *testing.T) {
 		}}
 		expl1 := selector.NewExplicit(&p1, &p2)
 		expl2 := selector.NewExplicit(&p3, &p4)
-		expected := checkedNestedNative(t, 1, &expl1, &expl2)
+		expected := checkedNested(t, 1, &expl1, &expl2)
 		_ = expected
 
 		native := sel.ToNative()
@@ -692,44 +689,6 @@ func TestExplicitSelectorToNative(t *testing.T) {
 		// Meaning selectors will need to become hashable...
 		// assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 		_ = nativeCast
-	}
-}
-
-func TestExplicitSelectorToNativeFailprone(t *testing.T) {
-	p1 := Identity{Identity: "1", id: 1}
-	p2 := Identity{Identity: "2", id: 2}
-	p3 := Identity{Identity: "3", id: 3}
-	p4 := Identity{Identity: "4", id: 4}
-
-	// Single process sets
-	{
-		selector := ExplicitSelector{ProcessSets: [][]Identity{
-			{p1, p2},
-		}}
-		expected := explicit.New(&p1, &p2)
-
-		native := selector.ToNativeFailprone()
-		assert.IsType(t, explicit.Explicit{}, native)
-		nativeCast := native.(explicit.Explicit)
-		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
-	}
-
-	// Multiple process sets
-	{
-		selector := ExplicitSelector{ProcessSets: [][]Identity{
-			{p1, p2},
-			{p3, p4},
-		}}
-		expected := checkedNested(t,
-			1,
-			explicit.New(&p1, &p2),
-			explicit.New(&p3, &p4),
-		)
-
-		native := selector.ToNativeFailprone()
-		assert.IsType(t, &nested.Nested{}, native)
-		nativeCast := native.(*nested.Nested)
-		assert.True(t, expected.Equal(nativeCast), "Expected %s to be equal to %s", expected, nativeCast)
 	}
 }
 
@@ -806,26 +765,18 @@ func idFromString(s string) Identity {
 	return Identity{Identity: s}
 }
 
-func checkedThreshold(t *testing.T, anyOf int, processes ...process.Process) threshold.Threshold {
-	quorum, err := threshold.New(anyOf, processes...)
+func checkedThreshold(t *testing.T, anyOf int, processes ...process.Process) selector.Threshold {
+	quorum, err := selector.NewThreshold(anyOf, processes...)
 	if err != nil {
 		assert.FailNow(t, "Unable to instantiate threhsold selector: %v", err)
 	}
 	return quorum
 }
 
-func checkedNestedNative(t *testing.T, anyOf int, inner ...selector.Selector) *selector.Nested {
+func checkedNested(t *testing.T, anyOf int, inner ...selector.Selector) *selector.Nested {
 	out, err := selector.NewNested(anyOf, inner...)
 	if err != nil {
 		assert.FailNow(t, "Unable to instantiate nested selector: %v", err)
 	}
 	return &out
-}
-
-func checkedNested(t *testing.T, anyOf int, inner ...nested.Expandable) *nested.Nested {
-	out, err := nested.New(anyOf, inner...)
-	if err != nil {
-		assert.FailNow(t, "Unable to instantiate nested selector: %v", err)
-	}
-	return out
 }

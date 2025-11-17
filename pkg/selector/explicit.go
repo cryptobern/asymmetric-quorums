@@ -19,15 +19,27 @@ type Explicit struct {
 	processes process.Set
 }
 
-// NewExplicit creates a new explicit selector.
+// NewExplicit creates a new explicit selector from a set of processes.
 func NewExplicit(processes ...process.Process) Explicit {
 	return Explicit{*process.NewFrozenSet(processes...)}
+}
+
+// NewExplicitFromProcessSet creates a new explicit selector from an existing
+// process set.
+func NewExplicitFromProcessSet(set process.Set) Explicit {
+	return Explicit{set}
 }
 
 // IsSatisfied returns true if the input set is a superset of the required
 // processes.
 func (explicit Explicit) IsSatisfied(processes process.Set) bool {
 	return explicit.processes.IsSubsetOf(&processes)
+}
+
+// ProcessSet returns a copy of the set of processes underlying the explicit
+// selectors.
+func (explicit Explicit) ProcessSet() process.Set {
+	return *explicit.processes.Clone()
 }
 
 // Equal compares two explicit selectors for equality.

@@ -40,9 +40,9 @@ func analyze(sys system.ExplicitAsymmetric, idMap parser.ProcessIdentityMap) {
 			setCount++
 
 			failproneSet := it.Value().ProcessSet()
-			allFailproneSets.Add(*failproneSet)
+			allFailproneSets.Add(failproneSet)
 
-			localUniverse.InplaceUnion(failproneSet)
+			localUniverse.InplaceUnion(&failproneSet)
 			size := failproneSet.Size()
 			sizes = append(sizes, size)
 			totalProcs += size

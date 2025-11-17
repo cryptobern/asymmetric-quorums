@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 )
 
 func TestExplicitCanHandle(t *testing.T) {
@@ -34,7 +34,7 @@ func TestExplicitString(t *testing.T) {
 	assert.Regexp(t, "^ExplicitSymmetric\\{Explicit.*Explicit.*\\}$", system.String())
 }
 
-func explicitData() ([]process.Process, []explicit.Explicit, ExplicitSymmetric) {
+func explicitData() ([]process.Process, []selector.Explicit, ExplicitSymmetric) {
 	procs := []process.Process{
 		&process.TestProcess{ManualID: 0},
 		&process.TestProcess{ManualID: 1},
@@ -45,9 +45,9 @@ func explicitData() ([]process.Process, []explicit.Explicit, ExplicitSymmetric) 
 		&process.TestProcess{ManualID: 6},
 	}
 
-	sets := []explicit.Explicit{
-		explicit.New(procs[0], procs[1], procs[2]),
-		explicit.New(procs[3], procs[4], procs[5]),
+	sets := []selector.Explicit{
+		selector.NewExplicit(procs[0], procs[1], procs[2]),
+		selector.NewExplicit(procs[3], procs[4], procs[5]),
 	}
 
 	system := NewExplicitSymmetric(sets...)

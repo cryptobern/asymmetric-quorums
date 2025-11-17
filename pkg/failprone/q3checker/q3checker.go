@@ -4,9 +4,9 @@ package q3checker
 import (
 	"log"
 
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/set"
 )
 
@@ -22,9 +22,12 @@ func Check(universe process.Set, failprone system.ExplicitSymmetric) bool {
 			f3Iter := failprone.FailproneSets.Iterator()
 			for f3Iter.Next() {
 				union := process.NewSet()
-				union.InplaceUnion(f1Iter.Value().ProcessSet())
-				union.InplaceUnion(f2Iter.Value().ProcessSet())
-				union.InplaceUnion(f3Iter.Value().ProcessSet())
+				f1Procs := f1Iter.Value().ProcessSet()
+				f2Procs := f2Iter.Value().ProcessSet()
+				f3Procs := f3Iter.Value().ProcessSet()
+				union.InplaceUnion(&f1Procs)
+				union.InplaceUnion(&f2Procs)
+				union.InplaceUnion(&f3Procs)
 
 				if union.IsEqual(&universe) {
 					return false
@@ -46,10 +49,10 @@ func CheckAllPossibleFailproneSets(universe process.Set) {
 	largest := 0
 
 	processor := func(subset *set.Generic[process.Set], _ uint) bool {
-		explicitSets := make([]explicit.Explicit, 0, subset.Size())
+		explicitSets := make([]selector.Explicit, 0, subset.Size())
 		setIt := subset.Iterator()
 		for setIt.Next() {
-			explicitSets = append(explicitSets, explicit.NewFromProcessSet(setIt.Value()))
+			explicitSets = append(explicitSets, selector.NewExplicitFromProcessSet(setIt.Value()))
 		}
 
 		failproneSystem := system.NewExplicitSymmetric(explicitSets...)

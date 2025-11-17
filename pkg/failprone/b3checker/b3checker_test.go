@@ -5,25 +5,23 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/threshold"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/nested"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/parser"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/testdata"
 )
 
-func newNested(t *testing.T, anyOf int, inner ...nested.Expandable) *nested.Nested {
-	nested, err := nested.New(anyOf, inner...)
+func newNested(t *testing.T, anyOf int, inner ...selector.Selector) selector.Nested {
+	nested, err := selector.NewNested(anyOf, inner...)
 	assert.NoError(t, err)
 	return nested
 }
 
-func newThreshold(t *testing.T, anyOf int, processes ...process.Process) *threshold.Threshold {
-	thres, err := threshold.New(anyOf, processes...)
+func newThreshold(t *testing.T, anyOf int, processes ...process.Process) selector.Threshold {
+	thres, err := selector.NewThreshold(anyOf, processes...)
 	assert.NoError(t, err)
-	return &thres
+	return thres
 }
 
 func TestCheck(t *testing.T) {
@@ -106,7 +104,7 @@ func ct19Example1(t *testing.T) (process.Set, system.ExplicitAsymmetric) {
 	f2 := newThreshold(t, 1, p[1], p[3], p[4], p[5]).Expand()
 	f3 := newNested(t, 1, newThreshold(t, 1, p[1], p[2]), newThreshold(t, 1, p[4], p[5])).Expand()
 	f4 := newThreshold(t, 1, p[1], p[2], p[3], p[5]).Expand()
-	f5 := explicit.New(p[2], p[4])
+	f5 := selector.NewExplicit(p[2], p[4])
 
 	asymmetricSystem := system.ExplicitAsymmetric{
 		process.ID(1): system.NewExplicitSymmetric(f1.Items()...),
@@ -126,12 +124,12 @@ func ct19Example2(t *testing.T) (process.Set, system.ExplicitAsymmetric) {
 	p := processes(7)
 
 	// F_B from CT19, p14
-	f1 := newNested(t, 2, newThreshold(t, 2, p[2], p[4], p[5]), explicit.New(p[6])).Expand()
-	f2 := newNested(t, 2, newThreshold(t, 2, p[3], p[4], p[5]), explicit.New(p[6])).Expand()
-	f3 := newNested(t, 2, newThreshold(t, 2, p[1], p[4], p[5]), explicit.New(p[6])).Expand()
-	f4 := newNested(t, 2, newThreshold(t, 1, p[1], p[2], p[3], p[5]), explicit.New(p[6])).Expand()
-	f5 := newNested(t, 2, newThreshold(t, 1, p[1], p[2], p[3], p[4]), explicit.New(p[6])).Expand()
-	f6 := newNested(t, 2, newThreshold(t, 1, p[2], p[3], p[4], p[5]), explicit.New(p[1])).Expand()
+	f1 := newNested(t, 2, newThreshold(t, 2, p[2], p[4], p[5]), selector.NewExplicit(p[6])).Expand()
+	f2 := newNested(t, 2, newThreshold(t, 2, p[3], p[4], p[5]), selector.NewExplicit(p[6])).Expand()
+	f3 := newNested(t, 2, newThreshold(t, 2, p[1], p[4], p[5]), selector.NewExplicit(p[6])).Expand()
+	f4 := newNested(t, 2, newThreshold(t, 1, p[1], p[2], p[3], p[5]), selector.NewExplicit(p[6])).Expand()
+	f5 := newNested(t, 2, newThreshold(t, 1, p[1], p[2], p[3], p[4]), selector.NewExplicit(p[6])).Expand()
+	f6 := newNested(t, 2, newThreshold(t, 1, p[2], p[3], p[4], p[5]), selector.NewExplicit(p[1])).Expand()
 
 	asymmetricSystem := system.ExplicitAsymmetric{
 		process.ID(1): system.NewExplicitSymmetric(f1.Items()...),

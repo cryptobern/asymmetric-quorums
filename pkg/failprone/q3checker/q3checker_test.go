@@ -4,18 +4,18 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 )
 
 func TestCheck(t *testing.T) {
 	p := processes(5)
 	universe := *process.NewFrozenSet(p...)
-	f1 := explicit.New(p[0], p[1])
-	f2 := explicit.New(p[1], p[2], p[3])
+	f1 := selector.NewExplicit(p[0], p[1])
+	f2 := selector.NewExplicit(p[1], p[2], p[3])
 
-	failproneSystem := system.NewExplicitSymmetricFromExplicitSet(*explicit.NewSet(f1, f2))
+	failproneSystem := system.NewExplicitSymmetricFromExplicitSet(selector.NewExplicitSet(f1, f2))
 
 	assert.True(t, Check(universe, failproneSystem))
 }

@@ -2,9 +2,9 @@
 package b3checker
 
 import (
-	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/explicit"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/failprone/system"
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/selector"
 )
 
 // B3Violation represents a violation of the B3 condition.
@@ -54,7 +54,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 	// system, so we can report on it in case of a violation.
 	asymmetricSystemProcessIDs := make([]process.ID, 0, len(asymmetricSystem))
 
-	asymmetricSystemFailproneSets := make([][]explicit.Explicit, 0, len(asymmetricSystem))
+	asymmetricSystemFailproneSets := make([][]selector.Explicit, 0, len(asymmetricSystem))
 	for id, system := range asymmetricSystem {
 		asymmetricSystemFailproneSets = append(asymmetricSystemFailproneSets, system.FailproneSets.Items())
 		asymmetricSystemProcessIDs = append(asymmetricSystemProcessIDs, id)
@@ -79,8 +79,8 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 					// Consider all possible unions of one failprone set of
 					// systemA and one set of systemB
 					union.Wipe()
-					union.InplaceUnion(setAUnion)
-					union.InplaceUnion(setBUnion)
+					union.InplaceUnion(&setAUnion)
+					union.InplaceUnion(&setBUnion)
 
 					// Calculate the set of processes which is needed to
 					// completely span the universe in conjunction with the
@@ -93,7 +93,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 					// the difference.
 					for _, explicitAIntersection := range systemAFailproneSets {
 						setAIntersection := explicitAIntersection.ProcessSet()
-						if !difference.IsSubsetOf(setAIntersection) {
+						if !difference.IsSubsetOf(&setAIntersection) {
 							// If setA already doesn't cover the difference then
 							// there is no need to check further
 							continue
@@ -101,12 +101,12 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 
 						for _, explicitBIntersection := range systemBFailproneSets {
 							setBIntersection := explicitBIntersection.ProcessSet()
-							if difference.IsSubsetOf(setBIntersection) {
+							if difference.IsSubsetOf(&setBIntersection) {
 								violation := B3Violation{
 									ProcessOne:       asymmetricSystemProcessIDs[i],
 									ProcessTwo:       asymmetricSystemProcessIDs[j],
-									UnionSets:        []*process.Set{setAUnion, setBUnion},
-									IntersectionSets: []*process.Set{setAIntersection, setBIntersection},
+									UnionSets:        []*process.Set{&setAUnion, &setBUnion},
+									IntersectionSets: []*process.Set{&setAIntersection, &setBIntersection},
 								}
 								// fmt.Printf("Following sets of processes %d and %d cover the universe:\n\tUnion of %s and %s\n\tIntersection of %s and %s\n", i, j, setAUnion, setBUnion, setAIntersection, setBIntersection)
 								// Intersection of setA and setB covers the difference
