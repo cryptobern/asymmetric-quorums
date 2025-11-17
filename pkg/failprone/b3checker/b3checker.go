@@ -71,16 +71,16 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 			// Importantly, here we do need to check all n^2 combinations, as systemAFailproneSets and
 			// systemBFailproneSets are two different sets.
 			for _, explicitAUnion := range systemAFailproneSets {
-				setAUnion := explicitAUnion.ProcessSet()
+				setAUnion := explicitAUnion.ProcessSetRef()
 
 				for _, explicitBUnion := range systemBFailproneSets {
-					setBUnion := explicitBUnion.ProcessSet()
+					setBUnion := explicitBUnion.ProcessSetRef()
 
 					// Consider all possible unions of one failprone set of
 					// systemA and one set of systemB
 					union.Wipe()
-					union.InplaceUnion(&setAUnion)
-					union.InplaceUnion(&setBUnion)
+					union.InplaceUnion(setAUnion)
+					union.InplaceUnion(setBUnion)
 
 					// Calculate the set of processes which is needed to
 					// completely span the universe in conjunction with the
@@ -92,21 +92,23 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 					// See if there is a set in both symmetric systems which covers
 					// the difference.
 					for _, explicitAIntersection := range systemAFailproneSets {
-						setAIntersection := explicitAIntersection.ProcessSet()
-						if !difference.IsSubsetOf(&setAIntersection) {
+						setAIntersection := explicitAIntersection.ProcessSetRef()
+						if !difference.IsSubsetOf(setAIntersection) {
 							// If setA already doesn't cover the difference then
 							// there is no need to check further
 							continue
 						}
 
 						for _, explicitBIntersection := range systemBFailproneSets {
-							setBIntersection := explicitBIntersection.ProcessSet()
-							if difference.IsSubsetOf(&setBIntersection) {
+							setBIntersection := explicitBIntersection.ProcessSetRef()
+							if difference.IsSubsetOf(setBIntersection) {
+								// This is a struct which leaves our function, so we'll clone
+								// the bitmaps we used, rather than leaking their pointers.
 								violation := B3Violation{
 									ProcessOne:       asymmetricSystemProcessIDs[i],
 									ProcessTwo:       asymmetricSystemProcessIDs[j],
-									UnionSets:        []*process.Set{&setAUnion, &setBUnion},
-									IntersectionSets: []*process.Set{&setAIntersection, &setBIntersection},
+									UnionSets:        []*process.Set{setAUnion.Clone(), setBUnion.Clone()},
+									IntersectionSets: []*process.Set{setAIntersection.Clone(), setBIntersection.Clone()},
 								}
 								// fmt.Printf("Following sets of processes %d and %d cover the universe:\n\tUnion of %s and %s\n\tIntersection of %s and %s\n", i, j, setAUnion, setBUnion, setAIntersection, setBIntersection)
 								// Intersection of setA and setB covers the difference

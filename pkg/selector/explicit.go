@@ -42,6 +42,15 @@ func (explicit Explicit) ProcessSet() process.Set {
 	return *explicit.processes.Clone()
 }
 
+// ProcessSetRef returns a **pointer** to the set of processes underlying the
+// explicit selectors.
+//
+// This must be treated as read-only access. If any changes are made to this
+// set, no guarantees are made as to the selector's correct operations.
+func (explicit Explicit) ProcessSetRef() *process.Set {
+	return &explicit.processes
+}
+
 // Equal compares two explicit selectors for equality.
 //
 // Two selectors are equal if they contain the same set of processes.
