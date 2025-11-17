@@ -94,31 +94,41 @@ func (nested Nested) Expand() set.Generic[Explicit] {
 	}
 
 	outProcs := set.NewGeneric(process.SetHasher)
-	// OPTIMIZE consider handling 1-out-of specially, to not have to go via powerset iterator.
 
-	// Now iterate over all possible combinations of `nested.anyOf` of our inner
-	// (expanded) selectors.
-	flattenedInners.PowersetSubsetOfSizeIterator(
-		func(subset *set.Generic[set.Generic[process.Set]]) bool {
+	// The case of 1-out-of-n selectors is very common in e.g. the top level of
+	// Stellar's quorum system specifications.
+	// Handling these directly, rather than via PowersetSubsetOfSizeIterator:
+	// - Speeds up processing of these systems a fair bit
+	// - Prevents running into issues with sets of cardinality greater than 64,
+	//   for which PowersetSubsetOfSizeIterator is not yet supported.
+	if nested.anyOf == 1 {
+		for _, inner := range flattenedInners.Items() {
+			outProcs.InplaceUnion(&inner)
+		}
+	} else {
+		// Now iterate over all possible combinations of `nested.anyOf` of our inner
+		// (expanded) selectors.
+		flattenedInners.PowersetSubsetOfSizeIterator(
+			func(subset *set.Generic[set.Generic[process.Set]]) bool {
 
-			// Perform cartesian union over the combination...
-			cartesianUnion := process.SetCartesianUnion(subset.Items()...)
+				// Perform cartesian union over the combination...
+				cartesianUnion := process.SetCartesianUnion(subset.Items()...)
 
-			// ... and add the resulting process sets to the output set.
-			outProcs.InplaceUnion(&cartesianUnion)
+				// ... and add the resulting process sets to the output set.
+				outProcs.InplaceUnion(&cartesianUnion)
 
-			// Consume all elements
-			return true
-		},
-		nested.anyOf,
-	)
+				// Consume all elements
+				return true
+			},
+			nested.anyOf,
+		)
+	}
 
 	// Lastly, convert the set of process sets to a set of explicit selectors, to
 	// conform with the interface.
 	out := NewExplicitSet()
 	for _, processSet := range outProcs.Items() {
-		// OPTIMIZE can be optimized away by having NewExplicitFromProcessSet method, if required
-		out.Add(NewExplicit(processSet.Items()...))
+		out.Add(NewExplicitFromProcessSet(processSet))
 	}
 
 	return out
