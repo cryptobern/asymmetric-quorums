@@ -93,8 +93,6 @@ func (nested Nested) Expand() set.Generic[Explicit] {
 		flattenedInners.Add(*innerProcesses)
 	}
 
-	fmt.Printf("After expansion: %s\n", flattenedInners)
-
 	outProcs := set.NewGeneric(process.SetHasher)
 	// OPTIMIZE consider handling 1-out-of specially, to not have to go via powerset iterator.
 
