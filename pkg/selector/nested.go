@@ -11,6 +11,14 @@ import (
 
 // Nested is a predicate which enforces that a minimum number of nested
 // predicates hold.
+//
+// TODO As it's implemented currently, a nested selector cannot contain the
+// same selector multiple times. However, the actual formalism we use /can/ do
+// so.
+// Either move to a slice (should not make a big difference, except for
+// .Equals() which becomes more expensive), or start doing fancy things where,
+// if a `k-out-of-n` selector already exists, we turn it into a `2k-out-of-n`
+// selector.
 type Nested struct {
 	anyOf int
 	inner Set
@@ -29,6 +37,10 @@ func NewNested(anyOf int, inner ...Selector) (Nested, error) {
 
 // IsSatisfied returns true if at least anyOf of its inner predicates are
 // satisfied by the input set.
+//
+// This is a notion commonly encountered in e.g. quorum systems, where one
+// wants to know whether a set of processes satisfies the predicate making it a
+// quorum.
 func (nested Nested) IsSatisfied(processes process.Set) bool {
 	satisfied := 0
 
