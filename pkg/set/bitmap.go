@@ -445,6 +445,50 @@ func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) boo
 	}
 }
 
+// PowersetSubsetOfSizeIterator64 generates the subset of the powerset of `set`
+// such that each element has the requested cardinality.
+//
+// This is an optimized version of [PowersetSubsetOfSizeIterator] which only
+// works as long as the set contains at most 64 items. An error is returned if
+// this is not the case.
+//
+// See [PowersetIterator] for more details.
+func (set *Bitmap) PowersetSubsetOfSizeIterator64(process func(subset *Bitmap) bool, sizeFilter int) error {
+	items := set.Items()
+
+	if len(items) > 64 {
+		return fmt.Errorf("PowersetSubsetOfSizeIterator64 only works as long as the set has at most 64 items, but this one had %d", len(items))
+	}
+
+	upto := uint64(1) << len(items)
+
+	selectorIterator, err := NewPermutationIterator64(sizeFilter)
+	if err != nil {
+		return err
+	}
+	// While there's a next element, and it is < upto
+	for selectorIterator.Next() && (*selectorIterator.Value() < upto) {
+		subset := NewBitmapWithCapacity(uint64(sizeFilter))
+		selector := *selectorIterator.Value()
+
+		mask := uint64(1)
+		for _, item := range items {
+			if selector&mask != 0 {
+				subset.Add(item)
+			}
+
+			mask = mask << 1
+		}
+
+		cont := process(subset)
+		if !cont {
+			return nil
+		}
+	}
+
+	return nil
+}
+
 // Capacity returns the largest integer the bitmap can accommodate.
 func (set *Bitmap) Capacity() uint64 {
 	return uint64(len(set.bitmaps))*64 - 1

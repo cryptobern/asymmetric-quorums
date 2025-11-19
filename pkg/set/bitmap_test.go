@@ -486,6 +486,48 @@ func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
 	}
 }
 
+func TestBitmapPowersetSubsetOfSizeIterator64(t *testing.T) {
+	// Less than 64 items
+	{
+		set := NewBitmap(1, 2, 8, 128)
+		sizeFilter := 3
+		expected := []Bitmap{
+			*NewBitmap(1, 2, 8),
+			*NewBitmap(1, 2, 128),
+			*NewBitmap(1, 8, 128),
+			*NewBitmap(2, 8, 128),
+		}
+
+		out := make([]Bitmap, 0)
+		// Collect all values
+		collector := func(subset *Bitmap) bool {
+			out = append(out, *subset)
+			return true
+		}
+		err := set.PowersetSubsetOfSizeIterator64(collector, sizeFilter)
+		assert.NoError(t, err)
+
+		checkSlicesOfBitmapsAreEqual(t, expected, out)
+	}
+
+	// More than 64 items
+	{
+		set := NewBitmap()
+		for i := range 65 {
+			set.Add(uint64(i))
+		}
+		sizeFilter := 3
+
+		count := 0
+		counter := func(_ *Bitmap) bool {
+			count++
+			return true
+		}
+		err := set.PowersetSubsetOfSizeIterator64(counter, sizeFilter)
+		assert.Error(t, err)
+	}
+}
+
 func TestBitmapGrow(t *testing.T) {
 	set := NewBitmap()
 	assert.Len(t, set.bitmaps, 1)
@@ -684,7 +726,7 @@ func BenchmarkBitmapIsSubsetOf(b *testing.B) {
 	}
 }
 
-func BenchmarkBitmapPowersetSubsetOfSizeIterator(b *testing.B) {
+func BenchmarkBitmapPowersetSubsetOfSizeIterator64(b *testing.B) {
 	// We stick with a number of processes which fit into a single uint64
 	set := NewBitmap()
 	for i := range 32 {
@@ -702,7 +744,8 @@ func BenchmarkBitmapPowersetSubsetOfSizeIterator(b *testing.B) {
 			return true
 		}
 
-		set.PowersetSubsetOfSizeIterator(processor, subsetSize)
+		err := set.PowersetSubsetOfSizeIterator64(processor, subsetSize)
+		assert.NoError(b, err)
 	}
 }
 
