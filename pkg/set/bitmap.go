@@ -594,8 +594,8 @@ func (it *PermutationIterator) Next() bool {
 
 	it.tNotNeg.Neg(it.tNot) // -^t
 
-	it.tmp.Set(it.tNot).And(it.tmp, it.tNotNeg).Sub(it.tmp, one) // (^t & -^t) - 1
-	it.tmp.Rsh(it.tmp, trailingZeroCount+1)                      // ((^t & -^t) - 1) >> (trailingZeroCount + 1)
+	it.tmp.And(it.tNot, it.tNotNeg).Sub(it.tmp, one) // (^t & -^t) - 1
+	it.tmp.Rsh(it.tmp, trailingZeroCount+1)          // ((^t & -^t) - 1) >> (trailingZeroCount + 1)
 
 	it.w.Or(it.w, it.tmp) // w = (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
 

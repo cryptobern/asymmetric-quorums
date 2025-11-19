@@ -687,14 +687,12 @@ func BenchmarkBitmapIsSubsetOf(b *testing.B) {
 func BenchmarkBitmapPowersetSubsetOfSizeIterator(b *testing.B) {
 	// We stick with a number of processes which fit into a single uint64
 	set := NewBitmap()
-	for i := 0; i < 64; i++ {
-		if i%2 == 0 {
-			set.Add(uint64(i))
-		}
+	for i := range 32 {
+		set.Add(uint64(i * 2))
 	}
 
 	// The set contains 32 items, we care about those subsets
-	// containing 6, of which there are about 2^{20}
+	// containing 6, of which there are about 2^{20} ~= 900k.
 	subsetSize := 6
 
 	b.ResetTimer()
