@@ -657,7 +657,7 @@ func (it *PermutationIterator) Value() *big.Int {
 // performance.
 type PermutationIterator64 struct {
 	initial uint64
-	current *uint64
+	current uint64
 }
 
 // NewPermutationIterator64 returns a new instance of PermutationIterator64 for
@@ -688,12 +688,12 @@ func NewPermutationIterator64(numberOfOneBits int) (PermutationIterator64, error
 //
 // The returned value is always `true`.
 func (it *PermutationIterator64) Next() bool {
-	if it.current == nil {
-		it.current = &it.initial
+	if it.current == 0 {
+		it.current = it.initial
 		return true
 	}
 
-	v := *it.current
+	v := it.current
 
 	// t is now v, with all of v's leading zeroes set to 1
 	t := v | (v - 1)
@@ -701,13 +701,16 @@ func (it *PermutationIterator64) Next() bool {
 	trailingZeroCount := uint64(bits.TrailingZeros64(v))
 	w := (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
 
-	it.current = &w
+	it.current = w
 
 	return true
 }
 
 // Value returns the current value of the iterator.
 func (it *PermutationIterator64) Value() *uint64 {
-	return it.current
+	if it.current == 0 {
+		return nil
+	}
+	return &it.current
 
 }
