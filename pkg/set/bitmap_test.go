@@ -469,7 +469,7 @@ func TestBitmapPowersetSubsetOfSizeIterator(t *testing.T) {
 	// More than 64 items
 	{
 		set := NewBitmap()
-		for i := 0; i < 128; i++ {
+		for i := range 128 {
 			set.Add(uint64(i))
 		}
 		sizeFilter := 3
@@ -712,7 +712,7 @@ func bitmapSetOfSize(size uint64, upper uint64) *Bitmap {
 	// Might result in a slightly smaller set due to collisions,
 	// but fairly unlikely on a 64 bit platform with 'normal' set
 	// sizes.
-	for i := uint64(0); i < size; i++ {
+	for range size {
 		set.Add(uint64(rand.Intn(int(upper))))
 	}
 
@@ -742,7 +742,6 @@ func checkSlicesOfBitmapsAreEqual(t *testing.T, expected []Bitmap, other []Bitma
 }
 
 func TestNewPermutationIterator(t *testing.T) {
-
 	it := NewPermutationIterator(1)
 	expected := big.NewInt(1)
 	assert.Equal(t, 0, it.initial.Cmp(expected))
@@ -770,7 +769,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 		it := NewPermutationIterator(1)
 		expected := big.NewInt(1)
 
-		for i := 0; i < 256; i++ {
+		for range 256 {
 			assert.True(t, it.Next())
 			assert.Equal(t, 0, it.Value().Cmp(expected))
 			expected.Lsh(expected, 1)
@@ -799,7 +798,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 			0b101100,
 			0b110001,
 		}
-		for i := 0; i < len(expected); i++ {
+		for i := range expected {
 			assert.True(t, it.Next())
 			assert.Equal(t, 0, it.Value().Cmp(big.NewInt(expected[i])))
 		}
@@ -809,7 +808,7 @@ func TestPermutationIteratorNext(t *testing.T) {
 	{
 		// 2^63 - 1
 		it := NewPermutationIterator(63)
-		for i := 0; i < 64; i++ {
+		for i := range 64 {
 			assert.True(t, it.Next())
 
 			expected := big.NewInt(1)
@@ -823,4 +822,104 @@ func TestPermutationIteratorNext(t *testing.T) {
 			assert.Equal(t, 0, it.Value().Cmp(expected))
 		}
 	}
+}
+
+func TestNewPermutationIterator64(t *testing.T) {
+	// Happy case
+	{
+		it, err := NewPermutationIterator64(1)
+		assert.NoError(t, err)
+		assert.Equal(t, uint64(1), it.initial)
+
+		it, err = NewPermutationIterator64(3)
+		assert.NoError(t, err)
+		assert.Equal(t, uint64(1+2+4), it.initial)
+
+		it, err = NewPermutationIterator64(5)
+		assert.NoError(t, err)
+		assert.Equal(t, uint64(1+2+4+8+16), it.initial)
+
+		it, err = NewPermutationIterator64(10)
+		assert.NoError(t, err)
+		assert.Equal(t, uint64(1+2+4+8+16+32+64+128+256+512), it.initial)
+	}
+
+	// Error case
+	{
+		_, err := NewPermutationIterator64(65)
+		assert.Error(t, err)
+
+		_, err = NewPermutationIterator64(-5)
+		assert.Error(t, err)
+
+		_, err = NewPermutationIterator64(0)
+		assert.Error(t, err)
+	}
+}
+
+func TestPermutationIterator64Next(t *testing.T) {
+	// Starting with 0b0...01
+	{
+		it, err := NewPermutationIterator64(1)
+		assert.NoError(t, err)
+		expected := uint64(1)
+
+		for range 64 {
+			assert.True(t, it.Next())
+			assert.Equal(t, expected, *it.Value())
+			expected = expected << 1
+		}
+	}
+
+	// Starting with 0b0...0111
+	{
+		it, err := NewPermutationIterator64(3)
+		assert.NoError(t, err)
+		expected := []uint64{
+			0b000111,
+			0b001011,
+			0b001101,
+			0b001110,
+			0b010011,
+			0b010101,
+			0b010110,
+			0b011001,
+			0b011010,
+			0b011100,
+			0b100011,
+			0b100101,
+			0b100110,
+			0b101001,
+			0b101010,
+			0b101100,
+			0b110001,
+		}
+		for i := range expected {
+			assert.True(t, it.Next())
+			assert.Equal(t, expected[i], *it.Value())
+		}
+	}
+
+	// Starting with 0b01...1
+	{
+		// 2^63 - 1
+		it, err := NewPermutationIterator64(63)
+		assert.NoError(t, err)
+		for i := range 64 {
+			assert.True(t, it.Next())
+
+			expected := ^uint64(0)                    // 2^64 - 1
+			difference := (uint64(1) << (64 - i - 1)) // 2^{64 - i - 1}
+			expected -= difference
+
+			assert.Equal(t, expected, *it.Value())
+		}
+	}
+}
+
+func TestPermutationIterator64Value(t *testing.T) {
+	// Initial `.Value()` should be `nil`.
+	it, err := NewPermutationIterator64(3)
+	assert.NoError(t, err)
+	assert.Nil(t, it.Value())
 }

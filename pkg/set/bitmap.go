@@ -604,3 +604,66 @@ func (it *PermutationIterator) Next() bool {
 func (it *PermutationIterator) Value() *big.Int {
 	return it.current
 }
+
+// PermutationIterator64 iterates over the permutations of a bit sequence in
+// lexicographic order.
+//
+// This is a special case of [PerformanceIterator], which only supports
+// iterating on bit sequences of length 64, but with significantly improved
+// performance.
+type PermutationIterator64 struct {
+	initial uint64
+	current *uint64
+}
+
+// NewPermutationIterator64 returns a new instance of PermutationIterator64 for
+// iterating over all bit sequences with `numberOfOneBits` of bits of value one.
+//
+// Returns an error if `numberOfOneBits` is below 1 or exceeds 64.
+func NewPermutationIterator64(numberOfOneBits int) (PermutationIterator64, error) {
+	if numberOfOneBits > 64 || numberOfOneBits < 1 {
+		return PermutationIterator64{}, fmt.Errorf("numberOfOneBits must be between 1 and 64, got %d", numberOfOneBits)
+	}
+
+	selector := uint64(1)
+	for range numberOfOneBits - 1 {
+		selector = (selector << 1) | 1
+	}
+
+	// Selector is now all zeroes, except for the `numberOfOneBits`
+	// least-significant bits which are set to one.
+
+	return PermutationIterator64{
+		initial: selector,
+	}, nil
+}
+
+// Next advances the iterator.
+//
+// After calling this method, the new value can be accessed using [Value].
+//
+// The returned value is always `true`.
+func (it *PermutationIterator64) Next() bool {
+	if it.current == nil {
+		it.current = &it.initial
+		return true
+	}
+
+	v := *it.current
+
+	// t is now v, with all of v's leading zeroes set to 1
+	t := v | (v - 1)
+
+	trailingZeroCount := uint64(bits.TrailingZeros64(v))
+	w := (t + 1) | (((^t & -^t) - 1) >> (trailingZeroCount + 1))
+
+	it.current = &w
+
+	return true
+}
+
+// Value returns the current value of the iterator.
+func (it *PermutationIterator64) Value() *uint64 {
+	return it.current
+
+}
