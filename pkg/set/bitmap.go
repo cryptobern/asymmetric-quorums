@@ -290,12 +290,9 @@ func (set *Bitmap) InplaceIntersection(other *Bitmap) {
 func (set *Bitmap) Difference(other *Bitmap) *Bitmap {
 	out := NewBitmapWithCapacity(set.Capacity())
 
-	upto := len(set.bitmaps)
-	if len(other.bitmaps) < upto {
-		upto = len(other.bitmaps)
-	}
+	upto := min(len(other.bitmaps), len(set.bitmaps))
 
-	for i := 0; i < upto; i++ {
+	for i := range upto {
 		// Difference `A \ B` can be calculated as `A & (NOT B)`
 		out.bitmaps[i] = set.bitmaps[i] & (^other.bitmaps[i])
 	}
@@ -315,7 +312,7 @@ func (set *Bitmap) InplaceDifference(other *Bitmap) {
 
 	upto := min(len(other.bitmaps), len(set.bitmaps))
 
-	for i := 0; i < upto; i++ {
+	for i := range upto {
 		set.bitmaps[i] = set.bitmaps[i] & (^other.bitmaps[i])
 	}
 }
@@ -545,7 +542,7 @@ func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
 	one := big.NewInt(1)
 
 	initialSelector := big.Int{}
-	for i := 0; i < numberOfOneBits; i++ {
+	for range numberOfOneBits {
 		// initialSelector = (initialSelector << 1) | 1
 		initialSelector.Lsh(&initialSelector, 1).Or(&initialSelector, one)
 	}
