@@ -606,6 +606,18 @@ func NewPermutationIterator(numberOfOneBits int) PermutationIterator {
 	}
 }
 
+// Reset resets the iterator's state to the inital state.
+func (it *PermutationIterator) Reset() {
+	it.current = nil
+	it.v = &big.Int{}
+	it.vSub = &big.Int{}
+	it.tmp = &big.Int{}
+	it.t = &big.Int{}
+	it.tNot = &big.Int{}
+	it.tNotNeg = &big.Int{}
+	it.w = &big.Int{}
+}
+
 // Next advances the iterator.
 //
 // After calling this method, the new value can be accessed using [Value].
@@ -682,6 +694,11 @@ func NewPermutationIterator64(numberOfOneBits int) (PermutationIterator64, error
 	}, nil
 }
 
+// Reset resets the iterator's state to the inital state.
+func (it *PermutationIterator64) Reset() {
+	it.current = 0
+}
+
 // Next advances the iterator.
 //
 // After calling this method, the new value can be accessed using [Value].
@@ -711,6 +728,10 @@ func (it *PermutationIterator64) Value() *uint64 {
 	if it.current == 0 {
 		return nil
 	}
-	return &it.current
+	out := &it.current
+	if out == nil {
+		panic("Out was nil, what")
+	}
+	return out
 
 }

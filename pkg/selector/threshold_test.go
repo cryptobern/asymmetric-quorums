@@ -131,6 +131,22 @@ func TestThresholdExpand(t *testing.T) {
 	}
 }
 
+func BenchmarkThresholdExpand(b *testing.B) {
+	ps := make([]process.Process, 0, 30)
+	for i := range 30 {
+		ps = append(ps, &process.TestProcess{ManualID: process.ID(i)})
+	}
+
+	selector, err := NewThreshold(5, ps...)
+	if err != nil {
+		b.Fatalf("Got error when calling NewThreshold: %v", err)
+	}
+
+	for b.Loop() {
+		selector.Expand()
+	}
+}
+
 func checkedNewThreshold(t *testing.T, anyOf int, processes ...process.Process) Threshold {
 	out, err := NewThreshold(anyOf, processes...)
 	if err != nil {

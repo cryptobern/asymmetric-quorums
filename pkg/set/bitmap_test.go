@@ -726,6 +726,28 @@ func BenchmarkBitmapIsSubsetOf(b *testing.B) {
 	}
 }
 
+func BenchmarkBitmapPowersetSubsetOfSizeIterator(b *testing.B) {
+	// We stick with a number of processes which fit into a single uint64
+	set := NewBitmap()
+	for i := range 32 {
+		set.Add(uint64(i * 2))
+	}
+
+	// The set contains 32 items, we care about those subsets
+	// containing 6, of which there are about 2^{20} ~= 900k.
+	subsetSize := 6
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		// Discard all values
+		processor := func(_ *Bitmap) bool {
+			return true
+		}
+
+		set.PowersetSubsetOfSizeIterator(processor, subsetSize)
+	}
+}
+
 func BenchmarkBitmapPowersetSubsetOfSizeIterator64(b *testing.B) {
 	// We stick with a number of processes which fit into a single uint64
 	set := NewBitmap()
@@ -965,4 +987,39 @@ func TestPermutationIterator64Value(t *testing.T) {
 	it, err := NewPermutationIterator64(3)
 	assert.NoError(t, err)
 	assert.Nil(t, it.Value())
+
+	it.Next()
+	assert.NotNil(t, it.Value())
+}
+
+func BenchmarkPermutationIterator(b *testing.B) {
+	// We'll emulate a 5-out-of-30 selector.
+	it := NewPermutationIterator(5)
+	upto := big.NewInt(1)
+	upto.Lsh(upto, 30)
+
+	for _ = range b.N {
+		// If we leave this one out, it's way too fast, seemingly optimized away?
+		it.Reset()
+
+		for it.Next() && (it.Value().Cmp(upto) == -1) {
+			_ = it.Value()
+		}
+	}
+}
+
+func BenchmarkPermutationIterator64(b *testing.B) {
+	// We'll emulate a 5-out-of-30 selector.
+	it, err := NewPermutationIterator64(5)
+	assert.NoError(b, err)
+	upto := uint64(1) << 30
+
+	for _ = range b.N {
+		// If we leave this one out, it leads to a null-pointer dereference in
+		// *it.Value() below. No clue why.
+		it.Reset()
+		for it.Next() && (*it.Value() < upto) {
+			_ = it.Value()
+		}
+	}
 }
