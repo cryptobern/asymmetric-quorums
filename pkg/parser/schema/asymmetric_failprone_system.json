@@ -28,7 +28,7 @@
 		},
 		"process": {
 			"type": "object",
-			"$comment": "QuorumSystem is not required, unless FailProneSystem is the empty system. That validation is handled in the parser.",
+			"$comment": "At least one of FailProneSystem or QuorumSystem is required. This is enforced by the parser, not the schema.",
 			"required": ["PubKey", "FailProneSystem"],
 			"additionalProperties": false,
 			"properties": {

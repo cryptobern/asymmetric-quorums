@@ -63,6 +63,7 @@ func TestParseAsymmetricSystem(t *testing.T) {
 							},
 						},
 					},
+					QuorumSystem: Selector{isEmpty: true},
 				},
 				system.Processes[2],
 			)
@@ -75,6 +76,7 @@ func TestParseAsymmetricSystem(t *testing.T) {
 							OutOfProcesses: []Identity{idFromInt(1), idFromInt(2), idFromInt(3), idFromInt(5)},
 						},
 					},
+					QuorumSystem: Selector{isEmpty: true},
 				},
 				system.Processes[3],
 			)

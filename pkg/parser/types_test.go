@@ -54,6 +54,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 							},
 						},
 					},
+					QuorumSystem: Selector{isEmpty: true},
 				},
 				system.Processes[2],
 			)
@@ -66,6 +67,7 @@ func TestAsymmetricFailproneSystemUnmarshal(t *testing.T) {
 							OutOfProcesses: []Identity{idFromInt(1), idFromInt(2), idFromInt(3), idFromInt(5)},
 						},
 					},
+					QuorumSystem: Selector{isEmpty: true},
 				},
 				system.Processes[3],
 			)
@@ -153,7 +155,7 @@ func TestAsymmetricFailproneSystemToNative(t *testing.T) {
 	}
 }
 
-func TestProcessUnmarshalThresholdSystem(t *testing.T) {
+func TestProcessUnmarshalFailproneSystem(t *testing.T) {
 	// Threshold failprone system
 	{
 		var process Process
@@ -166,6 +168,12 @@ func TestProcessUnmarshalThresholdSystem(t *testing.T) {
 			assert.Equal(t, idFromString("1"), process.PubKey)
 			assert.Equal(t, 1, process.FailproneSystem.threshold.Select)
 			assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.FailproneSystem.threshold.OutOfProcesses)
+
+			// This process specification has a failprone, but no quorum, system.
+			assert.True(t, process.QuorumSystem.isEmpty)
+			assert.False(t, process.HasQuorumSystem())
+			assert.False(t, process.FailproneSystem.isEmpty)
+			assert.True(t, process.HasFailproneSystem())
 		}
 	}
 
@@ -189,6 +197,12 @@ func TestProcessUnmarshalThresholdSystem(t *testing.T) {
 				},
 				process.FailproneSystem.explicit.ProcessSets,
 			)
+
+			// This process specification has a failprone, but no quorum, system.
+			assert.True(t, process.QuorumSystem.isEmpty)
+			assert.False(t, process.HasQuorumSystem())
+			assert.False(t, process.FailproneSystem.isEmpty)
+			assert.True(t, process.HasFailproneSystem())
 		}
 	}
 
@@ -217,6 +231,12 @@ func TestProcessUnmarshalQuorumSystem(t *testing.T) {
 			assert.Equal(t, idFromString("1"), process.PubKey)
 			assert.Equal(t, 1, process.QuorumSystem.threshold.Select)
 			assert.Equal(t, idsFromInts([]int{2, 3, 4, 5}), process.QuorumSystem.threshold.OutOfProcesses)
+
+			// This process specification has a failprone, but no quorum, system.
+			assert.False(t, process.QuorumSystem.isEmpty)
+			assert.True(t, process.HasQuorumSystem())
+			assert.True(t, process.FailproneSystem.isEmpty)
+			assert.False(t, process.HasFailproneSystem())
 		}
 	}
 
@@ -240,6 +260,12 @@ func TestProcessUnmarshalQuorumSystem(t *testing.T) {
 				},
 				process.QuorumSystem.explicit.ProcessSets,
 			)
+
+			// This process specification has a failprone, but no quorum, system.
+			assert.False(t, process.QuorumSystem.isEmpty)
+			assert.True(t, process.HasQuorumSystem())
+			assert.True(t, process.FailproneSystem.isEmpty)
+			assert.False(t, process.HasFailproneSystem())
 		}
 	}
 

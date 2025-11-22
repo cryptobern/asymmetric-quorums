@@ -130,7 +130,7 @@ func (asymmetricSystem *AsymmetricSystem) ToNativeQuorum(lookup *ProcessIdentity
 	asymmetricSystem.AssignNumericalIDsToProcesses(*lookup)
 
 	for _, process := range asymmetricSystem.Processes {
-		if process.QuorumSystem.isEmpty {
+		if !process.HasQuorumSystem() {
 			panic(fmt.Sprintf("AsymmetricSystem.ToNativeQuorum: Encountered empty quorum system for process %s. Conversion from failprone system not yet implemented.", process.PubKey.String()))
 		}
 
@@ -246,10 +246,20 @@ func (process *Process) UnmarshalJSON(b []byte) error {
 	// thus be left as its null object.
 	// The case processCopy.QuorumSystem.isEmpty is not possible due to the JSON specification
 	// but left in for robustness too.
+	// Basic comparison with == to the zero value of the Selector type works in
+	// this case, as Selector is a basic struct type containing booleans and
+	// pointers.
 	var nullSelector Selector
-	if processCopy.FailproneSystem.isEmpty &&
-		(processCopy.QuorumSystem == nullSelector || processCopy.QuorumSystem.isEmpty) {
-		return fmt.Errorf("If failprone system is empty, quorum system must be present")
+	if processCopy.QuorumSystem == nullSelector {
+		processCopy.QuorumSystem.isEmpty = true
+	}
+
+	if processCopy.FailproneSystem == nullSelector {
+		processCopy.FailproneSystem.isEmpty = true
+	}
+
+	if processCopy.FailproneSystem.isEmpty && processCopy.QuorumSystem.isEmpty {
+		return fmt.Errorf("Either the failprone system or the quorum system must be present, but both were empty")
 	}
 
 	*process = Process(processCopy)
@@ -263,6 +273,18 @@ func (process *Process) AssignProcessIDs(lookup ProcessIdentityMap) {
 
 	process.FailproneSystem.AssignProcessIDs(lookup)
 	process.QuorumSystem.AssignProcessIDs(lookup)
+}
+
+// HasQuorumSystem indicates whether this process has a non-empty quorum system
+// specification.
+func (process *Process) HasQuorumSystem() bool {
+	return !process.QuorumSystem.isEmpty
+}
+
+// HasFailproneSystem indicates whether this process has a non-empty failprone
+// system specification.
+func (process *Process) HasFailproneSystem() bool {
+	return !process.FailproneSystem.isEmpty
 }
 
 // Selector is a selection of processes in the universe.
