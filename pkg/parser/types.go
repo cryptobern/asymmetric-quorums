@@ -612,6 +612,31 @@ func (pidMap *ProcessIdentityMap) FromNumerical(id process.ID) (Identity, bool) 
 	return out, ok
 }
 
+// FromIDs returns the process identities corresponding to the numerical mapped
+// IDs provided as input.
+//
+// The returned boolean indicates whether all numerical IDs could be mapped to
+// a process identity.
+//
+// The output slice corresponds 1:1 to the input slice, that is the mapping of
+// any numerical ID at index j can be found at the same index in the output
+// slice.
+// If the mapping of some identities failed, then the corresponding elements in
+// the output slice will be zero values of the Identity struct.
+func (pidMap *ProcessIdentityMap) FromIDs(ids []process.ID) ([]Identity, bool) {
+	out := make([]Identity, len(ids)) // Will conveniently allocate zero values.
+	overallOk := true
+
+	for idx, id := range ids {
+		if mapped, ok := pidMap.FromNumerical(id); ok {
+			out[idx] = mapped
+		} else {
+			overallOk = false
+		}
+	}
+	return out, overallOk
+}
+
 // FromNumericalOrPanic returns the mapped ID given a [Identity].
 //
 // Will panic if the map has no entry for the entry.

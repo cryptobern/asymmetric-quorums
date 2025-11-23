@@ -771,10 +771,7 @@ func TestIdentityUnmarshalInvalidInput(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestProcessIdentityMap(t *testing.T) {
-	// As its functionalities are somewhat intertwined and limited in scope, we
-	// just have a single test for the whole type.
-
+func TestProcessidentityMapAdd(t *testing.T) {
 	pidMap := NewProcessIdentityMap()
 	assert.Equal(t, 0, len(pidMap.Identities()))
 
@@ -786,6 +783,17 @@ func TestProcessIdentityMap(t *testing.T) {
 
 	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
 	assert.Equal(t, 4, len(pidMap.Identities()))
+}
+
+func TestProcessIdentityMapLookupSingle(t *testing.T) {
+	pidMap := NewProcessIdentityMap()
+
+	id1 := Identity{Identity: "john", id: process.ID(3)}
+	id2 := Identity{Identity: "george", id: process.ID(42)}
+	pidMap.Establish(id1)
+	pidMap.Establish(id2)
+
+	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
 
 	// Added via .Establish
 	{
@@ -827,6 +835,38 @@ func TestProcessIdentityMap(t *testing.T) {
 		assert.Panics(t, func() {
 			pidMap.FromStringOrPanic("meyer")
 		})
+	}
+}
+
+func TestProcessIdentityMapLookupMany(t *testing.T) {
+	pidMap := NewProcessIdentityMap()
+
+	id1 := Identity{Identity: "john", id: process.ID(3)}
+	id2 := Identity{Identity: "george", id: process.ID(42)}
+	pidMap.Establish(id1)
+	pidMap.Establish(id2)
+
+	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
+
+	// Existing ones
+	{
+		out, ok := pidMap.FromIDs([]process.ID{process.ID(3), process.ID(101)})
+		assert.True(t, ok)
+		assert.Equal(t, []Identity{id1, {Identity: "eva", id: process.ID(101)}}, out)
+	}
+
+	// Mixed
+	{
+		out, ok := pidMap.FromIDs([]process.ID{process.ID(42), process.ID(105), process.ID(100)})
+		assert.False(t, ok)
+		assert.Equal(t, []Identity{id2, {}, Identity{Identity: "hans", id: process.ID(100)}}, out)
+	}
+
+	// None exist
+	{
+		out, ok := pidMap.FromIDs([]process.ID{process.ID(17), process.ID(105), process.ID(999)})
+		assert.False(t, ok)
+		assert.Equal(t, []Identity{{}, {}, {}}, out)
 	}
 }
 
