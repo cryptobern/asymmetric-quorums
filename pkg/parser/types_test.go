@@ -771,6 +771,65 @@ func TestIdentityUnmarshalInvalidInput(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestProcessIdentityMap(t *testing.T) {
+	// As its functionalities are somewhat intertwined and limited in scope, we
+	// just have a single test for the whole type.
+
+	pidMap := NewProcessIdentityMap()
+	assert.Equal(t, 0, len(pidMap.Identities()))
+
+	id1 := Identity{Identity: "john", id: process.ID(3)}
+	id2 := Identity{Identity: "george", id: process.ID(42)}
+	pidMap.Establish(id1)
+	pidMap.Establish(id2)
+	assert.Equal(t, 2, len(pidMap.Identities()))
+
+	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
+	assert.Equal(t, 4, len(pidMap.Identities()))
+
+	// Added via .Establish
+	{
+		out, ok := pidMap.FromNumerical(3)
+		assert.True(t, ok)
+		assert.Equal(t, id1, out)
+
+		out, ok = pidMap.FromString("george")
+		assert.True(t, ok)
+		assert.Equal(t, id2, out)
+	}
+
+	// Added via .Populate
+	{
+		out, ok := pidMap.FromNumerical(101)
+		assert.True(t, ok)
+		assert.Equal(t, Identity{Identity: "eva", id: process.ID(101)}, out)
+
+		out, ok = pidMap.FromString("hans")
+		assert.True(t, ok)
+		assert.Equal(t, Identity{Identity: "hans", id: process.ID(100)}, out)
+	}
+
+	// Never added
+	{
+		_, ok := pidMap.FromNumerical(17)
+		assert.False(t, ok)
+
+		_, ok = pidMap.FromString("meyer")
+		assert.False(t, ok)
+	}
+
+	// Never added, expecting a panic
+	{
+		assert.Panics(t, func() {
+			pidMap.FromNumericalOrPanic(17)
+		})
+
+		assert.Panics(t, func() {
+			pidMap.FromStringOrPanic("meyer")
+		})
+	}
+}
+
 func idsFromInts(is []int) []Identity {
 	ids := make([]Identity, len(is))
 
