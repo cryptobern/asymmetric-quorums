@@ -139,7 +139,7 @@ func TestBitmapHasher(t *testing.T) {
 		set2.Add(values...)
 
 		// Sanity check that they actually contain the same items
-		assert.ElementsMatch(t, set1.Items(), set2.Items())
+		assert.ElementsMatch(t, set1.ItemSlice(), set2.ItemSlice())
 
 		assert.Equal(t, BitmapHasher(set1, fnv.New64()), BitmapHasher(set2, fnv.New64()))
 		assert.NotEqual(t, BitmapHasher(set1, fnv.New64()), BitmapHasher(*NewBitmap(22, 44, 66, 88), fnv.New64()))

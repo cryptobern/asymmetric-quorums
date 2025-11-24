@@ -2,6 +2,7 @@ package set
 
 import (
 	"fmt"
+	"iter"
 	"math"
 	"math/big"
 	"math/bits"
@@ -65,8 +66,26 @@ func (set *Bitmap) Clone() *Bitmap {
 	}
 }
 
-// Items returns a slice of all items contained in the set.
-func (set *Bitmap) Items() []uint64 {
+// Items iterates over all items contained in the set.
+func (set *Bitmap) Items() iter.Seq[uint64] {
+	return func(yield func(uint64) bool) {
+		for bitmapIdx, bitmap := range set.bitmaps {
+			mask := uint64(1)
+			for i := range 64 {
+				if (bitmap & mask) != 0 {
+					if !yield(uint64(bitmapIdx*64 + i)) {
+						return
+					}
+				}
+
+				mask = mask << 1
+			}
+		}
+	}
+}
+
+// ItemSlice returns a slice of all items contained in the set.
+func (set *Bitmap) ItemSlice() []uint64 {
 	out := make([]uint64, 0, set.Size())
 
 	for bitmapIdx, bitmap := range set.bitmaps {
@@ -396,7 +415,7 @@ func (set *Bitmap) Powerset() []Bitmap {
 func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 	powersetLength := uint(math.Pow(2, float64(set.Size())))
 
-	items := set.Items()
+	items := set.ItemSlice()
 
 	for selector := range powersetLength {
 		// Could save some bytes by using a lower capacity if the rightmost
@@ -421,7 +440,7 @@ func (set *Bitmap) PowersetIterator(process func(subset *Bitmap) bool) {
 //
 // See [PowersetIterator] for more details.
 func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) bool, sizeFilter int) {
-	items := set.Items()
+	items := set.ItemSlice()
 
 	upto := big.NewInt(2)
 	upto.Lsh(upto, uint(len(items)-1)) // upto = 2^{len(items)}
@@ -454,7 +473,7 @@ func (set *Bitmap) PowersetSubsetOfSizeIterator(process func(subset *Bitmap) boo
 //
 // See [PowersetIterator] for more details.
 func (set *Bitmap) PowersetSubsetOfSizeIterator64(process func(subset *Bitmap) bool, sizeFilter int) error {
-	items := set.Items()
+	items := set.ItemSlice()
 
 	if len(items) > 64 {
 		return fmt.Errorf("PowersetSubsetOfSizeIterator64 only works as long as the set has at most 64 items, but this one had %d", len(items))
@@ -514,7 +533,7 @@ func (set *Bitmap) IsFrozen() bool {
 func (set Bitmap) String() string {
 	values := make([]string, 0, set.Size())
 
-	for _, item := range set.Items() {
+	for item := range set.Items() {
 		values = append(values, strconv.FormatUint(item, 10))
 	}
 

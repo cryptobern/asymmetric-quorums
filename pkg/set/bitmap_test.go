@@ -19,7 +19,7 @@ func TestNewBitmap(t *testing.T) {
 	{
 		set := NewBitmap(1, 2, 64, 65, 128)
 		assert.Len(t, set.bitmaps, 3)
-		assert.ElementsMatch(t, set.Items(), []uint64{1, 2, 64, 65, 128})
+		assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 2, 64, 65, 128})
 	}
 }
 
@@ -40,7 +40,7 @@ func TestNewBitmapWithCapacity(t *testing.T) {
 	{
 		set := NewBitmapWithCapacity(255, 1, 2, 3)
 		assert.Len(t, set.bitmaps, 4)
-		assert.ElementsMatch(t, set.Items(), []uint64{1, 2, 3})
+		assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 2, 3})
 	}
 }
 
@@ -70,24 +70,24 @@ func TestBitmapAdd(t *testing.T) {
 	set := NewBitmap()
 
 	set.Add(1)
-	assert.ElementsMatch(t, set.Items(), []uint64{1})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1})
 
 	// Chosen to be at end of first uint64
 	set.Add(63)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63})
 	assert.Len(t, set.bitmaps, 1)
 
 	// And at start of next uint64
 	set.Add(64)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63, 64})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63, 64})
 	assert.Len(t, set.bitmaps, 2)
 
 	// Adding existing element
 	set.Add(1)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63, 64})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63, 64})
 
 	set.Add(2, 3, 1024)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 2, 3, 63, 64, 1024})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 2, 3, 63, 64, 1024})
 }
 
 func TestBitmapRemove(t *testing.T) {
@@ -95,19 +95,19 @@ func TestBitmapRemove(t *testing.T) {
 
 	// Removing existing element
 	set.Remove(2)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63, 64, 1024})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63, 64, 1024})
 
 	// Removing nonexisting element
 	set.Remove(5)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63, 64, 1024})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63, 64, 1024})
 
 	// Removing mixture of existing and nonexisting elements
 	set.Remove(64, 65, 1024)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63})
 
 	// Removing element past the end of the bitmap's allocated area
 	set.Remove(10000)
-	assert.ElementsMatch(t, set.Items(), []uint64{1, 63})
+	assert.ElementsMatch(t, set.ItemSlice(), []uint64{1, 63})
 }
 
 func TestBitmapContains(t *testing.T) {
@@ -195,7 +195,7 @@ func TestBitmapInplaceUnion(t *testing.T) {
 	expected := NewBitmap(1, 2, 3, 63, 64, 65, 1024, 65535)
 
 	setA.InplaceUnion(setB)
-	assert.True(t, setA.IsEqual(expected), "Got items %+v", setA.Items())
+	assert.True(t, setA.IsEqual(expected), "Got items %+v", setA.ItemSlice())
 	// setB should not have been modified
 	assert.True(t, setB.IsEqual(NewBitmap(1, 3, 64, 65, 65535)))
 }

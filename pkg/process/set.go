@@ -238,11 +238,9 @@ func (processSet *Set) Items() []Process {
 	// TODO we might want to use a map to keep track of what used to be the actual
 	// string-based pubkeys, rather than assuming them to be equal to the assigned
 	// integer identifiers.
-	out := make([]Process, processSet.Size())
-	processIDs := processSet.inner.Items()
-
-	for idx := 0; idx < len(out); idx++ {
-		out[idx] = &TestProcess{ManualID: ID(processIDs[idx])}
+	out := make([]Process, 0, processSet.Size())
+	for id := range processSet.inner.Items() {
+		out = append(out, &TestProcess{ManualID: ID(id)})
 	}
 
 	return out
@@ -251,7 +249,7 @@ func (processSet *Set) Items() []Process {
 // ItemIDs returns the unique IDs of processes contained in the set.
 func (processSet *Set) ItemIDs() []ID {
 	out := make([]ID, 0, processSet.Size())
-	for _, id := range processSet.inner.Items() {
+	for id := range processSet.inner.Items() {
 		out = append(out, ID(id))
 	}
 
