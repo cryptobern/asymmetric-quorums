@@ -120,7 +120,7 @@ func (ts *toleratedSystemCmd) Run() error {
 		fmt.Println(string(out))
 	} else {
 		fmt.Println("{")
-		for _, pset := range tolerated.ItemSlice() {
+		for pset := range tolerated.Items() {
 			fmt.Printf("\t%s,\n", prettyprint.ProcessSet(&pset, pidMap))
 		}
 		fmt.Println("}")

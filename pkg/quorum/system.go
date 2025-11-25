@@ -25,7 +25,7 @@ func NewSystem(selectors ...selector.Selector) System {
 // The second parameter indicates whether this is the case. If it is true, the
 // first parameter is the matching quorum.
 func (system System) IsQuorum(processes process.Set) (selector.Selector, bool) {
-	for _, quorum := range system.Quorums.ItemSlice() {
+	for quorum := range system.Quorums.Items() {
 		if quorum.IsSatisfied(processes) {
 			return quorum, true
 		}

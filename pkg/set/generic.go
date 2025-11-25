@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"hash"
 	"hash/fnv"
+	"iter"
 	"math"
 	"math/big"
 	"math/bits"
@@ -76,13 +77,23 @@ func (set *Generic[T]) Clone() *Generic[T] {
 	return out
 }
 
+func (set *Generic[T]) Items() iter.Seq[T] {
+	it := set.items.Iterator()
+
+	return func(yield func(T) bool) {
+		for it.Next() {
+			if !yield(it.Value()) {
+				return
+			}
+		}
+	}
+}
+
 // ItemSlice returns a slice of all items contained in the set.
 func (set *Generic[T]) ItemSlice() []T {
 	items := make([]T, 0, len(set.lookup))
-
-	it := set.items.Iterator()
-	for it.Next() {
-		items = append(items, it.Value())
+	for item := range set.Items() {
+		items = append(items, item)
 	}
 
 	return items
@@ -446,7 +457,8 @@ func (set *Generic[T]) WalkPowersetTree(process func(subset *Generic[T], depth u
 
 func (set Generic[T]) String() string {
 	values := make([]string, set.Size())
-	for idx, item := range set.ItemSlice() {
+	idx := 0
+	for item := range set.Items() {
 		// If our item happens to implement Stringer we'll use its .String()
 		// method. Otherwise we pass it to fmt.Sprintf to do its thing.
 		if itemStringer, ok := any(item).(fmt.Stringer); ok {
@@ -455,6 +467,8 @@ func (set Generic[T]) String() string {
 			values[idx] = fmt.Sprintf("%v", item)
 
 		}
+
+		idx++
 	}
 
 	return fmt.Sprintf("{%s}", strings.Join(values, ", "))

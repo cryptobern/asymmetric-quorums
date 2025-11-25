@@ -177,7 +177,7 @@ func (asymmetricSystem *AsymmetricSystem) ToNativeFailprone(lookup *ProcessIdent
 			expandedQuorum := process.QuorumSystem.ToNative().Expand()
 
 			failproneSets := make([]selector.Selector, 0, expandedQuorum.Size())
-			for _, quorumSet := range expandedQuorum.ItemSlice() {
+			for quorumSet := range expandedQuorum.Items() {
 				quorumProcesses := quorumSet.ProcessSet()
 
 				failproneProcesses := universe.Difference(&quorumProcesses)

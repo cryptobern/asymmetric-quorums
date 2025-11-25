@@ -29,7 +29,7 @@ func SetCartesianUnion(sets ...set.Generic[Set]) set.Generic[Set] {
 		// than offset by the memory saved by not having to hash a whole lot of process.Set instances.
 		newProduct := make([]Set, 0, processSet.Size()*len(product))
 
-		for _, setItem := range processSet.ItemSlice() {
+		for setItem := range processSet.Items() {
 			for _, productItem := range product {
 				union := setItem.Union(&productItem)
 				newProduct = append(newProduct, *union)

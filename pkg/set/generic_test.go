@@ -28,6 +28,17 @@ func TestGenericSize(t *testing.T) {
 	assert.Equal(t, 3, set.Size())
 }
 
+func TestGenericItems(t *testing.T) {
+	set := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
+	out := make([]int, 0)
+
+	for x := range set.Items() {
+		out = append(out, x)
+	}
+
+	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, out)
+}
+
 func TestGenericItemSlice(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
 	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.ItemSlice())
@@ -380,7 +391,7 @@ func TestGenericString(t *testing.T) {
 	out := a.String()
 	// We don't know the order in which items will be printed, so...
 	assert.Regexp(t, "^\\{[0-9, ]+\\}$", out)
-	for _, item := range a.ItemSlice() {
+	for item := range a.Items() {
 		// The item followed by either:
 		// - "}" if it's the last in the printout
 		// - ", " else

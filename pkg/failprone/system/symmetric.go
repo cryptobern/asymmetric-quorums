@@ -27,11 +27,14 @@ func NewSymmetric(failproneSets ...selector.Selector) Symmetric {
 func (system Symmetric) String() string {
 	out := "Symmetric{"
 
-	for idx, set := range system.FailproneSets.ItemSlice() {
+	idx := 0
+	for set := range system.FailproneSets.Items() {
 		out += set.String()
 		if idx != system.FailproneSets.Size()-1 {
 			out += ", "
 		}
+
+		idx++
 	}
 
 	out += "}"
@@ -48,7 +51,7 @@ func (system *Symmetric) Equal(other *Symmetric) bool {
 func (system *Symmetric) ToExplicit() ExplicitSymmetric {
 	explicitSets := selector.NewExplicitSet()
 
-	for _, set := range system.FailproneSets.ItemSlice() {
+	for set := range system.FailproneSets.Items() {
 		// Profiling showed that an in-place union here won't be beneficial,
 		// as the underlying hashmap then has to grow repeatedly, killing what
 		// performance is gained for having to allocate less memory.

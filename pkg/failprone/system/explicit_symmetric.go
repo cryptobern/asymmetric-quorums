@@ -67,11 +67,14 @@ func (system *ExplicitSymmetric) Equal(other *ExplicitSymmetric) bool {
 func (system *ExplicitSymmetric) String() string {
 	out := "ExplicitSymmetric{"
 
-	for idx, set := range system.FailproneSets.ItemSlice() {
+	idx := 0
+	for set := range system.FailproneSets.Items() {
 		out += set.String()
 		if idx != system.FailproneSets.Size()-1 {
 			out += ", "
 		}
+
+		idx++
 	}
 
 	out += "}"

@@ -181,9 +181,9 @@ func ReduceToMaximalSubsets(setSystem *set.Generic[process.Set]) *set.Generic[pr
 
 	// O(n^2) approach where we just compare every set to every other.
 	sets := setSystem.ItemSlice()
-	for i := 0; i < len(sets); i++ {
+	for i := range sets {
 		wasSubset := false
-		for j := 0; j < len(sets); j++ {
+		for j := range sets {
 			if i == j {
 				// A set is a subset of itself, but we don't want to discard it for that :)
 				continue
