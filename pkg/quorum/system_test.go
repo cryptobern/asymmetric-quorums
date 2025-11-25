@@ -82,12 +82,29 @@ func TestSystemIsKernel(t *testing.T) {
 	}
 	{
 		system, _, processes := exampleSystemNested()
-		// (0, 2, 6, 7, 8) is a (minimal) kernel
-		candidate := *process.NewFrozenSet(processes[0], processes[2], processes[6], processes[7], processes[8])
+		// This sytem contains two selectors, namely
+		// {
+		//   1-out-of-{
+		//     2-out-of-{ p0, p1, p2 },
+		//     2-out-of-{ p3, p4, p5 },
+		//   },
+		//   3-out-of-{ p6, p7, p8, p9 },
+		// }
+
+		// (0, 2, 3, 4, 7, 8) is a (minimal) kernel
+		candidate := *process.NewFrozenSet(processes[0], processes[2], processes[3], processes[4], processes[7], processes[8])
 		assert.True(t, system.IsKernel(candidate))
 
-		// (0, 3, 5, 7, 8, 9) is a (non-minimal) kernel
-		candidate = *process.NewFrozenSet(processes[0], processes[3], processes[5], processes[7], processes[8], processes[9])
+		// (0, 3, 4, 7, 8) is not a kernel
+		candidate = *process.NewFrozenSet(processes[0], processes[3], processes[4], processes[7], processes[8])
+		assert.False(t, system.IsKernel(candidate))
+
+		// (0, 2, 3, 4, 7) is not a kernel
+		candidate = *process.NewFrozenSet(processes[0], processes[2], processes[3], processes[4], processes[7])
+		assert.False(t, system.IsKernel(candidate))
+
+		// (0, 2, 3, 5, 7, 8, 9) is a (non-minimal) kernel
+		candidate = *process.NewFrozenSet(processes[0], processes[2], processes[3], processes[5], processes[7], processes[8], processes[9])
 		assert.True(t, system.IsKernel(candidate))
 
 		// (0, 3, 7, 8, 9) is not a kernel

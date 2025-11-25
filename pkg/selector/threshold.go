@@ -44,6 +44,15 @@ func (threshold Threshold) IsSatisfied(processes process.Set) bool {
 	return threshold.processes.IntersectionSize(&processes) >= threshold.anyOf
 }
 
+// Intersects returns true if the input set intersects all sets defined by the
+// threshold selector.
+//
+// A k-of-n threshold selector intersects a set of processes if their
+// intersection has cardinality at least (n - k + 1).
+func (threshold Threshold) Intersects(processes process.Set) bool {
+	return processes.IntersectionSize(threshold.processes) >= threshold.processes.Size()-threshold.anyOf+1
+}
+
 // Equal compares two threshold selectors for equality.
 //
 // Two selectors are equal if they contain the same set of processes, and use

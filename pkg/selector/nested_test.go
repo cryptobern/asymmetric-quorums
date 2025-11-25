@@ -7,6 +7,10 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
+func TestNestedImplementsInterface(t *testing.T) {
+	assert.Implements(t, (*Selector)(nil), Nested{})
+}
+
 func TestNestedEqual(t *testing.T) {
 	ps, ts, es, selector := nestedTestData(t)
 	_ = ps
@@ -82,6 +86,32 @@ func TestNestedIsSatisfied(t *testing.T) {
 
 	// And some superfluous ones
 	assert.True(t, selector.IsSatisfied(*process.NewSet(ps[1], ps[2], ps[3], ps[4], ps[6])))
+}
+
+func TestNestedIntersects(t *testing.T) {
+	ps, _, _, selector := nestedTestData(t)
+	// 2-of:
+	//   2-of: p0, p1, p2
+	//   all:  p3, p4
+	//   all:  p5
+
+	// Not intersecting anything
+	assert.False(t, selector.Intersects(*process.NewSet(ps[6])))
+
+	// Not guaranteed to intersect any of the selectors
+	assert.False(t, selector.Intersects(*process.NewSet(ps[0])))
+
+	// Not guaranteed to intersect sufficiently many inner selectors
+	assert.False(t, selector.Intersects(*process.NewSet(ps[0], ps[3])))
+
+	// Intersecting the two explicits, of which at least one will be contained in the outer
+	assert.True(t, selector.Intersects(*process.NewSet(ps[1], ps[3], ps[5])))
+
+	// Intersecting the threshold and an explicit
+	assert.True(t, selector.Intersects(*process.NewSet(ps[1], ps[2], ps[5])))
+
+	// The universe will for sure intersect any set :)
+	assert.True(t, selector.Intersects(*process.NewSet(ps...)))
 }
 
 func TestNestedExpand(t *testing.T) {

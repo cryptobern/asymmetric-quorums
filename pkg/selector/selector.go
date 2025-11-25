@@ -25,6 +25,10 @@ type Selector interface {
 	// IsSatisfied returns whether the selector is satisfied by the set of processes.
 	IsSatisfied(process.Set) bool
 
+	// Intersects returns whether all the sets defined by the selector intersect
+	// the given set of processes.
+	Intersects(process.Set) bool
+
 	// Hash hashes the selector.
 	Hash(hashFn hash.Hash64) uint64
 

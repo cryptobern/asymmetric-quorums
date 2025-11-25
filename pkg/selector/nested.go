@@ -57,6 +57,27 @@ func (nested Nested) IsSatisfied(processes process.Set) bool {
 	return false
 }
 
+// Intersects returns true if the input set intersects all sets defined by the
+// nested selector.
+//
+// A k-of-n nested selector intersects a set of processes if the set intersects
+// at least (n - k + 1) of the inner selectors.
+func (nested Nested) Intersects(processes process.Set) bool {
+	intersectingInners := 0
+
+	for inner := range nested.inner.Items() {
+		if inner.Intersects(processes) {
+			intersectingInners++
+		}
+
+		if intersectingInners >= nested.inner.Size()-nested.anyOf+1 {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Equal compares two nested selectors for equality.
 //
 // Two selectors are equal if they contain the same set of inner selectors, and

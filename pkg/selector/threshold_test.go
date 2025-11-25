@@ -7,6 +7,10 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
+func TestThresholdImplementsInterface(t *testing.T) {
+	assert.Implements(t, (*Selector)(nil), Threshold{})
+}
+
 func TestNewThreshold(t *testing.T) {
 	p0 := &process.TestProcess{ManualID: 0}
 	p1 := &process.TestProcess{ManualID: 1}
@@ -102,6 +106,22 @@ func TestThresholdIsSatisfied(t *testing.T) {
 	assert.True(t, selector.IsSatisfied(*process.NewSet(ps[0], ps[1], ps[3])))
 }
 
+func TestThresholdIntersects(t *testing.T) {
+	ps, selector := thresholdTestData(t)
+
+	// Completely disjoint
+	assert.False(t, selector.Intersects(*process.NewSet(ps[3])))
+
+	// Too few, e.g. {0, 1} is an element of the threshold selector, yet it won't intersect
+	assert.False(t, selector.Intersects(*process.NewSet(ps[2])))
+
+	// Minimal kernel
+	assert.True(t, selector.Intersects(*process.NewSet(ps[0], ps[1])))
+
+	// Non-minimal kernel
+	assert.True(t, selector.Intersects(*process.NewSet(ps[0], ps[1], ps[2])))
+}
+
 func TestThresholdExpand(t *testing.T) {
 	// 2-out-of-2 selector, essentially a glorified explicit selector
 	{
@@ -157,12 +177,12 @@ func checkedNewThreshold(t *testing.T, anyOf int, processes ...process.Process) 
 }
 
 func thresholdTestData(t *testing.T) ([]process.Process, Threshold) {
-	p1 := &process.TestProcess{ManualID: 1}
-	p2 := &process.TestProcess{ManualID: 2}
-	p3 := &process.TestProcess{ManualID: 3}
-	p4 := &process.TestProcess{ManualID: 4}
+	p0 := &process.TestProcess{ManualID: 1}
+	p1 := &process.TestProcess{ManualID: 2}
+	p2 := &process.TestProcess{ManualID: 3}
+	p3 := &process.TestProcess{ManualID: 4}
 
-	selector := checkedNewThreshold(t, 2, p1, p2, p3)
+	selector := checkedNewThreshold(t, 2, p0, p1, p2)
 
-	return []process.Process{p1, p2, p3, p4}, selector
+	return []process.Process{p0, p1, p2, p3}, selector
 }

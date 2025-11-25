@@ -7,6 +7,10 @@ import (
 	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/pkg/process"
 )
 
+func TestExplicitImplementsInterface(t *testing.T) {
+	assert.Implements(t, (*Selector)(nil), NewExplicit())
+}
+
 func TestExplicitEqual(t *testing.T) {
 	ps, selector := explicitTestdata()
 
@@ -63,6 +67,15 @@ func TestExplicitIsSatisfied(t *testing.T) {
 	assert.True(t, selector.IsSatisfied(*process.NewSet(ps[0], ps[1], ps[2])))
 }
 
+func TestExplicitIntersects(t *testing.T) {
+	ps, selector := explicitTestdata()
+
+	assert.True(t, selector.Intersects(*process.NewSet(ps[0])))
+	assert.True(t, selector.Intersects(*process.NewSet(ps[0], ps[1])))
+
+	assert.False(t, selector.Intersects(*process.NewSet(ps[2])))
+}
+
 func TestExplicitExpand(t *testing.T) {
 	{
 		// Empty selector
@@ -82,11 +95,11 @@ func TestExplicitExpand(t *testing.T) {
 }
 
 func explicitTestdata() ([]process.Process, Explicit) {
+	p0 := &process.TestProcess{ManualID: 0}
 	p1 := &process.TestProcess{ManualID: 1}
 	p2 := &process.TestProcess{ManualID: 2}
-	p3 := &process.TestProcess{ManualID: 3}
 
-	selector := NewExplicit(p1, p2)
+	selector := NewExplicit(p0, p1)
 
-	return []process.Process{p1, p2, p3}, selector
+	return []process.Process{p0, p1, p2}, selector
 }

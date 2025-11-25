@@ -39,5 +39,14 @@ func (system System) IsQuorum(processes process.Set) (selector.Selector, bool) {
 //
 // A kernel is a set of processes which intersects every quorum of the system.
 func (system System) IsKernel(processes process.Set) bool {
-	return false
+	// In order to be a kernel, it must intersect any set defined by any of the
+	// system's selectors.
+
+	for sel := range system.Quorums.Items() {
+		if !sel.Intersects(processes) {
+			return false
+		}
+	}
+
+	return true
 }

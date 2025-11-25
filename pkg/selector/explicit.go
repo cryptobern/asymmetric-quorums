@@ -36,6 +36,12 @@ func (explicit Explicit) IsSatisfied(processes process.Set) bool {
 	return explicit.processes.IsSubsetOf(&processes)
 }
 
+// Intersects returns true if the input set intersects the selector's sets of
+// processes.
+func (explicit Explicit) Intersects(processes process.Set) bool {
+	return processes.IntersectionSize(&explicit.processes) > 0
+}
+
 // ProcessSet returns a copy of the set of processes underlying the explicit
 // selectors.
 func (explicit Explicit) ProcessSet() process.Set {
