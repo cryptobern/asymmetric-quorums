@@ -13,8 +13,8 @@ func CartesianUnion[T any](sets ...*Generic[Generic[T]]) *Generic[Generic[T]] {
 	for _, set := range sets[1:] {
 		newProduct := NewGeneric[Generic[T]](set.hasher)
 
-		for _, setItem := range set.Items() {
-			for _, productItem := range product.Items() {
+		for _, setItem := range set.ItemSlice() {
+			for _, productItem := range product.ItemSlice() {
 				union := setItem.Union(&productItem)
 				newProduct.Add(*union)
 			}

@@ -64,7 +64,45 @@ func TestIsQuorum(t *testing.T) {
 	}
 }
 
+func TestSystemIsKernel(t *testing.T) {
+	{
+		system, _, processes := exampleSystemExplicit()
+
+		// (0, 4, 9) is a (minimal) kernel
+		candidate := *process.NewFrozenSet(processes[0], processes[4], processes[9])
+		assert.True(t, system.IsKernel(candidate))
+
+		// (0, 1, 4, 8, 9) is a (non-minimal) kernel
+		candidate = *process.NewFrozenSet(processes[0], processes[1], processes[4], processes[8], processes[9])
+		assert.True(t, system.IsKernel(candidate))
+
+		// (0, 4) is not
+		candidate = *process.NewFrozenSet(processes[0], processes[4])
+		assert.False(t, system.IsKernel(candidate))
+	}
+	{
+		system, _, processes := exampleSystemNested()
+		// (0, 2, 6, 7, 8) is a (minimal) kernel
+		candidate := *process.NewFrozenSet(processes[0], processes[2], processes[6], processes[7], processes[8])
+		assert.True(t, system.IsKernel(candidate))
+
+		// (0, 3, 5, 7, 8, 9) is a (non-minimal) kernel
+		candidate = *process.NewFrozenSet(processes[0], processes[3], processes[5], processes[7], processes[8], processes[9])
+		assert.True(t, system.IsKernel(candidate))
+
+		// (0, 3, 7, 8, 9) is not a kernel
+		candidate = *process.NewFrozenSet(processes[0], processes[3], processes[7], processes[8], processes[9])
+		assert.False(t, system.IsKernel(candidate))
+	}
+}
+
 func exampleSystemExplicit() (System, selector.Set, []process.Process) {
+	// The returned system is of the form:
+	// {
+	//   { p0, p1, p2 },
+	//   { p3, p4, p5 },
+	//   { p6, p7, p8, p9 },
+	// }
 	processes := make([]process.Process, 0)
 	for i := range process.ID(10) {
 		processes = append(processes, &process.TestProcess{ManualID: i})
@@ -80,6 +118,14 @@ func exampleSystemExplicit() (System, selector.Set, []process.Process) {
 }
 
 func exampleSystemNested() (System, selector.Set, []process.Process) {
+	// The returned system is of the form:
+	// {
+	//   1-out-of-{
+	//     2-out-of-{ p0, p1, p2 },
+	//     2-out-of-{ p3, p4, p5 },
+	//   },
+	//   3-out-of-{ p6, p7, p8, p9 },
+	// }
 	processes := make([]process.Process, 0)
 	for i := range process.ID(10) {
 		processes = append(processes, &process.TestProcess{ManualID: i})

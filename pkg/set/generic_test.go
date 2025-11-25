@@ -28,9 +28,9 @@ func TestGenericSize(t *testing.T) {
 	assert.Equal(t, 3, set.Size())
 }
 
-func TestGenericItems(t *testing.T) {
+func TestGenericItemSlice(t *testing.T) {
 	set := NewGeneric[int](IntHasher, 1, 2, 3, 4, 5, 6)
-	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.Items())
+	assert.ElementsMatch(t, []int{1, 2, 3, 4, 5, 6}, set.ItemSlice())
 }
 
 func TestGenericIterator(t *testing.T) {
@@ -62,10 +62,10 @@ func TestGenericAdd(t *testing.T) {
 	set := NewGeneric[int](IntHasher)
 
 	set.Add(1)
-	assert.ElementsMatch(t, []int{1}, set.Items())
+	assert.ElementsMatch(t, []int{1}, set.ItemSlice())
 
 	set.Add(2, 3)
-	assert.ElementsMatch(t, []int{1, 2, 3}, set.Items())
+	assert.ElementsMatch(t, []int{1, 2, 3}, set.ItemSlice())
 }
 
 func TestGenericWipe(t *testing.T) {
@@ -73,7 +73,7 @@ func TestGenericWipe(t *testing.T) {
 	assert.Equal(t, 4, set.items.Size())
 
 	set.Wipe()
-	assert.ElementsMatch(t, []int{}, set.Items())
+	assert.ElementsMatch(t, []int{}, set.ItemSlice())
 	assert.Equal(t, 0, set.items.Size())
 }
 
@@ -82,16 +82,16 @@ func TestGenericRemove(t *testing.T) {
 	assert.Equal(t, 4, set.items.Size())
 
 	set.Remove(1)
-	assert.ElementsMatch(t, []int{2, 3, 4}, set.Items())
+	assert.ElementsMatch(t, []int{2, 3, 4}, set.ItemSlice())
 	assert.Equal(t, 3, set.items.Size())
 
 	set.Remove(2, 3)
-	assert.ElementsMatch(t, []int{4}, set.Items())
+	assert.ElementsMatch(t, []int{4}, set.ItemSlice())
 	assert.Equal(t, 1, set.items.Size())
 
 	// Removing non-existant item should be fine.
 	set.Remove(4, 5, 6)
-	assert.ElementsMatch(t, []int{}, set.Items())
+	assert.ElementsMatch(t, []int{}, set.ItemSlice())
 	assert.Equal(t, 0, set.items.Size())
 }
 
@@ -111,9 +111,9 @@ func TestGenericUnion(t *testing.T) {
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
 	expected := []int{1, 2, 3, 4}
-	assert.ElementsMatch(t, expected, a.Union(b).Items())
+	assert.ElementsMatch(t, expected, a.Union(b).ItemSlice())
 	// Union should be commutative
-	assert.ElementsMatch(t, expected, b.Union(a).Items())
+	assert.ElementsMatch(t, expected, b.Union(a).ItemSlice())
 }
 
 func TestGenericInplaceUnion(t *testing.T) {
@@ -122,7 +122,7 @@ func TestGenericInplaceUnion(t *testing.T) {
 
 	expected := []int{1, 2, 3, 4}
 	a.InplaceUnion(b)
-	assert.ElementsMatch(t, expected, a.Items())
+	assert.ElementsMatch(t, expected, a.ItemSlice())
 }
 
 func TestGenericIntersection(t *testing.T) {
@@ -131,30 +131,30 @@ func TestGenericIntersection(t *testing.T) {
 
 	expected := []int{2, 3}
 
-	assert.ElementsMatch(t, expected, a.Intersection(b).Items())
+	assert.ElementsMatch(t, expected, a.Intersection(b).ItemSlice())
 	// Intersection should be commutative
-	assert.ElementsMatch(t, expected, b.Intersection(a).Items())
+	assert.ElementsMatch(t, expected, b.Intersection(a).ItemSlice())
 }
 
 func TestGenericDifference(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
-	assert.ElementsMatch(t, []int{1}, a.Difference(b).Items())
+	assert.ElementsMatch(t, []int{1}, a.Difference(b).ItemSlice())
 
-	assert.ElementsMatch(t, []int{4}, b.Difference(a).Items())
+	assert.ElementsMatch(t, []int{4}, b.Difference(a).ItemSlice())
 
-	assert.ElementsMatch(t, []int{}, a.Difference(a).Items())
+	assert.ElementsMatch(t, []int{}, a.Difference(a).ItemSlice())
 }
 
 func TestGenericSymmetricDifference(t *testing.T) {
 	a := NewGeneric[int](IntHasher, 1, 2, 3)
 	b := NewGeneric[int](IntHasher, 2, 3, 4)
 
-	assert.ElementsMatch(t, []int{1, 4}, a.SymmetricDifference(b).Items())
-	assert.ElementsMatch(t, []int{1, 4}, b.SymmetricDifference(a).Items())
+	assert.ElementsMatch(t, []int{1, 4}, a.SymmetricDifference(b).ItemSlice())
+	assert.ElementsMatch(t, []int{1, 4}, b.SymmetricDifference(a).ItemSlice())
 
-	assert.ElementsMatch(t, []int{}, a.SymmetricDifference(a).Items())
+	assert.ElementsMatch(t, []int{}, a.SymmetricDifference(a).ItemSlice())
 
 }
 
@@ -380,7 +380,7 @@ func TestGenericString(t *testing.T) {
 	out := a.String()
 	// We don't know the order in which items will be printed, so...
 	assert.Regexp(t, "^\\{[0-9, ]+\\}$", out)
-	for _, item := range a.Items() {
+	for _, item := range a.ItemSlice() {
 		// The item followed by either:
 		// - "}" if it's the last in the printout
 		// - ", " else
@@ -490,7 +490,7 @@ func BenchmarkGenericItems(b *testing.B) {
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
-		s.Items()
+		s.ItemSlice()
 	}
 }
 

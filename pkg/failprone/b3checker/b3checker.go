@@ -56,7 +56,7 @@ func Check(universe process.Set, asymmetricSystem system.ExplicitAsymmetric) (bo
 
 	asymmetricSystemFailproneSets := make([][]selector.Explicit, 0, len(asymmetricSystem))
 	for id, system := range asymmetricSystem {
-		asymmetricSystemFailproneSets = append(asymmetricSystemFailproneSets, system.FailproneSets.Items())
+		asymmetricSystemFailproneSets = append(asymmetricSystemFailproneSets, system.FailproneSets.ItemSlice())
 		asymmetricSystemProcessIDs = append(asymmetricSystemProcessIDs, id)
 	}
 

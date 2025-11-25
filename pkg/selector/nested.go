@@ -44,7 +44,7 @@ func NewNested(anyOf int, inner ...Selector) (Nested, error) {
 func (nested Nested) IsSatisfied(processes process.Set) bool {
 	satisfied := 0
 
-	for _, sel := range nested.inner.Items() {
+	for _, sel := range nested.inner.ItemSlice() {
 		if sel.IsSatisfied(processes) {
 			satisfied++
 		}
@@ -76,7 +76,7 @@ func (nested Nested) Hash(hashFn hash.Hash64) uint64 {
 
 func (nested Nested) String() string {
 	innerStrings := make([]string, 0, nested.inner.Size())
-	for _, inner := range nested.inner.Items() {
+	for _, inner := range nested.inner.ItemSlice() {
 		innerStrings = append(innerStrings, inner.String())
 	}
 
@@ -94,11 +94,11 @@ func (nested Nested) Expand() set.Generic[Explicit] {
 	// explicit selector's processes, leading to a set.Generic[set.Generic[process.Set]].
 	flattenedInners := set.NewGeneric[set.Generic[process.Set]](set.GenericHasher[process.Set])
 
-	for _, inner := range nested.inner.Items() {
+	for _, inner := range nested.inner.ItemSlice() {
 		innerProcesses := set.NewGeneric(process.SetHasher)
 
 		innerAsExplicits := inner.Expand()
-		for _, explicit := range innerAsExplicits.Items() {
+		for _, explicit := range innerAsExplicits.ItemSlice() {
 			innerProcesses.Add(explicit.processes)
 		}
 
@@ -114,7 +114,7 @@ func (nested Nested) Expand() set.Generic[Explicit] {
 	// - Prevents running into issues with sets of cardinality greater than 64,
 	//   for which PowersetSubsetOfSizeIterator is not yet supported.
 	if nested.anyOf == 1 {
-		for _, inner := range flattenedInners.Items() {
+		for _, inner := range flattenedInners.ItemSlice() {
 			outProcs.InplaceUnion(&inner)
 		}
 	} else {
@@ -124,7 +124,7 @@ func (nested Nested) Expand() set.Generic[Explicit] {
 			func(subset *set.Generic[set.Generic[process.Set]]) bool {
 
 				// Perform cartesian union over the combination...
-				cartesianUnion := process.SetCartesianUnion(subset.Items()...)
+				cartesianUnion := process.SetCartesianUnion(subset.ItemSlice()...)
 
 				// ... and add the resulting process sets to the output set.
 				outProcs.InplaceUnion(&cartesianUnion)
@@ -139,7 +139,7 @@ func (nested Nested) Expand() set.Generic[Explicit] {
 	// Lastly, convert the set of process sets to a set of explicit selectors, to
 	// conform with the interface.
 	out := NewExplicitSet()
-	for _, processSet := range outProcs.Items() {
+	for _, processSet := range outProcs.ItemSlice() {
 		out.Add(NewExplicitFromProcessSet(processSet))
 	}
 

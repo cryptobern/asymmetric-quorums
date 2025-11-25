@@ -81,7 +81,7 @@ func IntHasher(item int, hashFn hash.Hash64) uint64 {
 // GenericHasher hashes generic sets of any type.
 func GenericHasher[T any](item Generic[T], hashFn hash.Hash64) uint64 {
 	innerHashValues := make([]uint64, item.Size())
-	for idx, inner := range item.Items() {
+	for idx, inner := range item.ItemSlice() {
 		innerHashValues[idx] = item.hashItem(inner)
 	}
 

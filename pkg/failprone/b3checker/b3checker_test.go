@@ -107,10 +107,10 @@ func ct19Example1(t *testing.T) (process.Set, system.ExplicitAsymmetric) {
 	f5 := selector.NewExplicit(p[2], p[4])
 
 	asymmetricSystem := system.ExplicitAsymmetric{
-		process.ID(1): system.NewExplicitSymmetric(f1.Items()...),
-		process.ID(2): system.NewExplicitSymmetric(f2.Items()...),
-		process.ID(3): system.NewExplicitSymmetric(f3.Items()...),
-		process.ID(4): system.NewExplicitSymmetric(f4.Items()...),
+		process.ID(1): system.NewExplicitSymmetric(f1.ItemSlice()...),
+		process.ID(2): system.NewExplicitSymmetric(f2.ItemSlice()...),
+		process.ID(3): system.NewExplicitSymmetric(f3.ItemSlice()...),
+		process.ID(4): system.NewExplicitSymmetric(f4.ItemSlice()...),
 		process.ID(5): system.NewExplicitSymmetric(f5),
 	}
 
@@ -132,12 +132,12 @@ func ct19Example2(t *testing.T) (process.Set, system.ExplicitAsymmetric) {
 	f6 := newNested(t, 2, newThreshold(t, 1, p[2], p[3], p[4], p[5]), selector.NewExplicit(p[1])).Expand()
 
 	asymmetricSystem := system.ExplicitAsymmetric{
-		process.ID(1): system.NewExplicitSymmetric(f1.Items()...),
-		process.ID(2): system.NewExplicitSymmetric(f2.Items()...),
-		process.ID(3): system.NewExplicitSymmetric(f3.Items()...),
-		process.ID(4): system.NewExplicitSymmetric(f4.Items()...),
-		process.ID(5): system.NewExplicitSymmetric(f5.Items()...),
-		process.ID(6): system.NewExplicitSymmetric(f6.Items()...),
+		process.ID(1): system.NewExplicitSymmetric(f1.ItemSlice()...),
+		process.ID(2): system.NewExplicitSymmetric(f2.ItemSlice()...),
+		process.ID(3): system.NewExplicitSymmetric(f3.ItemSlice()...),
+		process.ID(4): system.NewExplicitSymmetric(f4.ItemSlice()...),
+		process.ID(5): system.NewExplicitSymmetric(f5.ItemSlice()...),
+		process.ID(6): system.NewExplicitSymmetric(f6.ItemSlice()...),
 	}
 
 	// Drop placeholder process

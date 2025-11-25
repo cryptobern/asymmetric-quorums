@@ -264,7 +264,7 @@ func dataLuca() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	failProneSystem := make(system.ExplicitAsymmetric)
 	for processID, thresholdSystem := range thresholdFailproneSystem {
 		flat := thresholdSystem.Expand()
-		failProneSystem[processID] = system.NewExplicitSymmetric(flat.Items()...)
+		failProneSystem[processID] = system.NewExplicitSymmetric(flat.ItemSlice()...)
 	}
 
 	// Remove the placeholder P0 process
@@ -310,7 +310,7 @@ func dataCT19() ([]process.Process, *process.Set, system.ExplicitAsymmetric) {
 	failProneSystem := make(system.ExplicitAsymmetric)
 	for processID, thresholdSystem := range thresholdFailproneSystem {
 		flat := thresholdSystem.Expand()
-		failProneSystem[processID] = system.NewExplicitSymmetric(flat.Items()...)
+		failProneSystem[processID] = system.NewExplicitSymmetric(flat.ItemSlice()...)
 	}
 
 	// Remove the placeholder P0 process

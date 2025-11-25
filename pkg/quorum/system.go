@@ -25,11 +25,19 @@ func NewSystem(selectors ...selector.Selector) System {
 // The second parameter indicates whether this is the case. If it is true, the
 // first parameter is the matching quorum.
 func (system System) IsQuorum(processes process.Set) (selector.Selector, bool) {
-	for _, quorum := range system.Quorums.Items() {
+	for _, quorum := range system.Quorums.ItemSlice() {
 		if quorum.IsSatisfied(processes) {
 			return quorum, true
 		}
 	}
 
 	return nil, false
+}
+
+// IsKernel checks whether the given set of processes constitutes a kernel of
+// the quorum system.
+//
+// A kernel is a set of processes which intersects every quorum of the system.
+func (system System) IsKernel(processes process.Set) bool {
+	return false
 }

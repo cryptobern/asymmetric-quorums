@@ -18,7 +18,7 @@ import (
 // If `A` and `B` are sets of sets, then the cartesian union is equal to the following set:
 // { (a \cup b) : a \in A, b \in B }
 func SetCartesianUnion(sets ...set.Generic[Set]) set.Generic[Set] {
-	product := sets[0].Items()
+	product := sets[0].ItemSlice()
 
 	for _, processSet := range sets[1:] {
 		// We use a slice rather than the more natural set here, as this is a function
@@ -29,7 +29,7 @@ func SetCartesianUnion(sets ...set.Generic[Set]) set.Generic[Set] {
 		// than offset by the memory saved by not having to hash a whole lot of process.Set instances.
 		newProduct := make([]Set, 0, processSet.Size()*len(product))
 
-		for _, setItem := range processSet.Items() {
+		for _, setItem := range processSet.ItemSlice() {
 			for _, productItem := range product {
 				union := setItem.Union(&productItem)
 				newProduct = append(newProduct, *union)

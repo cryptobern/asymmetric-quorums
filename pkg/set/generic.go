@@ -76,8 +76,8 @@ func (set *Generic[T]) Clone() *Generic[T] {
 	return out
 }
 
-// Items returns a slice of all items contained in the set.
-func (set *Generic[T]) Items() []T {
+// ItemSlice returns a slice of all items contained in the set.
+func (set *Generic[T]) ItemSlice() []T {
 	items := make([]T, 0, len(set.lookup))
 
 	it := set.items.Iterator()
@@ -353,7 +353,7 @@ func (set *Generic[T]) PowersetIterator(process func(subset *Generic[T]) bool) {
 //
 // See [PowersetIterator] for more details.
 func (set *Generic[T]) PowersetSubsetOfSizeIterator(process func(subset *Generic[T]) bool, sizeFilter int) {
-	items := set.Items()
+	items := set.ItemSlice()
 
 	if len(items) > 64 || sizeFilter > 64 {
 		panic("Generic.PowersetSubsetOfSizeIterator not yet implemented for generic sets with more than 64 items")
@@ -405,7 +405,7 @@ func (set *Generic[T]) WalkPowersetTree(process func(subset *Generic[T], depth u
 		viaRightEdge: false,
 	})
 
-	setItems := set.Items()
+	setItems := set.ItemSlice()
 	n := uint(len(setItems)) // Depth of the tree we traverse
 
 	for stack.Size() > 0 {
@@ -446,7 +446,7 @@ func (set *Generic[T]) WalkPowersetTree(process func(subset *Generic[T], depth u
 
 func (set Generic[T]) String() string {
 	values := make([]string, set.Size())
-	for idx, item := range set.Items() {
+	for idx, item := range set.ItemSlice() {
 		// If our item happens to implement Stringer we'll use its .String()
 		// method. Otherwise we pass it to fmt.Sprintf to do its thing.
 		if itemStringer, ok := any(item).(fmt.Stringer); ok {

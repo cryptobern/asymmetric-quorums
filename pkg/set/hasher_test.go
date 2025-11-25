@@ -59,7 +59,7 @@ func TestGenericHasher(t *testing.T) {
 	set2.Add(values...)
 
 	// Sanity check that they actually contain the same items
-	assert.ElementsMatch(t, set1.Items(), set2.Items())
+	assert.ElementsMatch(t, set1.ItemSlice(), set2.ItemSlice())
 
 	assert.Equal(t, GenericHasher(set1, fnv.New64()), GenericHasher(set2, fnv.New64()))
 	assert.NotEqual(t, GenericHasher(set1, fnv.New64()), GenericHasher(*NewGeneric(IntHasher, 22, 44, 66, 88), fnv.New64()))

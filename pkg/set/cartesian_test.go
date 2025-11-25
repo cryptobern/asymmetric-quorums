@@ -30,7 +30,7 @@ func TestCartesianUnion(t *testing.T) {
 	)
 
 	product := CartesianUnion(a, b)
-	checkSlicesOfSetsAreEqual(t, expected.Items(), product.Items())
+	checkSlicesOfSetsAreEqual(t, expected.ItemSlice(), product.ItemSlice())
 }
 
 func TestCartesianUnionVariadic(t *testing.T) {
@@ -67,7 +67,7 @@ func TestCartesianUnionVariadic(t *testing.T) {
 	)
 
 	product := CartesianUnion(a, b, c)
-	checkSlicesOfSetsAreEqual(t, expected.Items(), product.Items())
+	checkSlicesOfSetsAreEqual(t, expected.ItemSlice(), product.ItemSlice())
 }
 
 func TestCartesianUnionOneItem(t *testing.T) {

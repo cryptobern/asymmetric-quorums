@@ -180,7 +180,7 @@ func ReduceToMaximalSubsets(setSystem *set.Generic[process.Set]) *set.Generic[pr
 	out := set.NewGeneric[process.Set](process.SetHasher)
 
 	// O(n^2) approach where we just compare every set to every other.
-	sets := setSystem.Items()
+	sets := setSystem.ItemSlice()
 	for i := 0; i < len(sets); i++ {
 		wasSubset := false
 		for j := 0; j < len(sets); j++ {
