@@ -56,7 +56,7 @@ type gridGeneratorCmd struct {
 
 func (grid *gridGeneratorCmd) Run() error {
 	if len(grid.Attributes) != 2 {
-		return fmt.Errorf("Currently only supporting exactly two attributes", len(grid.Attributes))
+		return fmt.Errorf("Currently only supporting exactly two attributes, got %d", len(grid.Attributes))
 	}
 
 	attributes, err := parseAttributes(grid.Attributes)
