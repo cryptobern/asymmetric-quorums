@@ -23,7 +23,15 @@ func TestNewAsymmetricSystemValidator(t *testing.T) {
 		// Sanity test of a valid system using a quorum specification instead
 		data = `
 		[
-			{ "PubKey": 1, "QuorumSystem": { "select": 2, "out-of": [1, 2, 3] }, "FailProneSystem": {} }
+			{ "PubKey": 1, "QuorumSystem": { "select": 2, "out-of": [1, 2, 3] } }
+		]
+		`
+		assert.NoError(t, ValidateReader(validator, strings.NewReader(data)))
+
+		// Sanity test of a valid system using a quorum and failprone system specification.
+		data = `
+		[
+			{ "PubKey": 1, "FailProneSystem": { "select": 2, "out-of": [1, 2, 3] }, "QuorumSystem": { "select": 2, "out-of": [1, 2, 3] } }
 		]
 		`
 		assert.NoError(t, ValidateReader(validator, strings.NewReader(data)))

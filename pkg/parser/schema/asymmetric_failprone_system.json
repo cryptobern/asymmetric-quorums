@@ -28,8 +28,11 @@
 		},
 		"process": {
 			"type": "object",
-			"$comment": "At least one of FailProneSystem or QuorumSystem is required. This is enforced by the parser, not the schema.",
-			"required": ["PubKey", "FailProneSystem"],
+			"required": ["PubKey"],
+      "anyOf": [
+        { "required": ["FailProneSystem"] },
+        { "required": ["QuorumSystem"] }
+      ],
 			"additionalProperties": false,
 			"properties": {
 				"PubKey": {
