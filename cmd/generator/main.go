@@ -133,6 +133,7 @@ type believer struct {
 }
 
 func createBeliefFor(attrName string, processes []gridProcess) (outerSelector, error) {
+	log.Printf("Generating belief for attribute %s", attrName)
 	groups, err := groupByAttributeValue(attrName, processes)
 	if err != nil {
 		return outerSelector{}, err
@@ -140,19 +141,27 @@ func createBeliefFor(attrName string, processes []gridProcess) (outerSelector, e
 
 	selectors := make([]innerSelector, 0, len(groups))
 
+	// By construction, there are an equal number of processes for each of the
+	// attribute's values.
+	var n int
+	var anyOf int
 	for _, group := range groups {
-		n := len(group)
+		n = len(group)
 		// There can be at most ceil(n / 6) - 1 failures.
 		// Thus a quorum must contain at least n - ceil(n / 6) + 1 processes.
-		anyOf := n - int(math.Ceil(float64(n)/6)+1)
+		anyOf = n - int(math.Ceil(float64(n)/6)) + 1
+		log.Printf("Found %d processes per group quorum requirement set to %d", n, anyOf)
+		break
+	}
 
+	for _, group := range groups {
 		selector := innerSelector{n: n, AnyOf: anyOf, Processes: group}
 		selectors = append(selectors, selector)
 	}
 
 	attrCardinality := len(groups)
 	// Less than 1/3 of attribute values are full failures
-	fullFailures := int(math.Ceil(float64(attrCardinality)/3) - 1)
+	fullFailures := int(math.Ceil(float64(attrCardinality)/3)) - 1
 	// So the rest must not fully fail
 	partialFailures := attrCardinality - fullFailures
 
