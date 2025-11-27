@@ -6,7 +6,11 @@ import (
 )
 
 func main() {
-	ctx := kong.Parse(&CLI)
-	err := ctx.Run()
+	cli := CLI{
+		Globals: Globals{},
+	}
+
+	ctx := kong.Parse(&cli)
+	err := ctx.Run(cli.Globals)
 	ctx.FatalIfErrorf(err)
 }
