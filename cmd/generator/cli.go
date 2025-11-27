@@ -26,7 +26,6 @@ type thresholdGeneratorCmd struct {
 
 func (cmd *thresholdGeneratorCmd) Run(globals Globals) error {
 	identities, err := getIdentitiesOrEmpty(globals.Identities)
-	fmt.Printf("Got IDs %v\n", identities)
 	if err != nil {
 		return err
 	}
@@ -112,6 +111,5 @@ func getIdentitiesOrEmpty(identitiesFile string) ([]string, error) {
 	}
 
 	identities, err := readIdentitiesFromFile(identitiesFile)
-	fmt.Printf("Got IDs %v\n", identities)
 	return identities, err
 }
