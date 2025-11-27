@@ -1,4 +1,5 @@
-package main
+// Package grid provides a generator for grid-based quorum systems.
+package grid
 
 import (
 	"encoding/json"
@@ -21,14 +22,14 @@ type outerSelector struct {
 	Inner []innerSelector `json:"out-of"`
 }
 
-type believer struct {
+type Believer struct {
 	Belief   outerSelector `json:"QuorumSystem"`
 	Identity gridProcess   `json:"PubKey"`
 }
 
-type attribute struct {
-	name   string
-	values []string
+type Attribute struct {
+	Name   string
+	Values []string
 }
 
 type gridProcess struct {
@@ -71,7 +72,7 @@ func (p gridProcess) MarshalJSON() ([]byte, error) {
 	return json.Marshal(p.Identity())
 }
 
-func createBeliefFor(attrName string, processes []gridProcess) (outerSelector, error) {
+func CreateBeliefFor(attrName string, processes []gridProcess) (outerSelector, error) {
 	log.Printf("Generating belief for attribute %s", attrName)
 	groups, err := groupByAttributeValue(attrName, processes)
 	if err != nil {
@@ -128,15 +129,15 @@ func groupByAttributeValue(attrName string, processes []gridProcess) (map[string
 	return groups, nil
 }
 
-func generateProcesses(attributes []attribute, identities []string) []gridProcess {
+func GenerateProcesses(attributes []Attribute, identities []string) []gridProcess {
 	if len(attributes) != 2 {
 		panic("Only supporting two attributes")
 	}
 
-	attrName1 := attributes[0].name
-	attrName2 := attributes[1].name
+	attrName1 := attributes[0].Name
+	attrName2 := attributes[1].Name
 
-	n := len(attributes[0].values) * len(attributes[1].values)
+	n := len(attributes[0].Values) * len(attributes[1].Values)
 	processes := make([]gridProcess, 0, n)
 
 	if identities != nil && len(identities) < n {
@@ -144,8 +145,8 @@ func generateProcesses(attributes []attribute, identities []string) []gridProces
 	}
 
 	idx := 0
-	for _, val1 := range attributes[0].values {
-		for _, val2 := range attributes[1].values {
+	for _, val1 := range attributes[0].Values {
+		for _, val2 := range attributes[1].Values {
 			var identity string
 			if identities != nil {
 				identity = identities[idx]

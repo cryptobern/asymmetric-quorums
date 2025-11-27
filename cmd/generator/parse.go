@@ -5,17 +5,19 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"gitlab.inf.unibe.ch/crypto/2023.asymmetric.consensus/asymmetric-quorums/cmd/generator/grid"
 )
 
-func parseAttributes(attributeStrings []string) ([]attribute, error) {
-	attributes := make([]attribute, 0, len(attributeStrings))
+func parseAttributes(attributeStrings []string) ([]grid.Attribute, error) {
+	attributes := make([]grid.Attribute, 0, len(attributeStrings))
 	for _, attributeString := range attributeStrings {
 		name, values, err := parseAttributeString(attributeString)
 		if err != nil {
 			return attributes, err
 		}
 
-		attributes = append(attributes, attribute{name: name, values: values})
+		attributes = append(attributes, grid.Attribute{Name: name, Values: values})
 	}
 	return attributes, nil
 }
