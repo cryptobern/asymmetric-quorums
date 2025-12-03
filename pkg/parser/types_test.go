@@ -775,10 +775,8 @@ func TestProcessidentityMapAdd(t *testing.T) {
 	pidMap := NewProcessIdentityMap()
 	assert.Equal(t, 0, len(pidMap.Identities()))
 
-	id1 := Identity{Identity: "john", id: process.ID(3)}
-	id2 := Identity{Identity: "george", id: process.ID(42)}
-	pidMap.Establish(id1)
-	pidMap.Establish(id2)
+	pidMap.Establish("john", process.ID(3))
+	pidMap.Establish("george", process.ID(42))
 	assert.Equal(t, 2, len(pidMap.Identities()))
 
 	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
@@ -790,8 +788,8 @@ func TestProcessIdentityMapLookupSingle(t *testing.T) {
 
 	id1 := Identity{Identity: "john", id: process.ID(3)}
 	id2 := Identity{Identity: "george", id: process.ID(42)}
-	pidMap.Establish(id1)
-	pidMap.Establish(id2)
+	pidMap.Establish("john", process.ID(3))
+	pidMap.Establish("george", process.ID(42))
 
 	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
 
@@ -843,8 +841,8 @@ func TestProcessIdentityMapLookupMany(t *testing.T) {
 
 	id1 := Identity{Identity: "john", id: process.ID(3)}
 	id2 := Identity{Identity: "george", id: process.ID(42)}
-	pidMap.Establish(id1)
-	pidMap.Establish(id2)
+	pidMap.Establish("john", process.ID(3))
+	pidMap.Establish("george", process.ID(42))
 
 	pidMap.Populate(map[string]process.ID{"hans": process.ID(100), "eva": process.ID(101)})
 

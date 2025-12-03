@@ -41,8 +41,7 @@ func GenerateProcessIdentityMap(asymmetricSystem *AsymmetricSystem) ProcessIdent
 	unusedID := 1
 	for _, proc := range asymmetricSystem.Processes {
 		if _, ok := lookup.FromString(proc.PubKey.Identity); !ok {
-			identity := Identity{id: process.ID(unusedID), Identity: proc.PubKey.Identity}
-			lookup.Establish(identity)
+			lookup.Establish(proc.PubKey.Identity, process.ID(unusedID))
 			unusedID++
 		}
 	}
@@ -651,7 +650,8 @@ func (pidMap *ProcessIdentityMap) FromNumericalOrPanic(id process.ID) Identity {
 }
 
 // Establish records the mapping between the string-based and numerical identities.
-func (pidMap *ProcessIdentityMap) Establish(identity Identity) {
+func (pidMap *ProcessIdentityMap) Establish(name string, id process.ID) {
+	identity := Identity{id: id, Identity: name}
 	pidMap.identityByNumerical[identity.id] = identity
 	pidMap.identityByString[identity.Identity] = identity
 }
@@ -660,8 +660,7 @@ func (pidMap *ProcessIdentityMap) Establish(identity Identity) {
 // string IDs to numerical ones.
 func (pidMap *ProcessIdentityMap) Populate(values map[string]process.ID) {
 	for stringIdentity, numericalIdentity := range values {
-		identity := Identity{id: numericalIdentity, Identity: stringIdentity}
-		pidMap.Establish(identity)
+		pidMap.Establish(stringIdentity, numericalIdentity)
 	}
 }
 
@@ -709,6 +708,11 @@ func IdentityHasher(item Identity, hsh hash.Hash64) uint64 {
 }
 
 // Identity is the unique identity of a process.
+// TODO we effectively only export the "name" (i.e. string-based identity) of a
+// process in this struct, treating the numerical identifier as an
+// implementation detail (as it probably should be).
+// Yet lookup methods return an instance of this struct. Should those functions
+// maybe just return the actual string?
 type Identity struct {
 	Identity string
 	id       process.ID
